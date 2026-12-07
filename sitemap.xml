@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
     <url>
         <loc>https://dockdoor.net/</loc>
-        <lastmod>2026-10-04</lastmod>
+        <lastmod>2026-12-04</lastmod>
     </url>
     <url>
         <loc>https://dockdoor.net/docs</loc>
@@ -15,5 +15,13 @@
     <url>
         <loc>https://dockdoor.net/works-with</loc>
         <lastmod>2026-10-04</lastmod>
+    </url>
+    <url>
+        <loc>https://dockdoor.net/dock-replacement</loc>
+        <lastmod>2026-12-04</lastmod>
+    </url>
+    <url>
+        <loc>https://dockdoor.net/alt-tab-for-mac</loc>
+        <lastmod>2026-12-04</lastmod>
     </url>
 </urlset>

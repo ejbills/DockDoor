@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Alt+Tab for Mac: Switch Windows, Not Just Apps, with DockDoor</title>
+    <meta name="description" content="Command-Tab on a Mac switches apps, not windows. DockDoor adds a free Windows-style Alt+Tab to macOS: hold Option and press Tab to see every open window with a live preview.">
+    <meta name="theme-color" content="#F4F5F7">
+    <meta property="og:site_name" content="DockDoor">
+    <meta property="og:title" content="Alt+Tab for Mac: Switch Windows, Not Just Apps, with DockDoor">
+    <meta property="og:description" content="Command-Tab on a Mac switches apps, not windows. DockDoor adds a free Windows-style Alt+Tab to macOS: hold Option and press Tab to see every open window with a live preview.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://dockdoor.net/alt-tab-for-mac">
+    <meta property="og:image" content="https://dockdoor.net/resources/web/og.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="canonical" href="https://dockdoor.net/alt-tab-for-mac">
+    <link rel="icon" href="/Assets/Assets.xcassets/AppIcon.appiconset/AppIcon-iOS-Default-128x128@1x.png">
+    <link rel="apple-touch-icon" href="/Assets/Assets.xcassets/AppIcon.appiconset/AppIcon-iOS-Default-256x256@1x.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+        {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "DockDoor",
+            "item": "https://dockdoor.net/"
+        },
+        {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Alt+Tab for Mac",
+            "item": "https://dockdoor.net/alt-tab-for-mac"
+        }
+    ]
+}
+    </script>
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+        {
+            "@type": "Question",
+            "name": "Is there an Alt+Tab on Mac?",
+            "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Not built in. Command-Tab on a Mac switches between apps, not windows, and Command-` cycles the windows of the app in front. DockDoor adds a Windows-style Alt+Tab: hold Option and press Tab to see every open window, each with a live preview."
+            }
+        },
+        {
+            "@type": "Question",
+            "name": "How do I switch between windows of the same app on a Mac?",
+            "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Without extra software, press Command-` to cycle the front app's windows. With DockDoor, hold Option and press Tab to pick from every window of every app, or hover the app's icon in the Dock to see just that app's windows."
+            }
+        },
+        {
+            "@type": "Question",
+            "name": "Is DockDoor's Alt+Tab free?",
+            "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Yes. DockDoor is free and open source under GPL-3.0, with every feature included and no trial, subscription or paywall."
+            }
+        },
+        {
+            "@type": "Question",
+            "name": "Can I use the Alt key, or Command-Tab, instead of Option-Tab?",
+            "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Option is the Mac's Alt key, so Option-Tab is Alt+Tab. You can change the shortcut in Settings › Keybinds. DockDoor can also show the highlighted app's windows above the built-in Command-Tab switcher, in Settings › Cmd+Tab."
+            }
+        },
+        {
+            "@type": "Question",
+            "name": "How is DockDoor different from AltTab?",
+            "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "AltTab is a free, open source window switcher. DockDoor has a window switcher too, and also shows live window previews when you hover an app in the Dock, so one app covers both."
+            }
+        }
+    ]
+}
+    </script>
+</head>
+
+<body class="page-alt-tab">
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="nav-wrap">
+        <nav class="nav glass" aria-label="Main">
+            <a href="/" class="nav-brand" aria-label="DockDoor home">
+                <img src="/resources/web/icon-128.webp" alt="" width="28" height="28">
+                <span>DockDoor</span>
+            </a>
+            <ul class="nav-links" id="nav-links">
+                <li><a href="/#features">Features</a></li>
+                <li><a href="/#privacy">Privacy</a></li>
+                <li><a href="/#faq">FAQ</a></li>
+                <li><a href="/docs">Docs</a></li>
+                <li><a href="/donate">Donate</a></li>
+                <li><a href="/#pro">DockDoor Pro</a></li>
+            </ul>
+            <a href="/#download" class="btn btn-ink btn-sm nav-cta">Download</a>
+            <button class="nav-menu" id="nav-menu" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links">
+                <span></span><span></span>
+            </button>
+        </nav>
+    </header>
+
+    <main id="main">
+        <section class="page-hero">
+            <div class="wrap">
+                <h1>Alt+Tab for Mac</h1>
+                <p>Command-Tab on a Mac switches between apps, not windows. DockDoor adds a free, Windows-style Alt+Tab to macOS: hold Option and press Tab to see every open window, with a live preview of each.</p>
+            </div>
+        </section>
+
+    <div class="docs-content">
+
+        <section class="docs-section" id="how">
+            <h2>How it works</h2>
+            <ol>
+                <li><a href="/#download">Download DockDoor</a>, drag it to Applications and open it.</li>
+                <li>Allow Accessibility and Screen Recording when macOS asks. DockDoor needs them to find your windows and draw their previews.</li>
+                <li>Hold <strong>Option</strong> and press <strong>Tab</strong>. Every open window appears. Press Tab again to move forward, or Shift-Tab to go back, and release Option to switch.</li>
+            </ol>
+        </section>
+
+        <section class="docs-section" id="shortcuts">
+            <h2>Switcher shortcuts</h2>
+            <ul>
+                <li><strong>Option-Tab</strong> opens the switcher</li>
+                <li><strong>Tab</strong> moves forward, and <strong>Shift-Tab</strong> moves backward, while you hold Option</li>
+                <li>The <strong>arrow keys</strong> move left and right</li>
+                <li><strong>Return</strong> switches to the window</li>
+                <li><strong>Command-W</strong>, <strong>M</strong> or <strong>Q</strong> closes, minimizes or quits it</li>
+                <li>Type to search your windows by name</li>
+            </ul>
+            <p>You can change the shortcut in Settings › Keybinds.</p>
+        </section>
+
+        <section class="docs-section" id="compare">
+            <h2>Command-Tab vs Alt+Tab on a Mac</h2>
+            <p><strong>Command-Tab</strong>, built into macOS, switches between apps. If Safari has four windows open you get one Safari icon, and whichever window was last in front.</p>
+            <p><strong>Command-`</strong>, also built in, cycles the windows of the app in front, one at a time, with no preview.</p>
+            <p><strong>Option-Tab with DockDoor</strong> lists every window of every app, each with a live preview, so you pick the exact one. That's how Alt+Tab works on Windows.</p>
+            <p>If you'd rather keep Command-Tab, DockDoor can show the highlighted app's windows above the built-in app switcher. Turn it on in Settings › Cmd+Tab.</p>
+        </section>
+
+        <section class="docs-section" id="more">
+            <h2>More than a window switcher</h2>
+            <p>The same app adds <a href="/">live window previews to the Dock</a>: hover an app's icon to see its open windows, and close, minimize or quit from the preview. It's free and open source, on macOS 13 or later.</p>
+            <p>Want a Windows-style taskbar as well? <a href="https://pro.dockdoor.net">DockDoor Pro</a>, a separate app, replaces the Dock and has a full-width taskbar style and a Dock on every display. See <a href="/dock-replacement">Dock replacement or Dock add-on</a>.</p>
+        </section>
+
+        <section class="docs-section" id="questions">
+            <h2>Questions</h2>
+            <h3>Is there an Alt+Tab on Mac?</h3>
+            <p>Not built in. Command-Tab on a Mac switches between apps, not windows, and Command-` cycles the windows of the app in front. DockDoor adds a Windows-style Alt+Tab: hold Option and press Tab to see every open window, each with a live preview.</p>
+            <h3>How do I switch between windows of the same app on a Mac?</h3>
+            <p>Without extra software, press Command-` to cycle the front app&#x27;s windows. With DockDoor, hold Option and press Tab to pick from every window of every app, or hover the app&#x27;s icon in the Dock to see just that app&#x27;s windows.</p>
+            <h3>Is DockDoor&#x27;s Alt+Tab free?</h3>
+            <p>Yes. DockDoor is free and open source under GPL-3.0, with every feature included and no trial, subscription or paywall.</p>
+            <h3>Can I use the Alt key, or Command-Tab, instead of Option-Tab?</h3>
+            <p>Option is the Mac&#x27;s Alt key, so Option-Tab is Alt+Tab. You can change the shortcut in Settings › Keybinds. DockDoor can also show the highlighted app&#x27;s windows above the built-in Command-Tab switcher, in Settings › Cmd+Tab.</p>
+            <h3>How is DockDoor different from AltTab?</h3>
+            <p>AltTab is a free, open source window switcher. DockDoor has a window switcher too, and also shows live window previews when you hover an app in the Dock, so one app covers both.</p>
+        </section>
+
+    </div>
+    </main>
+
+    <footer class="footer">
+        <div class="wrap footer-grid">
+            <div class="footer-brand">
+                <p class="footer-name"><img src="/resources/web/icon-128.webp" alt="" width="32" height="32"> DockDoor</p>
+                <p>Free and open source under GPL-3.0.<br>Made by <a href="https://github.com/ejbills">Ethan Bills</a> and contributors.</p>
+            </div>
+            <nav class="footer-cols" aria-label="Footer">
+                <div>
+                    <p class="footer-h">DockDoor</p>
+                    <a href="/#features">Features</a>
+                    <a href="/#download">Download</a>
+                    <a href="/alt-tab-for-mac">Alt+Tab for Mac</a>
+                    <a href="/docs">Docs and AppleScript</a>
+                    <a href="https://github.com/ejbills/DockDoor/releases">Release notes</a>
+                </div>
+                <div>
+                    <p class="footer-h">Community</p>
+                    <a href="https://github.com/ejbills/DockDoor">GitHub</a>
+                    <a href="https://discord.gg/TZeRs73hFb">Discord</a>
+                    <a href="https://crowdin.com/project/dockdoor">Translate</a>
+                    <a href="/donate">Donate</a>
+                    <a href="/works-with">Works with DockDoor</a>
+                </div>
+                <div>
+                    <p class="footer-h">Same developer</p>
+                    <a href="https://pro.dockdoor.net">DockDoor Pro</a>
+                    <a href="/dock-replacement">Dock replacement for Mac</a>
+                    <a href="https://appdish.org">AppDish (Mac app releases)</a>
+                </div>
+            </nav>
+        </div>
+    </footer>
+
+    <script src="scripts.js" defer></script>
+</body>
+
+</html>
