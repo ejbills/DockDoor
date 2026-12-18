@@ -618,14 +618,23 @@ enum SettingsSearchCatalog {
     ] + WindowGesture.allCases.map { gesture in
         SettingsSearchItem(
             id: "windowGestures.\(gesture.rawValue)",
-            title: gesture.title,
-            description: gesture.summary,
+            title: gesture == .appMinimize ? String(localized: "Swipe Down") : gesture.title(),
+            description: gesture == .appMinimize ? String(localized: "Swipe down on a running app's Dock icon.") : gesture.summary(),
             keywords: ["gesture", "trackpad", "swish"],
             tab: "Gestures",
             section: gesture.area.title,
             icon: gesture.symbolName
         )
     } + [
+        SettingsSearchItem(
+            id: "windowGestures.dockSwipeDownQuitsApp",
+            title: String(localized: "Quit app on swipe down"),
+            description: String(localized: "Swipe down on a Dock icon to quit the entire app instead of minimizing its front window."),
+            keywords: ["dock", "swipe", "down", "quit", "close", "minimize", "gesture", "trackpad"],
+            tab: "Gestures",
+            section: WindowGestureArea.dock.title,
+            icon: "power"
+        ),
         SettingsSearchItem(
             id: "windowGestures.sensitivity",
             title: String(localized: "Sensitivity"),
