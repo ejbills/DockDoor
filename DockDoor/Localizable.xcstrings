@@ -155085,6 +155085,9 @@
         }
       }
     },
+    "Quit app on swipe down" : {
+
+    },
     "Quit app when closing its last window" : {
       "localizations" : {
         "af" : {
@@ -200791,6 +200794,9 @@
         }
       }
     },
+    "Swipe down on a Dock icon to quit the entire app instead of minimizing its front window." : {
+
+    },
     "Swipe down on a running app's Dock icon to minimize its front window." : {
       "comment" : "Window gesture summary",
       "localizations" : {
@@ -200981,6 +200987,12 @@
           }
         }
       }
+    },
+    "Swipe down on a running app's Dock icon to quit it." : {
+      "comment" : "Window gesture summary"
+    },
+    "Swipe down on a running app's Dock icon." : {
+
     },
     "Swipe down on a title bar." : {
       "comment" : "Window gesture summary",

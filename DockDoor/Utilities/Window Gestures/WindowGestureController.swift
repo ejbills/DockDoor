@@ -8,6 +8,7 @@ final class WindowGestureController {
         var recognizer: WindowGestureRecognizer
         var cursor: CGPoint
         let disabled: Set<WindowGesture>
+        let dockSwipeDownQuitsApp: Bool
         let windowFrame: CGRect?
         var naturalScrolling: Bool?
         var ownsPinch = false
@@ -347,6 +348,7 @@ final class WindowGestureController {
             recognizer: WindowGestureRecognizer(configuration: configuration),
             cursor: point,
             disabled: disabled,
+            dockSwipeDownQuitsApp: Defaults[.windowGestureDockSwipeDownQuitsApp],
             windowFrame: zone.window?.currentWindowFrame()
         )
         startTickTimer()
@@ -518,7 +520,12 @@ final class WindowGestureController {
     }
 
     private func context(for session: Session, progress: GestureProgress) -> WindowGestureContext {
-        WindowGestureContext(zone: session.zone.kind, progress: progress, disabled: session.disabled)
+        WindowGestureContext(
+            zone: session.zone.kind,
+            progress: progress,
+            disabled: session.disabled,
+            dockSwipeDownQuitsApp: session.dockSwipeDownQuitsApp
+        )
     }
 
     // MARK: - Window Switcher

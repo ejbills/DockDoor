@@ -93,6 +93,7 @@ struct WindowGestureContext {
     var progress = GestureProgress()
     var doubleTap = false
     var disabled: Set<WindowGesture> = []
+    var dockSwipeDownQuitsApp = false
 }
 
 enum WindowGestureResolver {
@@ -162,7 +163,8 @@ enum WindowGestureResolver {
         }
         switch steps {
         case [.up]: return .init(command: .restoreLastMinimized, gesture: .appUnminimize)
-        case [.down]: return .init(command: .minimizeFrontWindow, gesture: .appMinimize)
+        case [.down]:
+            return .init(command: context.dockSwipeDownQuitsApp ? .quitApp : .minimizeFrontWindow, gesture: .appMinimize)
         default: return nil
         }
     }

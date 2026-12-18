@@ -4,6 +4,7 @@ import SwiftUI
 struct GesturesSettingsView: View {
     @Default(.enableWindowGestures) var enableWindowGestures
     @Default(.windowGesturesDisabled) var disabledGestures
+    @Default(.windowGestureDockSwipeDownQuitsApp) var dockSwipeDownQuitsApp
     @Default(.windowGestureSensitivity) var sensitivity
     @Default(.windowGestureHaptics) var haptics
     @Default(.windowGestureLivePreview) var livePreview
@@ -55,7 +56,7 @@ struct GesturesSettingsView: View {
 
     private var heroSection: some View {
         SettingsSection("Window Gestures") {
-            GestureDemoCarousel(gestures: Self.heroGestures)
+            GestureDemoCarousel(gestures: Self.heroGestures, dockSwipeDownQuitsApp: dockSwipeDownQuitsApp)
                 .frame(width: 240, height: 170)
                 .frame(maxWidth: .infinity)
 
@@ -91,8 +92,14 @@ struct GesturesSettingsView: View {
     private func gestureGroup(title: LocalizedStringKey, gestures: [WindowGesture]) -> some View {
         SettingsSection(title) {
             ForEach(gestures, id: \.self) { gesture in
-                WindowGestureRow(gesture: gesture, isOn: binding(for: gesture))
+                WindowGestureRow(gesture: gesture, dockSwipeDownQuitsApp: dockSwipeDownQuitsApp, isOn: binding(for: gesture))
                     .settingsSearchTarget("windowGestures.\(gesture.rawValue)")
+
+                if gesture == .appMinimize {
+                    Toggle("Quit app on swipe down", isOn: $dockSwipeDownQuitsApp)
+                        .settingsSearchTarget("windowGestures.dockSwipeDownQuitsApp")
+                        .settingsAnnotation("Swipe down on a Dock icon to quit the entire app instead of minimizing its front window.")
+                }
             }
         }
     }
@@ -174,21 +181,22 @@ struct GesturesSettingsView: View {
 
 private struct WindowGestureRow: View {
     let gesture: WindowGesture
+    let dockSwipeDownQuitsApp: Bool
     @Binding var isOn: Bool
 
     @State private var hovering = false
 
     var body: some View {
         HStack(alignment: .center, spacing: 12) {
-            GestureDemoView(demo: gesture.demo, isPlaying: hovering)
+            GestureDemoView(demo: gesture.demo(dockSwipeDownQuitsApp: dockSwipeDownQuitsApp), isPlaying: hovering)
                 .frame(width: 112, height: 70)
                 .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
                 .saturation(isOn ? 1 : 0.2)
 
             VStack(alignment: .leading, spacing: 2) {
-                Text(gesture.title)
+                Text(gesture.title(dockSwipeDownQuitsApp: dockSwipeDownQuitsApp))
                     .font(.callout.weight(.semibold))
-                Text(gesture.summary)
+                Text(gesture.summary(dockSwipeDownQuitsApp: dockSwipeDownQuitsApp))
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)

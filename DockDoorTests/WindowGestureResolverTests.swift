@@ -8,13 +8,15 @@ struct WindowGestureResolverTests {
         steps: [GestureStep] = [],
         held: Bool = false,
         doubleTap: Bool = false,
-        disabled: Set<WindowGesture> = []
+        disabled: Set<WindowGesture> = [],
+        dockSwipeDownQuitsApp: Bool = false
     ) -> WindowGestureCommand? {
         WindowGestureResolver.resolve(WindowGestureContext(
             zone: zone,
             progress: GestureProgress(steps: steps, held: held),
             doubleTap: doubleTap,
-            disabled: disabled
+            disabled: disabled,
+            dockSwipeDownQuitsApp: dockSwipeDownQuitsApp
         ))?.command
     }
 
@@ -79,6 +81,20 @@ struct WindowGestureResolverTests {
         #expect(resolve(.app, steps: [.left]) == nil)
         #expect(resolve(.app, steps: [.pinchOut]) == nil)
         #expect(resolve(.app, doubleTap: true) == nil)
+    }
+
+    @Test func dockSwipeDownCanQuitOnCompletion() {
+        let command = resolve(.app, steps: [.down], dockSwipeDownQuitsApp: true)
+        #expect(command == .quitApp)
+        #expect(command?.isImmediate == false)
+        #expect(resolve(.app, steps: [.down], disabled: [.appMinimize], dockSwipeDownQuitsApp: true) == nil)
+        #expect(resolve(.app, steps: [.down], disabled: [.appQuit], dockSwipeDownQuitsApp: true) == .quitApp)
+    }
+
+    @Test func dockSwipeDownPreferenceLeavesOtherGesturesUnchanged() {
+        #expect(resolve(.app, steps: [.pinchIn], dockSwipeDownQuitsApp: true) == .quitApp)
+        #expect(resolve(.app, steps: [.up], dockSwipeDownQuitsApp: true) == .restoreLastMinimized)
+        #expect(resolve(steps: [.down], dockSwipeDownQuitsApp: true) == .window(.minimize))
     }
 
     @Test func menuBarGestures() {
