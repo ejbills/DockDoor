@@ -3,13 +3,13 @@
     <channel>
         <title>DockDoor</title>
         <item>
-            <title>1.42.5</title>
-            <pubDate>Tue, 17 Nov 2026 16:46:37 -0800</pubDate>
+            <title>1.42.6</title>
+            <pubDate>Sat, 19 Dec 2026 12:21:20 -0800</pubDate>
             <sparkle:releaseNotesLink>https://dockdoor.net/CHANGELOG.html</sparkle:releaseNotesLink>
-            <sparkle:version>1.42.5</sparkle:version>
-            <sparkle:shortVersionString>1.42.5</sparkle:shortVersionString>
+            <sparkle:version>1.42.6</sparkle:version>
+            <sparkle:shortVersionString>1.42.6</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
-            <enclosure url="https://github.com/ejbills/DockDoor/releases/download/1.42.5/DockDoor.dmg" length="22832758" type="application/octet-stream" sparkle:edSignature="EPlgX2RU1f9TYVxzvWDgxGuobbRCQr1uRufQbcWwrfINiZL0jHSzc3X7mGyDpwnMJ/z0ZmMQPB83CUWjJBP1AQ==" />
+            <enclosure url="https://github.com/ejbills/DockDoor/releases/download/1.42.6/DockDoor.dmg" length="23260300" type="application/octet-stream" sparkle:edSignature="dwi0/moDJGbj2L4s0upcbzbNxQ3cazyj9wmmetkGN0JRI8gAaYUqggCadeMpSYeB5O4uFtDX7zy3lxe7waDkBg==" />
         </item>
     </channel>
 </rss>
