@@ -38,6 +38,62 @@
 </style>
 <div class="donation-link" target="_blank">☕ Support kepler.cafe at https://dockdoor.net/donate</div>
 
+<a id="1.42.5"></a>
+# [Release 1.42.5](https://github.com/ejbills/DockDoor/releases/tag/1.42.5) - 2026-11-18
+
+## 🔧 Improvements & Stability
+- Bring to Current Space now focuses the window
+- Assign Bring to Current Space to a trackpad swipe
+  - Pick it as the action for a gesture in the trackpad gesture settings
+- Updated translations in supported languages
+
+## 🐛 Bug Fixes
+- Minimized or hidden native tabs now show as one preview
+- Dock magnification no longer twitches with an auto-hidden Dock during previews
+
+
+[Changes][1.42.5]
+
+
+<a id="1.42.4"></a>
+# [Release 1.42.4](https://github.com/ejbills/DockDoor/releases/tag/1.42.4) - 2026-11-08
+
+## 🔧 Improvements & Stability
+- Auto-hidden Dock stays visible during previews
+- Dock stays visible during previews by default
+
+## 🐛 Bug Fixes
+- Pinned compact Calendar widget no longer crashes with four or more events
+  - It shows up to 3 upcoming events
+
+
+[Changes][1.42.4]
+
+
+<a id="1.42.3"></a>
+# [Release 1.42.3](https://github.com/ejbills/DockDoor/releases/tag/1.42.3) - 2026-11-08
+
+## ✨ New Features
+- Quit on last window close can now target only chosen apps
+  - Set "Apps to quit" to "All apps except selected" (default) or "Only selected apps"
+  - Find it in Settings > Dock Previews > Dock Interaction after turning on quit on last window close
+
+## 🔧 Improvements & Stability
+- Settings search finds the new quit options
+- Updated translations in supported languages
+
+## 🐛 Bug Fixes
+- Windows of some apps no longer missing from previews and the switcher
+  - Apps are only treated as unresponsive if they actually hang, not after a quick connection failure
+- Toggles, pickers, and scrolling respond at the top of settings pages with a preview
+  - Affects Settings > Dock Previews, Window Switcher, and Cmd+Tab
+- Cmd+Tab settings hide the header image when Cmd+Tab enhancements are off
+- Alternate Shortcuts description appears under the section title
+
+
+[Changes][1.42.3]
+
+
 <a id="1.42.2"></a>
 # [Release 1.42.2](https://github.com/ejbills/DockDoor/releases/tag/1.42.2) - 2026-11-02
 
@@ -2687,6 +2743,9 @@ v1.0
 [Changes][releases]
 
 
+[1.42.5]: https://github.com/ejbills/DockDoor/compare/1.42.4...1.42.5
+[1.42.4]: https://github.com/ejbills/DockDoor/compare/1.42.3...1.42.4
+[1.42.3]: https://github.com/ejbills/DockDoor/compare/1.42.2...1.42.3
 [1.42.2]: https://github.com/ejbills/DockDoor/compare/1.42.1...1.42.2
 [1.42.1]: https://github.com/ejbills/DockDoor/compare/1.42.0...1.42.1
 [1.42.0]: https://github.com/ejbills/DockDoor/compare/1.41.0...1.42.0

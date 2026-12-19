@@ -23,7 +23,7 @@ struct SupportSettingsView: View {
     private var permissionsSection: some View {
         SettingsSection("Permissions", footer: "Changes to permissions require an app restart to take effect.") {
             PermissionRow(
-                title: "Accessibility",
+                title: SystemPreferencesHelper.accessibilityName,
                 description: "Required for dock hover detection and window switcher hotkeys",
                 icon: "accessibility",
                 isGranted: permissionsChecker.accessibilityPermission,
@@ -32,7 +32,7 @@ struct SupportSettingsView: View {
             .settingsSearchTarget("support.accessibility")
 
             PermissionRow(
-                title: "Screen Recording",
+                title: SystemPreferencesHelper.screenRecordingName,
                 description: "Required for capturing window previews. Without this, only compact list view is available.",
                 icon: "record.circle",
                 isGranted: permissionsChecker.screenRecordingPermission,
@@ -208,7 +208,7 @@ struct SupportSettingsView: View {
 // MARK: - Helper Views
 
 private struct PermissionRow: View {
-    let title: LocalizedStringKey
+    let title: String
     let description: LocalizedStringKey
     let icon: String
     let isGranted: Bool

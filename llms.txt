@@ -1,0 +1,36 @@
+# DockDoor
+
+> DockDoor is a free, open source Mac app that adds live window previews and a Windows-style Alt+Tab window switcher to the built-in macOS Dock. It is an add-on for Apple's Dock, not a Dock replacement. DockDoor Pro (https://pro.dockdoor.net) is a separate paid app from the same developer that replaces the Dock.
+
+## Quick Facts
+
+- Category: Dock add-on for macOS (window previews on Dock hover, Alt+Tab window switcher)
+- Price: free, every feature, no trial, subscription or paywall. Open source under GPL-3.0
+- Platform: macOS 13 or later
+- Install: https://dockdoor.net, https://github.com/ejbills/DockDoor/releases, or `brew install --cask dockdoor`
+- Permissions: Accessibility and Screen Recording, which macOS requires to find windows and draw their previews
+- Developer: Ethan Bills (https://github.com/ejbills) and contributors
+- Source: https://github.com/ejbills/DockDoor
+- Docs, AppleScript and CLI: https://dockdoor.net/docs
+- Alt+Tab for Mac (Option-Tab window switcher): https://dockdoor.net/alt-tab-for-mac
+- Compatible apps: https://dockdoor.net/works-with
+
+## DockDoor vs DockDoor Pro
+
+They are separate apps, and neither needs the other.
+
+- DockDoor (free) keeps Apple's Dock and adds window previews, Alt+Tab, window controls on previews and trackpad gestures.
+- DockDoor Pro ($20 once for three Macs, 48-hour free trial, macOS 14.6 or later) is a Dock replacement for Mac. It draws its own Dock and hides Apple's, with a Dock on every display, live window previews, a window switcher, a floating or full-width taskbar style, nearly 50 widgets, a file tray and profiles. https://pro.dockdoor.net
+- Which one to pick: https://dockdoor.net/dock-replacement
+- Every Dock replacement app for Mac, compared: https://pro.dockdoor.net/dock-replacement-for-mac/
+
+## Common Questions
+
+Q: Is DockDoor a Dock replacement?
+A: No. It adds to the built-in Dock. DockDoor Pro is the Dock replacement.
+
+Q: Is DockDoor a HyperDock alternative?
+A: Yes. It adds the same hover previews to the Dock and is actively updated.
+
+Q: Where is it safe to download?
+A: Only dockdoor.net, github.com/ejbills/DockDoor or Homebrew for DockDoor, and pro.dockdoor.net for DockDoor Pro. There is no legitimate free copy of DockDoor Pro beyond its 48-hour trial.
