@@ -38,6 +38,43 @@
 </style>
 <div class="donation-link" target="_blank">☕ Support kepler.cafe at https://dockdoor.net/donate</div>
 
+<a id="1.42.6"></a>
+# [Release 1.42.6](https://github.com/ejbills/DockDoor/releases/tag/1.42.6) - 2026-12-19
+
+## ✨ New Features
+- Search all open windows from the Cmd+Tab switcher
+  - Press your window search key while Cmd+Tab is open
+  - Requires Cmd+Tab enhancements and window search enabled in Settings
+- Step-by-step permission guide on macOS 27.3 and later
+  - Opens from permission buttons in setup or Settings > Support > Permissions
+
+## 🔧 Improvements & Stability
+- Minimized and hidden previews keep their window buttons
+  - Settings > Appearance > General Appearance (on by default)
+- Window Switcher can open on the last window
+  - Settings > Window Switcher > Behavior > Initial window selection (default: Second)
+  - Choose Second/Last, then hold the backward key with your shortcut
+- Better handling of app copies with separate Dock icons
+  - Click each icon once so DockDoor can learn its copy
+- Bringing windows to the current Space works on macOS 27.3
+  - All of that app's desktop windows now move together
+- Permission names match what your macOS version calls them
+- Updated translations, including proper plurals for app counts
+
+## 🐛 Bug Fixes
+- Every native window tab gets its own preview
+- Compact list follows your hover action and button styling settings
+- Pinch to close tabs works more reliably in any language
+- No more phantom previews from full-screen apps or Siri
+- Window Switcher stays open after quitting an app from previews
+- Folder previews no longer appear after the pointer moves away
+- Active app indicator hides when an app hides the Dock
+- Misc bug fixes throughout
+
+
+[Changes][1.42.6]
+
+
 <a id="1.42.5"></a>
 # [Release 1.42.5](https://github.com/ejbills/DockDoor/releases/tag/1.42.5) - 2026-11-18
 
@@ -2743,6 +2780,7 @@ v1.0
 [Changes][releases]
 
 
+[1.42.6]: https://github.com/ejbills/DockDoor/compare/1.42.5...1.42.6
 [1.42.5]: https://github.com/ejbills/DockDoor/compare/1.42.4...1.42.5
 [1.42.4]: https://github.com/ejbills/DockDoor/compare/1.42.3...1.42.4
 [1.42.3]: https://github.com/ejbills/DockDoor/compare/1.42.2...1.42.3
