@@ -19,6 +19,7 @@ final class ActiveAppIndicatorCoordinator {
     private var workspaceObserver: NSObjectProtocol?
     private var positionSettingsObserver: Defaults.Observation?
     private var screenParametersObserver: NSObjectProtocol?
+    private var presentationOptionsObservation: NSKeyValueObservation?
 
     private var dockLayoutObserver: AXObserver?
     private var observedDockList: AXUIElement?
@@ -107,6 +108,13 @@ final class ActiveAppIndicatorCoordinator {
             queue: .main
         ) { [weak self] _ in
             self?.handleScreenParametersChanged()
+        }
+
+        // An app can hide the Dock through its presentation options without a Space change or any Dock AX notification.
+        presentationOptionsObservation = NSApp.observe(\.currentSystemPresentationOptions) { [weak self] _, _ in
+            DispatchQueue.main.async {
+                self?.handleSpaceChanged()
+            }
         }
 
         setupDockLayoutObserver()
@@ -276,6 +284,7 @@ final class ActiveAppIndicatorCoordinator {
         delayedUpdateTimer?.invalidate()
         layoutTrackingTimer?.invalidate()
         positionSettingsObserver?.invalidate()
+        presentationOptionsObservation?.invalidate()
         hideIndicator()
     }
 
