@@ -147,7 +147,7 @@ struct WindowPreviewCompact: View, Equatable {
                     displayMode: appearance.trafficLightVisibility,
                     hoveringOverParentWindow: isSelected || isHovering,
                     onWindowAction: handleWindowAction,
-                    pillStyling: true,
+                    pillStyling: !appearance.disableDockStyleTrafficLights,
                     mockPreviewActive: mockPreviewActive,
                     enabledButtons: enabledTrafficLightButtons,
                     useMonochrome: appearance.useMonochromeTrafficLights,
