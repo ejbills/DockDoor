@@ -21,6 +21,7 @@ struct WindowCandidateAttributes {
     let subrole: String?
     let size: CGSize?
     let position: CGPoint?
+    let isRemoteHostedSystemDialog: Bool
 
     init(axWindow: AXUIElement) {
         title = try? axWindow.title()
@@ -28,6 +29,15 @@ struct WindowCandidateAttributes {
         subrole = try? axWindow.subrole()
         size = try? axWindow.size()
         position = try? axWindow.position()
+        isRemoteHostedSystemDialog = subrole == kAXDialogSubrole && Self.hostsRemoteSystemContent(axWindow, title: title)
+    }
+
+    private static func hostsRemoteSystemContent(_ axWindow: AXUIElement, title: String?) -> Bool {
+        guard title?.isEmpty ?? true,
+              (try? axWindow.closeButton()) == nil,
+              let children = try? axWindow.children()
+        else { return false }
+        return children.contains { (try? $0.subrole()) == "AXHostingView" }
     }
 }
 
@@ -183,6 +193,7 @@ enum WindowCandidateDiscriminator {
                                                  attributes: WindowCandidateAttributes) -> String?
     {
         guard hasUsableGeometry(attributes) else { return "unusable geometry" }
+        guard !attributes.isRemoteHostedSystemDialog else { return "remote-hosted system dialog" }
 
         let specialApp = books(app) ||
             keynote(app) ||
