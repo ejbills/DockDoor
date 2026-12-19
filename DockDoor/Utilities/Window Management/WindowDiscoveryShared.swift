@@ -639,9 +639,12 @@ func shouldAcceptWindow(axWindow: AXUIElement,
 
     if isOnscreen || scBacked { return true }
 
-    if app.isHidden || axIsFullscreen || axIsMinimized { return true }
+    if app.isHidden || axIsMinimized { return true }
 
-    if windowSpaces.isEmpty, SLSWindowIsOrderedIn(windowID) == false {
+    let isOrderedOutWithoutSpace = windowSpaces.isEmpty && SLSWindowIsOrderedIn(windowID) == false
+    if axIsFullscreen, !isOrderedOutWithoutSpace { return true }
+
+    if isOrderedOutWithoutSpace {
         return backgroundNativeTabIDs.contains(windowID)
     }
 
