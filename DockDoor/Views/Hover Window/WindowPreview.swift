@@ -141,6 +141,68 @@ struct WindowTitlePresentation: Equatable {
     }
 }
 
+final class PreviewHoverActionController {
+    private var timer: Timer?
+    private var fullPreviewHoverID: UUID?
+
+    func begin(_ action: PreviewHoverAction, after interval: TimeInterval, windowInfo: WindowInfo, screen: NSScreen, tap: @escaping () -> Void) {
+        cancel()
+        switch action {
+        case .none:
+            break
+        case .tap:
+            run(after: interval, tap)
+        case .previewFullSize:
+            guard let coordinator = SharedPreviewWindowCoordinator.activeInstance,
+                  let hoverID = coordinator.beginFullPreviewHover() else { return }
+            fullPreviewHoverID = hoverID
+            run(after: interval) { [weak self] in
+                guard self?.fullPreviewHoverID == hoverID else { return }
+                coordinator.showWindow(
+                    appName: windowInfo.app.localizedName ?? "Unknown",
+                    windows: [windowInfo],
+                    mouseScreen: screen,
+                    dockItemElement: nil, overrideDelay: true,
+                    centeredHoverWindowState: .fullWindowPreview,
+                    fullPreviewHoverID: hoverID
+                )
+            }
+        }
+    }
+
+    func cancel() {
+        timer?.invalidate()
+        timer = nil
+        if let hoverID = fullPreviewHoverID {
+            SharedPreviewWindowCoordinator.activeInstance?.cancelFullPreviewHover(hoverID)
+        }
+        fullPreviewHoverID = nil
+    }
+
+    static func activate(_ windowInfo: WindowInfo, keepPreview: Bool, handleWindowAction: (WindowAction) -> Void, onTap: (() -> Void)?) {
+        if windowInfo.isMinimized {
+            handleWindowAction(.minimize)
+        } else if windowInfo.isHidden {
+            handleWindowAction(.hide)
+        } else {
+            windowInfo.bringToFront()
+            if !keepPreview {
+                onTap?()
+            }
+        }
+    }
+
+    private func run(after interval: TimeInterval, _ work: @escaping () -> Void) {
+        guard interval > 0 else {
+            work()
+            return
+        }
+        timer = Timer.scheduledTimer(withTimeInterval: interval, repeats: false) { _ in
+            DispatchQueue.main.async(execute: work)
+        }
+    }
+}
+
 struct WindowPreview: View, Equatable {
     let windowInfo: WindowInfo
     let onTap: (() -> Void)?
@@ -165,8 +227,7 @@ struct WindowPreview: View, Equatable {
 
     @State private var isHoveringOverDockPeekPreview = false
     @State private var isHoveringOverWindowSwitcherPreview = false
-    @State private var fullPreviewTimer: Timer?
-    @State private var fullPreviewHoverID: UUID?
+    @State private var hoverAction = PreviewHoverActionController()
     @State private var isDraggingOver = false
     @State private var dragTimer: Timer?
     @State private var highlightOpacity = 0.0
@@ -952,65 +1013,26 @@ struct WindowPreview: View, Equatable {
     }
 
     private func cancelFullPreviewHover() {
-        fullPreviewTimer?.invalidate()
-        fullPreviewTimer = nil
-        if let hoverID = fullPreviewHoverID {
-            SharedPreviewWindowCoordinator.activeInstance?.cancelFullPreviewHover(hoverID)
-        }
-        fullPreviewHoverID = nil
+        hoverAction.cancel()
     }
 
     private func handleFullPreviewHover(isHovering: Bool, action: PreviewHoverAction) {
-        if isHovering, !windowSwitcherActive {
-            switch action {
-            case .none: break
-
-            case .tap:
-                if appearance.tapEquivalentInterval == 0 { handleWindowTap() } else {
-                    fullPreviewTimer = Timer.scheduledTimer(withTimeInterval: appearance.tapEquivalentInterval, repeats: false) { _ in
-                        DispatchQueue.main.async { handleWindowTap() }
-                    }
-                }
-
-            case .previewFullSize:
-                guard let coordinator = SharedPreviewWindowCoordinator.activeInstance,
-                      let hoverID = coordinator.beginFullPreviewHover() else { return }
-                fullPreviewHoverID = hoverID
-                let showFullPreview = {
-                    guard fullPreviewHoverID == hoverID else { return }
-                    coordinator.showWindow(
-                        appName: windowInfo.app.localizedName ?? "Unknown",
-                        windows: [windowInfo],
-                        mouseScreen: bestGuessMonitor,
-                        dockItemElement: nil, overrideDelay: true,
-                        centeredHoverWindowState: .fullWindowPreview,
-                        fullPreviewHoverID: hoverID
-                    )
-                }
-                if appearance.tapEquivalentInterval == 0 {
-                    showFullPreview()
-                } else {
-                    fullPreviewTimer = Timer.scheduledTimer(withTimeInterval: appearance.tapEquivalentInterval, repeats: false) { _ in
-                        showFullPreview()
-                    }
-                }
-            }
-        } else {
-            cancelFullPreviewHover()
+        guard isHovering, !windowSwitcherActive else {
+            hoverAction.cancel()
+            return
+        }
+        hoverAction.begin(action, after: appearance.tapEquivalentInterval, windowInfo: windowInfo, screen: bestGuessMonitor) {
+            handleWindowTap()
         }
     }
 
     private func handleWindowTap() {
-        if windowInfo.isMinimized {
-            handleWindowAction(.minimize)
-        } else if windowInfo.isHidden {
-            handleWindowAction(.hide)
-        } else {
-            windowInfo.bringToFront()
-            if !appearance.keepPreviewOnHoverActivation {
-                onTap?()
-            }
-        }
+        PreviewHoverActionController.activate(
+            windowInfo,
+            keepPreview: appearance.keepPreviewOnHoverActivation,
+            handleWindowAction: handleWindowAction,
+            onTap: onTap
+        )
     }
 
     private func startDragTimer() {

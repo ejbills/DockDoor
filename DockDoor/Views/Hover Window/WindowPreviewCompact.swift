@@ -5,6 +5,7 @@ struct WindowPreviewCompact: View, Equatable {
     let windowInfo: WindowInfo
     let index: Int
     let dockPosition: DockPosition
+    let bestGuessMonitor: NSScreen
     let handleWindowAction: (WindowAction) -> Void
     let isSelected: Bool
     let windowSwitcherActive: Bool
@@ -17,6 +18,7 @@ struct WindowPreviewCompact: View, Equatable {
     var spaceNumber: Int? = nil
 
     @State private var isHovering = false
+    @State private var hoverAction = PreviewHoverActionController()
 
     private var isHighlighted: Bool {
         isSelected || (!windowSwitcherActive && isHovering)
@@ -205,11 +207,17 @@ struct WindowPreviewCompact: View, Equatable {
 
             switch phase {
             case let .active(location):
-                if !isHovering { setHoverState(true) }
+                if !isHovering {
+                    setHoverState(true)
+                    if !windowSwitcherActive { beginHoverAction() }
+                }
                 if windowSwitcherActive { onHoverIndexChange?(index, location) }
             case .ended:
                 if windowSwitcherActive { onHoverIndexChange?(nil, nil) }
-                if isHovering { setHoverState(false) }
+                if isHovering {
+                    setHoverState(false)
+                    hoverAction.cancel()
+                }
             }
         }
         .windowPreviewInteractions(
@@ -217,10 +225,31 @@ struct WindowPreviewCompact: View, Equatable {
             windowSwitcherActive: windowSwitcherActive,
             dockPosition: dockPosition,
             useCompactMode: true,
-            handleWindowAction: handleWindowAction,
-            onTap: onTap
+            handleWindowAction: { action in
+                hoverAction.cancel()
+                handleWindowAction(action)
+            },
+            onTap: {
+                hoverAction.cancel()
+                onTap?()
+            }
         )
         .allowsHitTesting(!mockPreviewActive)
+        .onDisappear {
+            hoverAction.cancel()
+        }
+    }
+
+    private func beginHoverAction() {
+        guard !windowInfo.isWindowlessApp else { return }
+        hoverAction.begin(appearance.previewHoverAction, after: appearance.tapEquivalentInterval, windowInfo: windowInfo, screen: bestGuessMonitor) {
+            PreviewHoverActionController.activate(
+                windowInfo,
+                keepPreview: appearance.keepPreviewOnHoverActivation,
+                handleWindowAction: handleWindowAction,
+                onTap: onTap
+            )
+        }
     }
 
     @ViewBuilder

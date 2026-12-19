@@ -1179,6 +1179,7 @@ struct WindowPreviewHoverContainer: View {
                     windowInfo: windowInfo,
                     index: index,
                     dockPosition: dockPosition,
+                    bestGuessMonitor: bestGuessMonitor,
                     handleWindowAction: { action in
                         handleWindowAction(action, at: index)
                     },
