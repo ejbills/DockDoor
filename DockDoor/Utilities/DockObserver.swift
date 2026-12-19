@@ -106,6 +106,9 @@ final class DockObserver {
     // Cmd+Tab switcher monitoring (accessed from extension file)
     var cmdTabObserver: AXObserver?
     var cmdTabPollingTimer: Timer?
+    var cmdTabSelection = CmdTabSelectionTracker()
+    var cmdTabSwitcherElement: AXUIElement?
+    var cmdTabRows: [CmdTabRow]?
 
     private var eventTap: CFMachPort?
     private var eventTapRunLoopSource: CFRunLoopSource?

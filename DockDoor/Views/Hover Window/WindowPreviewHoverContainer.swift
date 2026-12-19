@@ -275,6 +275,7 @@ struct WindowPreviewHoverContainer: View {
         BaseHoverContainer(
             bestGuessMonitor: bestGuessMonitor,
             mockPreviewActive: mockPreviewActive,
+            maxHeight: previewStateCoordinator.panelHeightBudget,
             content: { windowGridContent() },
             backgroundAppearance: backgroundAppearance,
             cornerRadius: radii.container
@@ -1053,7 +1054,8 @@ struct WindowPreviewHoverContainer: View {
             previewMaxColumns: previewMaxColumns,
             previewMaxRows: previewMaxRows,
             switcherMaxRows: switcherMaxRows,
-            totalItems: itemsToProcess.count
+            totalItems: itemsToProcess.count,
+            maxHeight: previewStateCoordinator.panelHeightBudget
         )
 
         guard maxColumns > 0, maxRows > 0 else {
