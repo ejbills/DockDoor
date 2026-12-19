@@ -327,9 +327,12 @@ final class DockObserver {
             awaitingAccessibilityGrant = true
             guard !accessibilityPromptShown else { return }
             accessibilityPromptShown = true
+            let permissionName = SystemPreferencesHelper.accessibilityName
             MessageUtil.showAlert(
-                title: "Accessibility Permissions Required",
-                message: "You need to enable accessibility permissions for DockDoor to function, click OK to open System Preferences. A restart is required after granting permissions.",
+                title: String(localized: "\(permissionName) Permission Required", comment: "Alert title, with the permission's name"),
+                message: SystemPreferencesHelper.requiresManualGrant
+                    ? String(localized: "DockDoor needs the \(permissionName) permission to function. Click OK to open System Settings, where a guide walks you through adding DockDoor. A restart is required after granting permissions.", comment: "Alert message on macOS 27.3 and later, with the permission's name")
+                    : String(localized: "You need to enable the \(permissionName) permission for DockDoor to function, click OK to open System Settings. A restart is required after granting permissions.", comment: "Alert message, with the permission's name"),
                 actions: [.ok, .cancel],
                 completion: { _ in
                     SystemPreferencesHelper.openAccessibilityPreferences()
@@ -625,6 +628,10 @@ final class DockObserver {
               let selected = selectedChildren as? [AXUIElement],
               let hoveredItem = selected.first
         else {
+            return nil
+        }
+
+        if previewCoordinator.isDockRevealActive, !isPointOverDockItem(DockObserver.getMousePosition(), item: hoveredItem) {
             return nil
         }
 
@@ -973,7 +980,7 @@ final class DockObserver {
         if type == .leftMouseDown, appUnderMouse.dockItemElement != nil {
             DispatchQueue.main.async { [weak self] in
                 self?.previewCoordinator.cancelPendingShow()
-                self?.previewCoordinator.restoreDockAutoHideState()
+                self?.previewCoordinator.releaseDockReveal()
                 if case .unresolvedInstance = appUnderMouse.status {
                     self?.lastHoveredPID = nil
                 }

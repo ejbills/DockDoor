@@ -14,6 +14,7 @@ struct PreviewAppearanceSettings: Equatable {
     let disableDockStyleTrafficLights: Bool
     let disableDockStyleTitles: Bool
     let showMinimizedHiddenLabels: Bool
+    let showControlsOnMinimizedHidden: Bool
     let selectionOpacity: Double
     let unselectedContentOpacity: Double
     let hoverHighlightColor: Color?
@@ -62,7 +63,7 @@ struct PreviewAppearanceSettings: Equatable {
         .disableDockStyleTitles, .cmdTabDisableDockStyleTitles,
         .dockLivePreviewQuality, .windowSwitcherLivePreviewQuality,
         .dockLivePreviewFrameRate, .windowSwitcherLivePreviewFrameRate,
-        .showMinimizedHiddenLabels, .selectionOpacity, .unselectedContentOpacity, .hoverHighlightColor,
+        .showMinimizedHiddenLabels, .showControlsOnMinimizedHidden, .selectionOpacity, .unselectedContentOpacity, .hoverHighlightColor,
         .allowDynamicImageSizing, .hidePreviewCardBackground, .tapEquivalentInterval, .previewHoverAction, .keepPreviewOnHoverActivation,
         .showActiveWindowBorder, .activeAppIndicatorColor, .showAnimations, .globalPaddingMultiplier, .uniformCardRadius, .previewCornerRadius,
         .windowTitleFontSize, .switcherAppIconSize, .trafficLightButtonScale,
@@ -94,6 +95,7 @@ struct PreviewAppearanceSettings: Equatable {
             disableDockStyleTrafficLights: pick(.disableDockStyleTrafficLights, switcher: .switcherDisableDockStyleTrafficLights, cmdTab: .cmdTabDisableDockStyleTrafficLights),
             disableDockStyleTitles: pick(.disableDockStyleTitles, cmdTab: .cmdTabDisableDockStyleTitles),
             showMinimizedHiddenLabels: Defaults[.showMinimizedHiddenLabels],
+            showControlsOnMinimizedHidden: Defaults[.showControlsOnMinimizedHidden],
             selectionOpacity: Defaults[.selectionOpacity],
             unselectedContentOpacity: Defaults[.unselectedContentOpacity],
             hoverHighlightColor: Defaults[.hoverHighlightColor],
@@ -139,6 +141,68 @@ struct WindowTitlePresentation: Equatable {
     }
 }
 
+final class PreviewHoverActionController {
+    private var timer: Timer?
+    private var fullPreviewHoverID: UUID?
+
+    func begin(_ action: PreviewHoverAction, after interval: TimeInterval, windowInfo: WindowInfo, screen: NSScreen, tap: @escaping () -> Void) {
+        cancel()
+        switch action {
+        case .none:
+            break
+        case .tap:
+            run(after: interval, tap)
+        case .previewFullSize:
+            guard let coordinator = SharedPreviewWindowCoordinator.activeInstance,
+                  let hoverID = coordinator.beginFullPreviewHover() else { return }
+            fullPreviewHoverID = hoverID
+            run(after: interval) { [weak self] in
+                guard self?.fullPreviewHoverID == hoverID else { return }
+                coordinator.showWindow(
+                    appName: windowInfo.app.localizedName ?? "Unknown",
+                    windows: [windowInfo],
+                    mouseScreen: screen,
+                    dockItemElement: nil, overrideDelay: true,
+                    centeredHoverWindowState: .fullWindowPreview,
+                    fullPreviewHoverID: hoverID
+                )
+            }
+        }
+    }
+
+    func cancel() {
+        timer?.invalidate()
+        timer = nil
+        if let hoverID = fullPreviewHoverID {
+            SharedPreviewWindowCoordinator.activeInstance?.cancelFullPreviewHover(hoverID)
+        }
+        fullPreviewHoverID = nil
+    }
+
+    static func activate(_ windowInfo: WindowInfo, keepPreview: Bool, handleWindowAction: (WindowAction) -> Void, onTap: (() -> Void)?) {
+        if windowInfo.isMinimized {
+            handleWindowAction(.minimize)
+        } else if windowInfo.isHidden {
+            handleWindowAction(.hide)
+        } else {
+            windowInfo.bringToFront()
+            if !keepPreview {
+                onTap?()
+            }
+        }
+    }
+
+    private func run(after interval: TimeInterval, _ work: @escaping () -> Void) {
+        guard interval > 0 else {
+            work()
+            return
+        }
+        timer = Timer.scheduledTimer(withTimeInterval: interval, repeats: false) { _ in
+            DispatchQueue.main.async(execute: work)
+        }
+    }
+}
+
 struct WindowPreview: View, Equatable {
     let windowInfo: WindowInfo
     let onTap: (() -> Void)?
@@ -163,8 +227,7 @@ struct WindowPreview: View, Equatable {
 
     @State private var isHoveringOverDockPeekPreview = false
     @State private var isHoveringOverWindowSwitcherPreview = false
-    @State private var fullPreviewTimer: Timer?
-    @State private var fullPreviewHoverID: UUID?
+    @State private var hoverAction = PreviewHoverActionController()
     @State private var isDraggingOver = false
     @State private var dragTimer: Timer?
     @State private var highlightOpacity = 0.0
@@ -203,19 +266,76 @@ struct WindowPreview: View, Equatable {
         )
     }
 
-    private var hasWindowSwitcherControlContent: Bool {
-        let canShowWindowControls = appearance.showMinimizedHiddenLabels ? (!windowInfo.isMinimized && !windowInfo.isHidden) : true
-
-        if windowInfo.closeButton != nil,
-           appearance.trafficLightVisibility != .never,
-           canShowWindowControls
-        {
-            return true
+    private var stateBadgeText: String? {
+        guard appearance.showMinimizedHiddenLabels, appearance.trafficLightVisibility != .never else { return nil }
+        if windowInfo.isMinimized {
+            return String(localized: "Minimized", comment: "Window state badge")
+        } else if windowInfo.isHidden {
+            return String(localized: "Hidden", comment: "Window state badge")
         }
+        return nil
+    }
 
-        return (windowInfo.isMinimized || windowInfo.isHidden) &&
-            appearance.showMinimizedHiddenLabels &&
-            appearance.trafficLightVisibility != .never
+    private var hasTrafficLights: Bool {
+        guard windowInfo.closeButton != nil, appearance.trafficLightVisibility != .never else { return false }
+        return appearance.showControlsOnMinimizedHidden || stateBadgeText == nil
+    }
+
+    private var hasWindowSwitcherControlContent: Bool {
+        hasTrafficLights || stateBadgeText != nil
+    }
+
+    private var embeddedControlsAreLeading: Bool {
+        switch appearance.controlPosition {
+        case .topTrailing, .bottomTrailing,
+             .diagonalTopRightBottomLeft, .diagonalBottomRightTopLeft,
+             .parallelTopLeftBottomLeft, .parallelBottomLeftTopLeft:
+            true
+        default:
+            false
+        }
+    }
+
+    @ViewBuilder
+    private func trafficLights(hovering: Bool, buttonScale: CGFloat) -> some View {
+        TrafficLightButtons(
+            displayMode: appearance.trafficLightVisibility,
+            hoveringOverParentWindow: hovering,
+            onWindowAction: handleWindowAction,
+            pillStyling: !appearance.disableDockStyleTrafficLights,
+            mockPreviewActive: mockPreviewActive,
+            enabledButtons: appearance.enabledTrafficLightButtons,
+            useMonochrome: appearance.useMonochromeTrafficLights,
+            buttonScale: buttonScale,
+            backgroundAppearance: backgroundAppearance
+        )
+    }
+
+    @ViewBuilder
+    private func windowControls(hovering: Bool, buttonScale: CGFloat, lightsFirst: Bool) -> some View {
+        if hasTrafficLights || stateBadgeText != nil {
+            HStack(spacing: 4) {
+                if hasTrafficLights, lightsFirst {
+                    trafficLights(hovering: hovering, buttonScale: buttonScale)
+                }
+                if let stateBadgeText {
+                    Text(stateBadgeText)
+                        .font(appearance.windowTitleFontSize.font)
+                        .italic()
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                        .fixedSize()
+                        .frame(height: 17 * buttonScale)
+                        .padding(4)
+                        .if(!appearance.disableDockStyleTitles) { view in
+                            view.materialPill(backgroundAppearance: backgroundAppearance)
+                        }
+                }
+                if hasTrafficLights, !lightsFirst {
+                    trafficLights(hovering: hovering, buttonScale: buttonScale)
+                }
+            }
+        }
     }
 
     private func switcherAppIconSize(hasSecondaryLabel: Bool) -> CGFloat {
@@ -359,10 +479,6 @@ struct WindowPreview: View, Equatable {
             isHighlighted: selected
         )
 
-        let hasTrafficLights = windowInfo.closeButton != nil &&
-            appearance.trafficLightVisibility != .never &&
-            (appearance.showMinimizedHiddenLabels ? (!windowInfo.isMinimized && !windowInfo.isHidden) : true)
-
         let titleContent = Group {
             if titlePresentation.reservesSpace, let title = titleToShow {
                 titleLabel(title, scrolls: titlePresentation.isVisible)
@@ -375,36 +491,13 @@ struct WindowPreview: View, Equatable {
             }
         }
 
-        let controlsContent = Group {
-            if hasTrafficLights {
-                TrafficLightButtons(
-                    displayMode: appearance.trafficLightVisibility,
-                    hoveringOverParentWindow: selected || isHoveringOverDockPeekPreview,
-                    onWindowAction: handleWindowAction,
-                    pillStyling: !appearance.disableDockStyleTrafficLights,
-                    mockPreviewActive: mockPreviewActive,
-                    enabledButtons: appearance.enabledTrafficLightButtons,
-                    useMonochrome: appearance.useMonochromeTrafficLights,
-                    buttonScale: appearance.trafficLightButtonScale,
-                    backgroundAppearance: backgroundAppearance
-                )
-            } else if windowInfo.isMinimized || windowInfo.isHidden,
-                      appearance.showMinimizedHiddenLabels,
-                      appearance.trafficLightVisibility != .never
-            {
-                Text(windowInfo.isMinimized ? String(localized: "Minimized", comment: "Window state badge") : String(localized: "Hidden", comment: "Window state badge"))
-                    .font(appearance.windowTitleFontSize.font)
-                    .italic()
-                    .foregroundStyle(.secondary)
-                    .frame(height: 17 * appearance.trafficLightButtonScale)
-                    .padding(4)
-                    .if(!appearance.disableDockStyleTitles) { view in
-                        view.materialPill(backgroundAppearance: backgroundAppearance)
-                    }
-            }
-        }
+        let controlsContent = windowControls(
+            hovering: selected || isHoveringOverDockPeekPreview,
+            buttonScale: appearance.trafficLightButtonScale,
+            lightsFirst: embeddedControlsAreLeading
+        )
 
-        if titlePresentation.reservesSpace || hasTrafficLights {
+        if titlePresentation.reservesSpace || hasWindowSwitcherControlContent {
             switch appearance.controlPosition {
             case .topLeading, .topTrailing:
                 VStack {
@@ -637,33 +730,11 @@ struct WindowPreview: View, Equatable {
             }
         }
 
-        let controlsContent = Group {
-            if windowInfo.closeButton != nil && (appearance.showMinimizedHiddenLabels ? (!windowInfo.isMinimized && !windowInfo.isHidden) : true) {
-                TrafficLightButtons(
-                    displayMode: appearance.trafficLightVisibility,
-                    hoveringOverParentWindow: selected || isHoveringOverWindowSwitcherPreview,
-                    onWindowAction: handleWindowAction,
-                    pillStyling: !appearance.disableDockStyleTrafficLights,
-                    mockPreviewActive: mockPreviewActive,
-                    enabledButtons: appearance.enabledTrafficLightButtons,
-                    useMonochrome: appearance.useMonochromeTrafficLights,
-                    backgroundAppearance: backgroundAppearance
-                )
-            } else if windowInfo.isMinimized || windowInfo.isHidden,
-                      appearance.showMinimizedHiddenLabels,
-                      appearance.trafficLightVisibility != .never
-            {
-                Text(windowInfo.isMinimized ? String(localized: "Minimized", comment: "Window state badge") : String(localized: "Hidden", comment: "Window state badge"))
-                    .font(appearance.windowTitleFontSize.font)
-                    .italic()
-                    .foregroundStyle(.secondary)
-                    .frame(height: 17)
-                    .padding(4)
-                    .if(!appearance.disableDockStyleTitles) { view in
-                        view.materialPill(backgroundAppearance: backgroundAppearance)
-                    }
-            }
-        }
+        let controlsContent = windowControls(
+            hovering: selected || isHoveringOverWindowSwitcherPreview,
+            buttonScale: 1,
+            lightsFirst: isLeadingControls && !appearance.controlPosition.isCentered
+        )
 
         return Group {
             if shouldShowAppHeader || shouldShowControls {
@@ -711,10 +782,6 @@ struct WindowPreview: View, Equatable {
             isHighlighted: selected
         )
 
-        let hasTrafficLights = windowInfo.closeButton != nil &&
-            appearance.trafficLightVisibility != .never &&
-            (appearance.showMinimizedHiddenLabels ? (!windowInfo.isMinimized && !windowInfo.isHidden) : true)
-
         let titleContent = Group {
             if titlePresentation.reservesSpace, let title = titleToShow {
                 titleLabel(title, scrolls: titlePresentation.isVisible)
@@ -727,36 +794,13 @@ struct WindowPreview: View, Equatable {
             }
         }
 
-        let controlsContent = Group {
-            if hasTrafficLights {
-                TrafficLightButtons(
-                    displayMode: appearance.trafficLightVisibility,
-                    hoveringOverParentWindow: selected || isHoveringOverDockPeekPreview,
-                    onWindowAction: handleWindowAction,
-                    pillStyling: !appearance.disableDockStyleTrafficLights,
-                    mockPreviewActive: mockPreviewActive,
-                    enabledButtons: appearance.enabledTrafficLightButtons,
-                    useMonochrome: appearance.useMonochromeTrafficLights,
-                    buttonScale: appearance.trafficLightButtonScale,
-                    backgroundAppearance: backgroundAppearance
-                )
-            } else if windowInfo.isMinimized || windowInfo.isHidden,
-                      appearance.showMinimizedHiddenLabels,
-                      appearance.trafficLightVisibility != .never
-            {
-                Text(windowInfo.isMinimized ? String(localized: "Minimized", comment: "Window state badge") : String(localized: "Hidden", comment: "Window state badge"))
-                    .font(appearance.windowTitleFontSize.font)
-                    .italic()
-                    .foregroundStyle(.secondary)
-                    .frame(height: 17 * appearance.trafficLightButtonScale)
-                    .padding(4)
-                    .if(!appearance.disableDockStyleTitles) { view in
-                        view.materialPill(backgroundAppearance: backgroundAppearance)
-                    }
-            }
-        }
+        let controlsContent = windowControls(
+            hovering: selected || isHoveringOverDockPeekPreview,
+            buttonScale: appearance.trafficLightButtonScale,
+            lightsFirst: isLeadingControls && !appearance.controlPosition.isCentered
+        )
 
-        if titlePresentation.reservesSpace || hasTrafficLights {
+        if titlePresentation.reservesSpace || hasWindowSwitcherControlContent {
             if appearance.controlPosition.isCentered {
                 return AnyView(
                     HStack(spacing: 4) {
@@ -969,65 +1013,26 @@ struct WindowPreview: View, Equatable {
     }
 
     private func cancelFullPreviewHover() {
-        fullPreviewTimer?.invalidate()
-        fullPreviewTimer = nil
-        if let hoverID = fullPreviewHoverID {
-            SharedPreviewWindowCoordinator.activeInstance?.cancelFullPreviewHover(hoverID)
-        }
-        fullPreviewHoverID = nil
+        hoverAction.cancel()
     }
 
     private func handleFullPreviewHover(isHovering: Bool, action: PreviewHoverAction) {
-        if isHovering, !windowSwitcherActive {
-            switch action {
-            case .none: break
-
-            case .tap:
-                if appearance.tapEquivalentInterval == 0 { handleWindowTap() } else {
-                    fullPreviewTimer = Timer.scheduledTimer(withTimeInterval: appearance.tapEquivalentInterval, repeats: false) { _ in
-                        DispatchQueue.main.async { handleWindowTap() }
-                    }
-                }
-
-            case .previewFullSize:
-                guard let coordinator = SharedPreviewWindowCoordinator.activeInstance,
-                      let hoverID = coordinator.beginFullPreviewHover() else { return }
-                fullPreviewHoverID = hoverID
-                let showFullPreview = {
-                    guard fullPreviewHoverID == hoverID else { return }
-                    coordinator.showWindow(
-                        appName: windowInfo.app.localizedName ?? "Unknown",
-                        windows: [windowInfo],
-                        mouseScreen: bestGuessMonitor,
-                        dockItemElement: nil, overrideDelay: true,
-                        centeredHoverWindowState: .fullWindowPreview,
-                        fullPreviewHoverID: hoverID
-                    )
-                }
-                if appearance.tapEquivalentInterval == 0 {
-                    showFullPreview()
-                } else {
-                    fullPreviewTimer = Timer.scheduledTimer(withTimeInterval: appearance.tapEquivalentInterval, repeats: false) { _ in
-                        showFullPreview()
-                    }
-                }
-            }
-        } else {
-            cancelFullPreviewHover()
+        guard isHovering, !windowSwitcherActive else {
+            hoverAction.cancel()
+            return
+        }
+        hoverAction.begin(action, after: appearance.tapEquivalentInterval, windowInfo: windowInfo, screen: bestGuessMonitor) {
+            handleWindowTap()
         }
     }
 
     private func handleWindowTap() {
-        if windowInfo.isMinimized {
-            handleWindowAction(.minimize)
-        } else if windowInfo.isHidden {
-            handleWindowAction(.hide)
-        } else {
-            windowInfo.bringToFront()
-            if !appearance.keepPreviewOnHoverActivation {
-                onTap?()
-            }
-        }
+        PreviewHoverActionController.activate(
+            windowInfo,
+            keepPreview: appearance.keepPreviewOnHoverActivation,
+            handleWindowAction: handleWindowAction,
+            onTap: onTap
+        )
     }
 
     private func startDragTimer() {

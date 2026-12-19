@@ -12,11 +12,38 @@ enum EmbeddedContentType: Equatable {
     case none
 }
 
+private final class DockRevealTapContext {
+    let pid: pid_t
+    let revealPoint: CGPoint
+    let edgeIsHorizontal: Bool
+    let edgeRange: ClosedRange<CGFloat>
+    var tap: CFMachPort?
+    var lastPostedPoint: CGPoint?
+
+    init(pid: pid_t, revealPoint: CGPoint, edgeIsHorizontal: Bool, edgeRange: ClosedRange<CGFloat>) {
+        self.pid = pid
+        self.revealPoint = revealPoint
+        self.edgeIsHorizontal = edgeIsHorizontal
+        self.edgeRange = edgeRange
+    }
+
+    func revealPoint(alignedTo location: CGPoint) -> CGPoint {
+        var point = revealPoint
+        if edgeIsHorizontal {
+            point.x = min(max(location.x, edgeRange.lowerBound), edgeRange.upperBound)
+        } else {
+            point.y = min(max(location.y, edgeRange.lowerBound), edgeRange.upperBound)
+        }
+        return point
+    }
+}
+
 final class SharedPreviewWindowCoordinator: NSPanel {
     weak static var activeInstance: SharedPreviewWindowCoordinator?
 
     let windowSwitcherCoordinator = PreviewStateCoordinator()
-    private let dockManager = DockAutoHideManager()
+    private var dockRevealTap: (tap: CFMachPort, source: CFRunLoopSource, context: Unmanaged<DockRevealTapContext>)?
+    private(set) var isDockRevealActive = false
     private var searchWindow: SearchWindow?
 
     private var appName: String = ""
@@ -87,7 +114,7 @@ final class SharedPreviewWindowCoordinator: NSPanel {
         if SharedPreviewWindowCoordinator.activeInstance === self {
             SharedPreviewWindowCoordinator.activeInstance = nil
         }
-        dockManager.cleanup()
+        releaseDockReveal()
     }
 
     private func setupWindow() {
@@ -181,8 +208,73 @@ final class SharedPreviewWindowCoordinator: NSPanel {
         pendingShow = nil
     }
 
-    func restoreDockAutoHideState() {
-        dockManager.restoreDockState()
+    private func keepDockRevealed() {
+        guard Defaults[.preventDockHide], dockRevealTap == nil, DockObserver.canPostEvents,
+              CoreDockGetAutoHideEnabled(),
+              let target = DockUtils.dockRevealTarget()
+        else { return }
+
+        let context = Unmanaged.passRetained(DockRevealTapContext(
+            pid: target.pid,
+            revealPoint: target.revealPoint,
+            edgeIsHorizontal: target.edgeIsHorizontal,
+            edgeRange: target.edgeRange
+        ))
+        guard let tap = CGEvent.tapCreateForPid(
+            pid: target.pid,
+            place: .tailAppendEventTap,
+            options: .listenOnly,
+            eventsOfInterest: CGEventMask(1) << DockUtils.mouseExitedEventType.rawValue,
+            callback: { _, type, event, refcon in
+                guard let refcon else { return Unmanaged.passUnretained(event) }
+                let context = Unmanaged<DockRevealTapContext>.fromOpaque(refcon).takeUnretainedValue()
+                if let passthrough = reEnableIfNeeded(tap: context.tap, type: type, event: event) {
+                    return passthrough
+                }
+                if type == DockUtils.mouseExitedEventType {
+                    let point = context.revealPoint(alignedTo: event.location)
+                    context.lastPostedPoint = point
+                    DockUtils.postMouseEvent(.mouseMoved, at: point, toDock: context.pid)
+                }
+                return Unmanaged.passUnretained(event)
+            },
+            userInfo: context.toOpaque()
+        ) else {
+            context.release()
+            return
+        }
+        guard let source = CFMachPortCreateRunLoopSource(kCFAllocatorDefault, tap, 0) else {
+            CFMachPortInvalidate(tap)
+            context.release()
+            return
+        }
+
+        context.takeUnretainedValue().tap = tap
+        EventTapThread.shared.add(source)
+        dockRevealTap = (tap, source, context)
+        isDockRevealActive = true
+
+        if !target.dockRegion.contains(DockObserver.getMousePosition()) {
+            DockUtils.postMouseEvent(.mouseMoved, at: target.revealPoint, toDock: target.pid)
+        }
+    }
+
+    func releaseDockReveal() {
+        guard let pin = dockRevealTap else { return }
+        dockRevealTap = nil
+        isDockRevealActive = false
+
+        let pid = pin.context.takeUnretainedValue().pid
+        let mouseLocation = DockObserver.getMousePosition()
+        let shouldPostLeave = DockUtils.dockRevealTarget().map { $0.pid == pid && !$0.dockRegion.contains(mouseLocation) } ?? false
+
+        EventTapThread.shared.remove(pin.tap, source: pin.source) {
+            if shouldPostLeave {
+                let leavePoint = pin.context.takeUnretainedValue().lastPostedPoint ?? mouseLocation
+                DockUtils.postMouseEvent(DockUtils.mouseExitedEventType, at: leavePoint, toDock: pid)
+            }
+            pin.context.release()
+        }
     }
 
     func hideWindow(cancelPendingShow shouldCancelPendingShow: Bool = true) {
@@ -190,8 +282,8 @@ final class SharedPreviewWindowCoordinator: NSPanel {
             cancelPendingShow()
         }
 
-        // Always restore dock auto-hide state, even if the preview isn't visible.
-        restoreDockAutoHideState()
+        // Always release the pinned Dock, even if the preview isn't visible.
+        releaseDockReveal()
         hideFullPreviewWindow()
 
         guard isVisible else { return }
@@ -779,7 +871,9 @@ final class SharedPreviewWindowCoordinator: NSPanel {
             )
         }
 
-        dockManager.preventDockHiding(centeredHoverWindowState != nil)
+        if centeredHoverWindowState == nil, dockPositionOverride == nil {
+            keepDockRevealed()
+        }
     }
 
     @MainActor
@@ -1012,7 +1106,7 @@ final class SharedPreviewWindowCoordinator: NSPanel {
                     dockPositionOverride: activeDockPosition
                 )
 
-                dockManager.preventDockHiding(false)
+                keepDockRevealed()
             }
         }
 

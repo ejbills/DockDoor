@@ -8,6 +8,7 @@ struct GeneralAppearanceSection: View {
     @Default(.unselectedContentOpacity) var unselectedContentOpacity
     @Default(.titleOverflowStyle) var titleOverflowStyle
     @Default(.showMinimizedHiddenLabels) var showMinimizedHiddenLabels
+    @Default(.showControlsOnMinimizedHidden) var showControlsOnMinimizedHidden
     @Default(.showSpaceNumber) var showSpaceNumber
     @Default(.showWindowlessAppQuitButton) var showWindowlessAppQuitButton
     @Default(.hidePreviewCardBackground) var hidePreviewCardBackground
@@ -75,6 +76,13 @@ struct GeneralAppearanceSection: View {
             }
             .settingsSearchTarget("appearance.distinguishMinimized")
             .settingsAnnotation("When enabled, shows visual indicators and dims minimized/hidden windows. When disabled, treats them as normal windows with full functionality.")
+
+            Toggle(isOn: $showControlsOnMinimizedHidden) {
+                Text("Show window controls on minimized/hidden windows")
+            }
+            .disabled(!showMinimizedHiddenLabels)
+            .settingsSearchTarget("appearance.controlsOnMinimized")
+            .settingsAnnotation("Keeps the close, minimize and other buttons on dimmed previews, next to the Minimized or Hidden label.")
 
             Toggle(isOn: $showSpaceNumber) {
                 Text("Show Space number on previews")

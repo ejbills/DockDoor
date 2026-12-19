@@ -336,9 +336,17 @@ enum SettingsSearchCatalog {
             icon: "xmark.app.fill"
         ),
         SettingsSearchItem(
+            id: "dockPreviews.quitOnCloseScope",
+            title: String(localized: "Apps to quit"),
+            keywords: ["quit", "close", "last window", "whitelist", "blacklist", "allowlist", "only", "selected"],
+            tab: "DockPreviews",
+            section: String(localized: "Dock Interaction"),
+            icon: "xmark.app"
+        ),
+        SettingsSearchItem(
             id: "dockPreviews.quitOnCloseExclusions",
             title: String(localized: "Never quit these apps"),
-            keywords: ["quit", "close", "last window", "exclude", "exclusion", "ignore"],
+            keywords: ["quit", "close", "last window", "exclude", "exclusion", "ignore", "only quit these apps", "include"],
             tab: "DockPreviews",
             section: String(localized: "Dock Interaction"),
             icon: "xmark.app"
@@ -939,6 +947,15 @@ enum SettingsSearchCatalog {
             tab: "Appearance",
             section: String(localized: "General Appearance"),
             icon: "eye.trianglebadge.exclamationmark"
+        ),
+        SettingsSearchItem(
+            id: "appearance.controlsOnMinimized",
+            title: String(localized: "Show window controls on minimized/hidden windows"),
+            description: String(localized: "Keeps the close, minimize and other buttons on dimmed previews, next to the Minimized or Hidden label."),
+            keywords: ["minimized", "hidden", "traffic lights", "buttons", "controls", "close"],
+            tab: "Appearance",
+            section: String(localized: "General Appearance"),
+            icon: "circle.grid.2x1"
         ),
         SettingsSearchItem(
             id: "appearance.spaceNumber",
@@ -1901,16 +1918,16 @@ enum SettingsSearchCatalog {
     private static let supportItems: [SettingsSearchItem] = [
         SettingsSearchItem(
             id: "support.accessibility",
-            title: String(localized: "Accessibility"),
+            title: SystemPreferencesHelper.accessibilityName,
             description: String(localized: "Required for dock hover detection and window switcher hotkeys"),
-            keywords: ["permission", "accessibility", "grant", "axui"],
+            keywords: ["permission", "accessibility", "grant", "axui", "device control", "data access", "protection", "override"],
             tab: "Support",
             section: String(localized: "Permissions"),
             icon: "accessibility"
         ),
         SettingsSearchItem(
             id: "support.screenRecording",
-            title: String(localized: "Screen Recording"),
+            title: SystemPreferencesHelper.screenRecordingName,
             description: String(localized: "Required for capturing window previews. Without this, only compact list view is available."),
             keywords: ["permission", "screen", "recording", "capture", "grant"],
             tab: "Support",

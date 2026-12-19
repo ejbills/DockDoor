@@ -5,6 +5,7 @@ struct RunningDockItem {
     let app: NSRunningApplication
     let element: AXUIElement
     let frame: CGRect
+    let isResolved: Bool
 }
 
 /// Handles dock item detection and indicator positioning calculations.
@@ -176,10 +177,10 @@ enum ActiveAppIndicatorDockDetection {
 
     static func getRunningAppDockItems() -> [RunningDockItem] {
         (DockObserver.activeInstance?.resolvedApplicationDockItems() ?? []).compactMap { result in
-            guard result.isRunning == true, let app = result.status.resolvedApplication,
+            guard result.isRunning == true, let app = result.status.previewOrGestureApplication,
                   let item = result.dockItemElement, let frame = appKitFrame(of: item)
             else { return nil }
-            return RunningDockItem(app: app, element: item, frame: frame)
+            return RunningDockItem(app: app, element: item, frame: frame, isResolved: result.status.resolvedApplication != nil)
         }
     }
 
