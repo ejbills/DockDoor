@@ -5,6 +5,7 @@ struct FirstTimePermissionsTabView: View {
     var nextTab: () -> Void
     @Default(.disableImagePreview) private var disableImagePreview
     @StateObject private var permissionsChecker = PermissionsChecker()
+    @State private var showsRationale = false
 
     var body: some View {
         VStack(spacing: 12) {
@@ -13,12 +14,27 @@ struct FirstTimePermissionsTabView: View {
                 .fontWeight(.bold)
 
             VStack(spacing: 4) {
-                Text("Click each button below to open System Settings.")
+                Text(SystemPreferencesHelper.requiresManualGrant
+                    ? String(localized: "Click each button below to open System Settings. A guide stays beside it for the steps.", comment: "Onboarding permissions instruction on macOS 27.3 and later")
+                    : String(localized: "Click each button below to open System Settings."))
                     .font(.subheadline)
                     .foregroundColor(.secondary)
-                Text("No data ever leaves your device.")
-                    .font(.subheadline)
-                    .foregroundColor(.secondary)
+                    .multilineTextAlignment(.center)
+                HStack(spacing: 6) {
+                    Text("No data ever leaves your device.")
+                        .foregroundColor(.secondary)
+                    Button(String(localized: "Why does DockDoor need these?", comment: "Button that shows why DockDoor needs its permissions")) {
+                        showsRationale = true
+                    }
+                    .buttonStyle(.plain)
+                    .foregroundColor(.accentColor)
+                    .popover(isPresented: $showsRationale, arrowEdge: .bottom) {
+                        PermissionRationaleView()
+                            .padding(16)
+                            .frame(width: 380)
+                    }
+                }
+                .font(.subheadline)
 
                 HStack(spacing: 4) {
                     Image(systemName: "exclamationmark.triangle.fill")
@@ -32,7 +48,7 @@ struct FirstTimePermissionsTabView: View {
 
             VStack(spacing: 10) {
                 EnabledActionRowView(
-                    title: String(localized: "Accessibility"),
+                    title: SystemPreferencesHelper.accessibilityName,
                     description: String(localized: "For dock hover and window switching"),
                     isGranted: permissionsChecker.accessibilityPermission,
                     iconName: "accessibility",
@@ -41,7 +57,7 @@ struct FirstTimePermissionsTabView: View {
                 )
 
                 EnabledActionRowView(
-                    title: String(localized: "Screen Recording"),
+                    title: SystemPreferencesHelper.screenRecordingName,
                     description: String(localized: "Optional — for window preview images"),
                     isGranted: permissionsChecker.screenRecordingPermission,
                     iconName: "record.circle",

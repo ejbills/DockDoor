@@ -1,4 +1,5 @@
 import ApplicationServices
+import Carbon
 import Cocoa
 import Defaults
 
@@ -15,8 +16,38 @@ extension DockObserver {
             CFRunLoopRemoveSource(CFRunLoopGetCurrent(), AXObserverGetRunLoopSource(observer), .commonModes)
         }
         cmdTabObserver = nil
+        cmdTabSwitcherElement = nil
+        cmdTabRows = nil
         stopCmdTabPolling()
         DockObserver.isCmdTabSwitcherActive = false
+
+        cmdTabSelection.reset()
+        endCmdTabSearchSession()
+    }
+
+    func endCmdTabSearchSession(keepSwallowingKeys: Bool = false) {
+        let preview = previewCoordinator
+        let nativeSessionGeneration = DockObserver.cmdTabNativeSessionGeneration
+        Task { @MainActor in
+            guard nativeSessionGeneration == DockObserver.cmdTabNativeSessionGeneration else { return }
+            DockObserver.dismissCmdTabSearchSession(preview, keepSwallowingKeys: keepSwallowingKeys)
+        }
+    }
+
+    @MainActor
+    private static func dismissCmdTabSearchSession(_ preview: SharedPreviewWindowCoordinator, keepSwallowingKeys: Bool) {
+        guard isCmdTabSearchSession else { return }
+        if !keepSwallowingKeys {
+            isCmdTabSearchSession = false
+        }
+
+        let coordinator = preview.windowSwitcherCoordinator
+        coordinator.onSelectedIndexChanged = nil
+        coordinator.searchQuery = ""
+        preview.hideWindow()
+        if coordinator.windowSwitcherActive {
+            coordinator.setShowing(.both, toState: false)
+        }
     }
 
     // MARK: - On-Demand Polling (Event-Driven)
@@ -67,9 +98,11 @@ extension DockObserver {
     }
 
     private func subscribeToProcessSwitcher(processSwitcherList: AXUIElement, dockAppPID: pid_t) {
+        DockObserver.cmdTabNativeSessionGeneration += 1
         if cmdTabObserver != nil {
             teardownCmdTabObserver()
         }
+        cmdTabSwitcherElement = processSwitcherList
 
         guard AXObserverCreate(dockAppPID, handleCmdTabSwitcherNotification, &cmdTabObserver) == .success,
               let cmdTabObserver
@@ -106,6 +139,12 @@ extension DockObserver {
 
     func processCmdTabSwitcherChanged() {
         guard Defaults[.enableCmdTabEnhancements] else { return }
+
+        if DockObserver.isCmdTabSearchSession {
+            reflectNativeSelectionIntoSearchSession()
+            return
+        }
+
         guard let dockApp = DockUtils.runningDock else {
             return
         }
@@ -228,6 +267,8 @@ extension DockObserver {
     /// Cached state tracking whether the Cmd+Tab switcher is currently active.
     /// Updated by the AXObserver when the switcher appears/disappears.
     static var isCmdTabSwitcherActive = false
+    static var isCmdTabSearchSession = false
+    private(set) static var cmdTabNativeSessionGeneration = 0
 
     private func getSelectedCmdTabItem(dockElement: AXUIElement) -> (element: AXUIElement, app: NSRunningApplication?, bundleId: String?, title: String?)? {
         guard let appSwitcherElement = findCmdTabSwitcherElement(in: dockElement) else {
@@ -241,42 +282,113 @@ extension DockObserver {
            let selectedArray = selectedChildren as? [AXUIElement],
            let selectedElement = selectedArray.first
         {
-            var resolvedApp: NSRunningApplication?
-            var resolvedBundleId: String?
-            var resolvedTitle: String?
-
-            if let appURL = try? selectedElement.attribute(kAXURLAttribute as String, NSURL.self)?.absoluteURL,
-               let bundle = Bundle(url: appURL),
-               let bundleIdentifier = bundle.bundleIdentifier
-            {
-                resolvedBundleId = bundleIdentifier
-                resolvedApp = LauncherShortcutResolver.runningApplications(forBundleAt: appURL, bundleIdentifier: bundleIdentifier).first
-            }
-
-            if resolvedApp == nil {
-                do {
-                    if let title = try selectedElement.title(), !title.isEmpty {
-                        resolvedTitle = title
-                        let allApps = NSWorkspace.shared.runningApplications.filter { $0.activationPolicy == .regular }
-                        if let app = allApps.first(where: { $0.localizedName == title }) {
-                            resolvedApp = app
-                        } else {
-                            let lowerTitle = title.lowercased()
-                            if let app = allApps.first(where: { ($0.localizedName ?? "").lowercased().contains(lowerTitle) || lowerTitle.contains(($0.localizedName ?? "").lowercased()) }) {
-                                resolvedApp = app
-                            }
-                        }
-                        if resolvedBundleId == nil { resolvedBundleId = resolvedApp?.bundleIdentifier }
-                    }
-                } catch {
-                    // ignore
-                }
-            }
-
-            return (element: selectedElement, app: resolvedApp, bundleId: resolvedBundleId, title: resolvedTitle)
+            let resolved = resolveCmdTabRow(selectedElement)
+            return (element: selectedElement, app: resolved.app, bundleId: resolved.bundleId, title: resolved.title)
         }
 
         return nil
+    }
+
+    private func resolveCmdTabRow(_ element: AXUIElement) -> (app: NSRunningApplication?, bundleId: String?, title: String?) {
+        var resolvedApp: NSRunningApplication?
+        var resolvedBundleId: String?
+        var resolvedTitle: String?
+
+        if let appURL = try? element.attribute(kAXURLAttribute as String, NSURL.self)?.absoluteURL,
+           let bundle = Bundle(url: appURL),
+           let bundleIdentifier = bundle.bundleIdentifier
+        {
+            resolvedBundleId = bundleIdentifier
+            resolvedApp = LauncherShortcutResolver.runningApplications(forBundleAt: appURL, bundleIdentifier: bundleIdentifier).first
+        }
+
+        if resolvedApp == nil {
+            do {
+                if let title = try element.title(), !title.isEmpty {
+                    resolvedTitle = title
+                    let allApps = NSWorkspace.shared.runningApplications.filter { $0.activationPolicy == .regular }
+                    if let app = allApps.first(where: { $0.localizedName == title }) {
+                        resolvedApp = app
+                    } else {
+                        let lowerTitle = title.lowercased()
+                        if let app = allApps.first(where: { ($0.localizedName ?? "").lowercased().contains(lowerTitle) || lowerTitle.contains(($0.localizedName ?? "").lowercased()) }) {
+                            resolvedApp = app
+                        }
+                    }
+                    if resolvedBundleId == nil { resolvedBundleId = resolvedApp?.bundleIdentifier }
+                }
+            } catch {
+                // ignore
+            }
+        }
+
+        return (app: resolvedApp, bundleId: resolvedBundleId, title: resolvedTitle)
+    }
+
+    func cmdTabSwitcherFrame() -> CGRect? {
+        cmdTabSwitcherElement.flatMap { ActiveAppIndicatorDockDetection.appKitFrame(of: $0) }
+    }
+
+    func selectedCmdTabPID() -> pid_t? {
+        guard let dockApp = DockUtils.runningDock else { return nil }
+        let item = getSelectedCmdTabItem(dockElement: AXUIElementCreateApplication(dockApp.processIdentifier))
+        return item?.app?.processIdentifier
+    }
+
+    func reflectNativeSelectionIntoSearchSession() {
+        Task { @MainActor [weak self] in
+            self?.applyNativeSelectionToSearchPanel()
+        }
+    }
+
+    @MainActor
+    func applyNativeSelectionToSearchPanel() {
+        guard DockObserver.isCmdTabSearchSession,
+              let pid = selectedCmdTabPID(),
+              cmdTabSelection.nativeSelectionChanged(to: pid) else { return }
+        let coordinator = previewCoordinator.windowSwitcherCoordinator
+        coordinator.setIndex(to: coordinator.firstSearchIndex(forPID: pid) ?? -1)
+    }
+
+    func selectCmdTabRow(for app: NSRunningApplication) {
+        let appPID = app.processIdentifier
+        guard DockObserver.isCmdTabSwitcherActive,
+              let appSwitcherElement = cmdTabSwitcherElement,
+              cmdTabSelection.needsWrite(for: appPID)
+        else { return }
+
+        func row(in rows: [CmdTabRow]) -> AXUIElement? {
+            rows.first { $0.pid == appPID }?.element
+                ?? rows.first { row in
+                    guard let bundleId = app.bundleIdentifier, let rowBundle = row.bundleId else { return false }
+                    return rowBundle.caseInsensitiveCompare(bundleId) == .orderedSame
+                }?.element
+        }
+
+        var target = cmdTabRows.flatMap(row(in:))
+        if target == nil {
+            let rows = ((try? appSwitcherElement.children()) ?? []).map { element in
+                let resolved = resolveCmdTabRow(element)
+                return CmdTabRow(element: element, pid: resolved.app?.processIdentifier, bundleId: resolved.bundleId)
+            }
+            cmdTabRows = rows
+            target = row(in: rows)
+        }
+        guard let target else {
+            DebugLogger.log("CmdTabSelection", details: "no matching row found")
+            return
+        }
+
+        var setResult = AXUIElementSetAttributeValue(appSwitcherElement, kAXSelectedChildrenAttribute as CFString, [target] as NSArray)
+        if setResult != .success {
+            setResult = AXUIElementSetAttributeValue(target, kAXSelectedAttribute as CFString, kCFBooleanTrue)
+        }
+        if setResult != .success {
+            DebugLogger.log("CmdTabSelection", details: "Failed to move native Cmd+Tab selection (AXError \(setResult.rawValue))")
+            cmdTabSelection.writeFailed()
+            return
+        }
+        cmdTabSelection.markInSync(with: appPID)
     }
 
     private func findCmdTabSwitcherElement(in dockElement: AXUIElement) -> AXUIElement? {
@@ -298,5 +410,76 @@ extension DockObserver {
         }
 
         return nil
+    }
+}
+
+struct CmdTabRow {
+    let element: AXUIElement
+    let pid: pid_t?
+    let bundleId: String?
+}
+
+struct CmdTabSelectionTracker: Equatable {
+    private(set) var lastSyncedPID: pid_t?
+    private(set) var userMoveGeneration = 0
+    private(set) var writesDisabled = false
+
+    mutating func nativeSelectionChanged(to pid: pid_t) -> Bool {
+        guard pid != lastSyncedPID else { return false }
+        userMoveGeneration += 1
+        lastSyncedPID = pid
+        return true
+    }
+
+    func needsWrite(for pid: pid_t?) -> Bool {
+        guard !writesDisabled else { return false }
+        guard let pid else { return true }
+        return pid != lastSyncedPID
+    }
+
+    mutating func markInSync(with pid: pid_t?) { lastSyncedPID = pid }
+    mutating func writeFailed() { writesDisabled = true }
+    mutating func reset() {
+        let next = userMoveGeneration + 1
+        self = CmdTabSelectionTracker()
+        userMoveGeneration = next
+    }
+}
+
+enum CmdTabSearchLayout {
+    static let barHeight: CGFloat = 40
+    static let topGap: CGFloat = 8
+    static let stripGap: CGFloat = 12
+    static let minimumHeight: CGFloat = 120
+
+    static func panelTop(in visibleFrame: CGRect) -> CGFloat {
+        visibleFrame.maxY - barHeight - topGap
+    }
+
+    static func origin(for size: CGSize, in visibleFrame: CGRect) -> CGPoint {
+        CGPoint(
+            x: max(visibleFrame.minX, min(visibleFrame.midX - size.width / 2, visibleFrame.maxX - size.width)),
+            y: max(visibleFrame.minY, panelTop(in: visibleFrame) - size.height)
+        )
+    }
+
+    static func heightBudget(in visibleFrame: CGRect, stripTop: CGFloat) -> CGFloat {
+        max(panelTop(in: visibleFrame) - (stripTop + stripGap), minimumHeight)
+    }
+}
+
+enum CmdTabSessionKey {
+    enum Disposition: Equatable {
+        case escape
+        case passToSystem
+        case consume
+    }
+
+    static func disposition(forKeyCode keyCode: Int64) -> Disposition {
+        switch keyCode {
+        case Int64(kVK_Escape): .escape
+        case Int64(kVK_Tab), Int64(kVK_ANSI_Grave): .passToSystem
+        default: .consume
+        }
     }
 }

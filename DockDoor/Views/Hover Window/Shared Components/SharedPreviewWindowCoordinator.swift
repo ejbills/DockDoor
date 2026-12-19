@@ -154,17 +154,30 @@ final class SharedPreviewWindowCoordinator: NSPanel {
         }
     }
 
-    func focusSearchWindow() {
+    func prepareSearchWindow() {
+        guard Defaults[.enableWindowSwitcherSearch], searchWindow == nil else { return }
+        setupSearchWindow()
+    }
+
+    func focusSearchWindow(focusField: Bool = true) {
         guard Defaults[.enableWindowSwitcherSearch] else { return }
         if searchWindow == nil { setupSearchWindow() }
         guard let searchWindow else { return }
         searchWindow.showSearch(relativeTo: self)
-        searchWindow.focusSearchField()
+        if focusField {
+            searchWindow.focusSearchField()
+        }
         publishTapSnapshot()
     }
 
     var isSearchWindowFocused: Bool {
         searchWindow?.isFocused ?? false
+    }
+
+    var customOriginProvider: ((CGSize) -> CGPoint)?
+
+    var activeCustomOrigin: ((CGSize) -> CGPoint)? {
+        DockObserver.isCmdTabSearchSession ? customOriginProvider : nil
     }
 
     var searchWindowFrame: NSRect? {
@@ -211,6 +224,12 @@ final class SharedPreviewWindowCoordinator: NSPanel {
     /// A visible preview means the Dock is already fully shown, so only the first show can race the reveal slide.
     private var dockMayStillBeRevealing: Bool {
         !isVisible && CoreDockGetAutoHideEnabled()
+    }
+
+    private func isCursorOverHoveredDockItem(_ dockItem: AXUIElement) -> Bool {
+        guard let dockObserver = DockObserver.activeInstance else { return false }
+        return dockObserver.getHoveredDockItemElement() == dockItem
+            && dockObserver.isPointOverDockItem(DockObserver.getMousePosition(), item: dockItem)
     }
 
     private func keepDockRevealed() {
@@ -289,6 +308,7 @@ final class SharedPreviewWindowCoordinator: NSPanel {
 
         // Always release the pinned Dock, even if the preview isn't visible.
         releaseDockReveal()
+        customOriginProvider = nil
         hideFullPreviewWindow()
 
         guard isVisible else { return }
@@ -392,6 +412,8 @@ final class SharedPreviewWindowCoordinator: NSPanel {
             { [unowned self] in calculateWindowPosition(mouseLocation: mouseLocation, windowSize: $0, screen: mouseScreen, dockIconRect: dockIconRect, dockPositionOverride: dockPositionOverride) }
         } else if let dockItemFrameOverride {
             { [unowned self] in calculateWindowPositionFromFrame(mouseLocation: mouseLocation, windowSize: $0, screen: mouseScreen, dockItemFrame: dockItemFrameOverride, dockPositionOverride: dockPositionOverride) }
+        } else if let customOrigin = activeCustomOrigin {
+            { customOrigin($0) }
         } else {
             { [unowned self] in centerWindowOnScreen(size: $0, screen: mouseScreen) }
         }
@@ -489,7 +511,9 @@ final class SharedPreviewWindowCoordinator: NSPanel {
 
         let isDockIconAnchored = !centerOnScreen && dockItemElement != nil && dockIconRect != nil
 
-        let origin: (CGSize) -> CGPoint = if centerOnScreen {
+        let origin: (CGSize) -> CGPoint = if let customOrigin = activeCustomOrigin {
+            { customOrigin($0) }
+        } else if centerOnScreen {
             { [unowned self] in centerWindowOnScreen(size: $0, screen: mouseScreen) }
         } else if isDockIconAnchored, let dockIconRect {
             { [unowned self] in calculateWindowPosition(mouseLocation: mouseLocation, windowSize: $0, screen: mouseScreen, dockIconRect: dockIconRect, dockPositionOverride: dockPositionOverride) }
@@ -524,11 +548,16 @@ final class SharedPreviewWindowCoordinator: NSPanel {
 
         // Now that the main panel has a valid frame, position the search window (if active)
         if windowSwitcherCoordinator.windowSwitcherActive, Defaults[.enableWindowSwitcherSearch] {
-            DispatchQueue.main.async { [weak self] in
+            let showSearchBar = { [weak self] in
                 guard let self else { return }
                 if searchWindow == nil { setupSearchWindow() }
                 searchWindow?.showSearch(relativeTo: self)
                 publishTapSnapshot()
+            }
+            if DockObserver.isCmdTabSearchSession {
+                showSearchBar()
+            } else {
+                DispatchQueue.main.async(execute: showSearchBar)
             }
         }
     }
@@ -911,7 +940,7 @@ final class SharedPreviewWindowCoordinator: NSPanel {
             windowSwitcherCoordinator.setWindows(windows, dockPosition: activeDockPosition, bestGuessMonitor: screen)
 
             if let initialIndex {
-                windowSwitcherCoordinator.setIndex(to: initialIndex, shouldScroll: false)
+                windowSwitcherCoordinator.setIndex(to: initialIndex, shouldScroll: centeredHoverWindowState == .windowSwitcher)
             } else {
                 windowSwitcherCoordinator.currIndex = -1
             }
@@ -1063,22 +1092,20 @@ final class SharedPreviewWindowCoordinator: NSPanel {
         let workItem = DispatchWorkItem { [weak self] in
             guard let self else { return }
 
-            if let dockItemElement {
-                guard let currentDockItem = DockObserver.activeInstance?.getHoveredDockItemElement(),
-                      currentDockItem == dockItemElement
-                else { return }
-            }
+            if let dockItemElement, !isCursorOverHoveredDockItem(dockItemElement) { return }
 
             Task { @MainActor [weak self] in
                 guard let self else { return }
 
                 if let dockItemElement, dockMayStillBeRevealing {
                     await DockUtils.waitForDockRevealToSettle(dockItem: dockItemElement)
-                    guard pendingShow?.id == pendingShowID,
-                          DockObserver.activeInstance?.getHoveredDockItemElement() == dockItemElement
-                    else { return }
+                    guard pendingShow?.id == pendingShowID, isCursorOverHoveredDockItem(dockItemElement) else { return }
                 }
                 if pendingShow?.id == pendingShowID { pendingShow = nil }
+
+                if let dockItemElement, anchoredDockItem?.element == dockItemElement, isVisible {
+                    return
+                }
 
                 let screen = mouseScreen ?? NSScreen.main!
                 let activeDockPosition = DockUtils.getDockPosition()
@@ -1170,7 +1197,7 @@ final class SharedPreviewWindowCoordinator: NSPanel {
                     }
                     let currentDockItemStatus = dockObserver.getDockItemAppStatusUnderMouse()
                     let matches: Bool = switch currentDockItemStatus.status {
-                    case let .success(app):
+                    case let .success(app), let .unresolvedInstance(_, app):
                         app.bundleIdentifier == expectedBundleId
                     case let .notRunning(bundleId):
                         bundleId == expectedBundleId
