@@ -563,7 +563,6 @@ enum WindowSwitcherPlacementStrategy: String, CaseIterable, Defaults.Serializabl
     }
 }
 
-// Stored as useClassicWindowOrdering + startOnLastWindowWhenOpeningBackward, not as its own key
 enum SwitcherInitialSelection: CaseIterable, Identifiable {
     case first
     case second

@@ -272,7 +272,6 @@ struct CardGridScrollView: NSViewRepresentable {
                 DispatchQueue.main.async { [weak self] in self?.materializePending(onlyVisible: false) }
             }
 
-            // The selection is set before this layout exists (e.g. opening on the last window), so reveal it once the container has its size
             needsSelectionReveal = true
         }
 

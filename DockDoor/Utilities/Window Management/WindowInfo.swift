@@ -478,8 +478,6 @@ extension WindowInfo {
             while retryCount < maxRetries {
                 if attemptActivation() {
                     WindowUtil.updateTimestampOptimistically(for: window)
-                    // Raising a minimized window restores it; record that now rather than after the debounced AX notification,
-                    // so reopening the switcher right away doesn't still list it as minimized
                     if window.isMinimized {
                         WindowUtil.updateCachedWindowState(window, isMinimized: false)
                     }

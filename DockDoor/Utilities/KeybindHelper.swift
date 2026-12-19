@@ -106,7 +106,6 @@ enum ShortcutModifier: CaseIterable, Identifiable {
         modifiers.reduce(0) { $0 | $1.mask }
     }
 
-    // True when holding this modifier with `shortcut` presses `other` instead
     func turns(_ shortcut: UserKeyBind, into other: UserKeyBind) -> Bool {
         guard shortcut.keyCode != 0, shortcut.keyCode == other.keyCode, !isContained(in: shortcut.modifierFlags) else { return false }
         let shortcutModifiers = Set(Self.contained(in: shortcut.modifierFlags))
@@ -956,7 +955,6 @@ class KeybindHelper {
         switcherSessionActive = true
     }
 
-    // The backward key's modifier flag, when holding it with a shortcut should open on the last window
     private var backwardOpeningFlag: CGEventFlags? {
         guard Defaults[.useClassicWindowOrdering], Defaults[.startOnLastWindowWhenOpeningBackward] else { return nil }
         return Self.eventFlagForKeyCode(Defaults[.switcherBackwardKeyCode])
@@ -1180,7 +1178,6 @@ class KeybindHelper {
             keyCode == $0.keybind.keyCode && modifierFlagsMatch($0.keybind.modifierFlags, flags: flags)
         }
 
-        // Shift is already ignored when matching; a Control, Option or Command backward key is not, so retry without it
         if !previewIsCurrentlyVisible, !isExactSwitcherShortcutPressed, pressedAlternateShortcut == nil,
            let backwardFlag = backwardOpeningFlag, backwardFlag != .maskShift, flags.contains(backwardFlag)
         {
