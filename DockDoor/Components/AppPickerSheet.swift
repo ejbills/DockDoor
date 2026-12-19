@@ -95,7 +95,7 @@ struct AppPickerSheet: View {
 
             // Footer
             HStack {
-                Text("\(selectedApps.count) app\(selectedApps.count == 1 ? "" : "s") selected")
+                Text("\(selectedApps.count) apps selected", comment: "Number of apps selected in the app picker")
                     .font(.caption)
                     .foregroundColor(.secondary)
 

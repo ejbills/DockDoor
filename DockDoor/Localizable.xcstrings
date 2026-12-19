@@ -2489,6 +2489,7 @@
       }
     },
     "%lld app%@" : {
+      "extractionState" : "stale",
       "localizations" : {
         "af" : {
           "stringUnit" : {
@@ -2685,6 +2686,7 @@
       }
     },
     "%lld app%@ selected" : {
+      "extractionState" : "stale",
       "localizations" : {
         "af" : {
           "stringUnit" : {
@@ -2876,6 +2878,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已選%1$lld個App%2$@"
+          }
+        }
+      }
+    },
+    "%lld apps" : {
+      "comment" : "Number of apps in a settings list",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld app"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld apps"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld apps selected" : {
+      "comment" : "Number of apps selected in the app picker",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld app selected"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld apps selected"
+                }
+              }
+            }
           }
         }
       }
@@ -87855,6 +87903,9 @@
         }
       }
     },
+    "First" : {
+      "comment" : "Initial window selection option"
+    },
     "Focus and use previews" : {
       "localizations" : {
         "af" : {
@@ -101571,6 +101622,7 @@
       }
     },
     "Highlight the second window instead of the first when opening." : {
+      "extractionState" : "stale",
       "localizations" : {
         "af" : {
           "stringUnit" : {
@@ -102329,6 +102381,9 @@
           }
         }
       }
+    },
+    "Holding %@ with this shortcut triggers another window switcher shortcut, so it can't open the Switcher on the last window." : {
+
     },
     "Horizontal" : {
       "comment" : "Media widget scroll direction option\nScroll direction option",
@@ -108809,6 +108864,9 @@
           }
         }
       }
+    },
+    "Initial window selection" : {
+
     },
     "Initialization Key" : {
       "extractionState" : "stale",
@@ -180624,6 +180682,12 @@
         }
       }
     },
+    "Second" : {
+      "comment" : "Initial window selection option"
+    },
+    "Second/Last" : {
+      "comment" : "Initial window selection option"
+    },
     "seconds" : {
       "localizations" : {
         "af" : {
@@ -205192,6 +205256,7 @@
       }
     },
     "Start on second window" : {
+      "extractionState" : "stale",
       "localizations" : {
         "af" : {
           "stringUnit" : {
@@ -242365,6 +242430,9 @@
           }
         }
       }
+    },
+    "Which window is selected when the Switcher opens. \"Second/Last\" starts on the second window, or on the last one when you hold the backward key with a shortcut." : {
+
     },
     "While Window Gestures is on, two-finger scrolling on title bars, running Dock icons and the menu bar is used for these gestures." : {
       "localizations" : {

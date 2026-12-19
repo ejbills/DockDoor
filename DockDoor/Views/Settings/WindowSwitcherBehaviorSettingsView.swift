@@ -192,7 +192,7 @@ struct WindowSwitcherBehaviorSettingsView: View {
                 Text("Group windows by app")
                 Spacer()
                 if !groupedAppsInSwitcher.isEmpty {
-                    Text("\(groupedAppsInSwitcher.count) app\(groupedAppsInSwitcher.count == 1 ? "" : "s")")
+                    Text("\(groupedAppsInSwitcher.count) apps", comment: "Number of apps in a settings list")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }

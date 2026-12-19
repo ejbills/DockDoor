@@ -242,7 +242,7 @@ struct DockPreviewsSettingsView: View {
                 quitAppOnWindowCloseScope == .onlySelected ? Text("Only quit these apps") : Text("Never quit these apps")
                 Spacer()
                 if !quitApps.isEmpty {
-                    Text("\(quitApps.count) app\(quitApps.count == 1 ? "" : "s")")
+                    Text("\(quitApps.count) apps", comment: "Number of apps in a settings list")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
