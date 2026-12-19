@@ -74,8 +74,9 @@ struct WindowPreviewCompact: View, Equatable {
             return appearance.showWindowlessAppQuitButton
         }
 
-        return windowInfo.closeButton != nil &&
-            (!appearance.showMinimizedHiddenLabels || (!windowInfo.isMinimized && !windowInfo.isHidden))
+        guard windowInfo.closeButton != nil else { return false }
+        let distinguished = appearance.showMinimizedHiddenLabels && (windowInfo.isMinimized || windowInfo.isHidden)
+        return appearance.showControlsOnMinimizedHidden || !distinguished
     }
 
     private var enabledTrafficLightButtons: Set<WindowAction> {

@@ -949,6 +949,15 @@ enum SettingsSearchCatalog {
             icon: "eye.trianglebadge.exclamationmark"
         ),
         SettingsSearchItem(
+            id: "appearance.controlsOnMinimized",
+            title: String(localized: "Show window controls on minimized/hidden windows"),
+            description: String(localized: "Keeps the close, minimize and other buttons on dimmed previews, next to the Minimized or Hidden label."),
+            keywords: ["minimized", "hidden", "traffic lights", "buttons", "controls", "close"],
+            tab: "Appearance",
+            section: String(localized: "General Appearance"),
+            icon: "circle.grid.2x1"
+        ),
+        SettingsSearchItem(
             id: "appearance.spaceNumber",
             title: String(localized: "Show Space number on previews"),
             description: String(localized: "Labels each preview with the number of the desktop (Space) its window is on. Only shown when you have more than one desktop."),
