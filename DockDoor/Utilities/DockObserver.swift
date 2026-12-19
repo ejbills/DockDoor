@@ -191,8 +191,12 @@ final class DockObserver {
         }
     }
 
-    func reset() {
+    private func resetAfterDockRebuild() {
         instanceOrdering.reset()
+        reset()
+    }
+
+    func reset() {
         teardownObserver()
         teardownCmdTabObserver()
         setupSelectedDockItemObserver()
@@ -219,7 +223,7 @@ final class DockObserver {
         let currentDockApp = DockUtils.runningDock
 
         if currentDockApp?.processIdentifier != currentDockPID {
-            reset()
+            resetAfterDockRebuild()
             return
         }
 
@@ -229,11 +233,11 @@ final class DockObserver {
             var role: CFTypeRef?
             let result = AXUIElementCopyAttributeValue(subscribedElement, kAXRoleAttribute as CFString, &role)
             if result == .invalidUIElement || result == .cannotComplete {
-                reset()
+                resetAfterDockRebuild()
             }
         } else if axObserver != nil {
             // We have an observer but no subscribed element reference - reset to fix state
-            reset()
+            resetAfterDockRebuild()
         }
 
         if let subscribedElement = subscribedDockList,
@@ -241,7 +245,7 @@ final class DockObserver {
            let currentList = children.first(where: { (try? $0.role()) == kAXListRole }),
            !CFEqual(currentList, subscribedElement)
         {
-            reset()
+            resetAfterDockRebuild()
             return
         }
 
