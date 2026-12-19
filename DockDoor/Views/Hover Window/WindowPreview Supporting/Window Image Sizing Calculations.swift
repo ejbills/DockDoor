@@ -227,10 +227,11 @@ extension WindowPreviewHoverContainer {
         previewMaxColumns: Int,
         previewMaxRows: Int,
         switcherMaxRows: Int,
-        totalItems: Int? = nil
+        totalItems: Int? = nil,
+        maxHeight: CGFloat? = nil
     ) -> (maxColumns: Int, maxRows: Int) {
         let screenWidth = bestGuessMonitor.visibleFrame.width
-        let screenHeight = SwitcherHeightBudget.limit(for: bestGuessMonitor)
+        let screenHeight = min(bestGuessMonitor.visibleFrame.height, maxHeight ?? .greatestFiniteMagnitude)
         let itemSpacing = HoverContainerPadding.itemSpacing
         let globalPadding = HoverContainerPadding.totalPerSide() * 2
 
@@ -377,7 +378,8 @@ extension WindowPreviewHoverContainer {
             previewMaxColumns: Defaults[.previewMaxColumns],
             previewMaxRows: Defaults[.previewMaxRows],
             switcherMaxRows: Defaults[.switcherMaxRows],
-            totalItems: totalItems
+            totalItems: totalItems,
+            maxHeight: coordinator.panelHeightBudget
         )
 
         let shouldReverse = (dockPosition == .bottom || dockPosition == .right) && !isWindowSwitcherActive
@@ -473,19 +475,5 @@ extension WindowPreviewHoverContainer {
         }
 
         return chunks[targetChunkIndex][targetPositionInChunk]
-    }
-}
-
-/// Caps the vertical space the window switcher panel may use. Set by the Cmd+Tab
-/// search session so the panel stays above the native app strip, and cleared when
-/// the switcher session ends. Every layout pass reads it through `limit(for:)`, so the
-/// row calculation and the container's frame always agree.
-enum SwitcherHeightBudget {
-    @MainActor static var current: CGFloat?
-
-    /// The vertical space a panel may use on `screen`: its visible height, reduced by
-    /// the active budget when a Cmd+Tab search session has set one.
-    @MainActor static func limit(for screen: NSScreen) -> CGFloat {
-        min(screen.visibleFrame.height, current ?? .greatestFiniteMagnitude)
     }
 }

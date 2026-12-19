@@ -11,9 +11,8 @@ final class SwitcherSelectionState: ObservableObject {
 class PreviewStateCoordinator: ObservableObject {
     let selection = SwitcherSelectionState()
 
-    /// Fired on the assigning thread whenever currIndex actually changes.
-    /// Used to mirror the overlay selection onto the native Cmd+Tab switcher via AX.
     var onSelectedIndexChanged: ((Int) -> Void)?
+    var panelHeightBudget: CGFloat?
 
     var currIndex: Int {
         get { selection.currIndex }
@@ -166,7 +165,7 @@ class PreviewStateCoordinator: ObservableObject {
             initialHoverLocation = nil
         }
         if oldSwitcherState, !windowSwitcherActive {
-            SwitcherHeightBudget.current = nil
+            panelHeightBudget = nil
         }
 
         // If window switcher state changed and we have windows, recalculate dimensions
@@ -178,8 +177,6 @@ class PreviewStateCoordinator: ObservableObject {
         }
     }
 
-    /// Index of the first window (within the active search filter, if any) that
-    /// belongs to the given process, or nil when that app has no visible entry.
     func firstSearchIndex(forPID pid: pid_t) -> Int? {
         let candidates = hasActiveSearch ? filteredWindowIndices() : Array(windows.indices)
         return candidates.first { windows[$0].app.processIdentifier == pid }
@@ -399,7 +396,8 @@ class PreviewStateCoordinator: ObservableObject {
             previewMaxColumns: Defaults[.previewMaxColumns],
             previewMaxRows: Defaults[.previewMaxRows],
             switcherMaxRows: Defaults[.switcherMaxRows],
-            totalItems: windows.count
+            totalItems: windows.count,
+            maxHeight: panelHeightBudget
         )
 
         let newDimensionsMap = WindowPreviewHoverContainer.precomputeWindowDimensions(

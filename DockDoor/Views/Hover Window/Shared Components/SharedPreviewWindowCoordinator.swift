@@ -154,8 +154,6 @@ final class SharedPreviewWindowCoordinator: NSPanel {
         }
     }
 
-    /// Creates the search bar window ahead of its first use, so on the first session after
-    /// launch it appears together with the panel instead of a moment after it.
     func prepareSearchWindow() {
         guard Defaults[.enableWindowSwitcherSearch], searchWindow == nil else { return }
         setupSearchWindow()
@@ -176,13 +174,8 @@ final class SharedPreviewWindowCoordinator: NSPanel {
         searchWindow?.isFocused ?? false
     }
 
-    /// Optional provider for a custom panel origin, called with the content size when
-    /// the panel renders. Set by the Cmd+Tab search session to top-anchor the panel;
-    /// cleared in hideWindow so other show paths use their default placement.
     var customOriginProvider: ((CGSize) -> CGPoint)?
 
-    /// The custom origin provider, but only while a Cmd+Tab search session is active,
-    /// so a dock-hover preview shown mid-session can never inherit its placement.
     var activeCustomOrigin: ((CGSize) -> CGPoint)? {
         DockObserver.isCmdTabSearchSession ? customOriginProvider : nil
     }
@@ -550,8 +543,6 @@ final class SharedPreviewWindowCoordinator: NSPanel {
                 searchWindow?.showSearch(relativeTo: self)
                 publishTapSnapshot()
             }
-            // The Cmd+Tab session shows the bar in the same turn as the panel, so the two
-            // appear together; the Alt+Tab switcher keeps showing it on the next turn.
             if DockObserver.isCmdTabSearchSession {
                 showSearchBar()
             } else {
