@@ -1020,6 +1020,16 @@ extension WindowUtil {
         let allCachedIDs = Set(cachedWindows.map(\.id))
         let freshCachedIDs = freshCachedWindowIDs(for: pid, from: cachedWindows)
 
+        var axWindowsByID: [CGWindowID: AXUIElement]?
+        let backgroundTabIDs = backgroundNativeTabIDs(in: cgCandidates) { id in
+            if axWindowsByID == nil {
+                axWindowsByID = Dictionary(axWindows.compactMap { window in
+                    (try? window.cgWindowId()).map { ($0, window) }
+                }, uniquingKeysWith: { first, _ in first })
+            }
+            return axWindowsByID?[id]
+        }
+
         // Process AX windows with limited concurrency
         await LimitedConcurrency.forEachNonThrowing(axWindows, maxConcurrent: 4, timeout: 10) { axWin in
             try await captureAndCacheAXWindowInfo(
@@ -1030,6 +1040,7 @@ extension WindowUtil {
                 skipWindowIDs: freshCachedIDs,
                 existingCachedIDs: allCachedIDs,
                 cgCandidates: cgCandidates,
+                backgroundNativeTabIDs: backgroundTabIDs,
                 restorePersistedOrder: restorePersistedOrder
             )
         }
@@ -1304,6 +1315,7 @@ extension WindowUtil {
         skipWindowIDs: Set<CGWindowID> = [],
         existingCachedIDs: Set<CGWindowID> = [],
         cgCandidates: [[String: AnyObject]]? = nil,
+        backgroundNativeTabIDs: Set<CGWindowID> = [],
         restorePersistedOrder: Bool = true
     ) async throws {
         guard var info = buildAXWindowInfo(
@@ -1314,6 +1326,7 @@ extension WindowUtil {
             skipWindowIDs: skipWindowIDs,
             existingCachedIDs: existingCachedIDs,
             cgCandidates: cgCandidates,
+            backgroundNativeTabIDs: backgroundNativeTabIDs,
             restorePersistedOrder: restorePersistedOrder
         ) else { return }
 
@@ -1375,6 +1388,7 @@ extension WindowUtil {
         skipWindowIDs: Set<CGWindowID> = [],
         existingCachedIDs: Set<CGWindowID> = [],
         cgCandidates: [[String: AnyObject]]? = nil,
+        backgroundNativeTabIDs: Set<CGWindowID> = [],
         restorePersistedOrder: Bool = true
     ) -> WindowInfo? {
         let pid = app.processIdentifier
@@ -1444,7 +1458,8 @@ extension WindowUtil {
             cgEntry: cgEntry,
             app: app,
             activeSpaceIDs: activeSpaceIDs,
-            scBacked: false
+            scBacked: false,
+            backgroundNativeTabIDs: backgroundNativeTabIDs
         ) else {
             return nil
         }
@@ -1576,6 +1591,9 @@ extension WindowUtil {
             var purifiedSet = existingWindowsSet
             let cgCandidates = getCGWindowCandidates(for: pid)
             let activeSpaceIDs = currentActiveSpaceIDs()
+            let backgroundTabIDs = backgroundNativeTabIDs(in: cgCandidates) { id in
+                existingWindowsSet.first { $0.id == id }?.axElement
+            }
             for window in existingWindowsSet {
                 var shouldRemove = !isValidElement(window.axElement) ||
                     !WindowOwnerResolver.ownerBelongsToDisplayApp(window.ownerApp, displayApp: window.app)
@@ -1592,7 +1610,8 @@ extension WindowUtil {
                                 cgEntry: cgEntry,
                                 app: window.app,
                                 activeSpaceIDs: activeSpaceIDs,
-                                scBacked: window.scWindow != nil
+                                scBacked: window.scWindow != nil,
+                                backgroundNativeTabIDs: backgroundTabIDs
                             )
                         }
                     } else if !window.isMinimized, !window.isHidden {
