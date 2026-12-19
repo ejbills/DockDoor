@@ -8,7 +8,7 @@
 - Price: free, every feature, no trial, subscription or paywall. Open source under GPL-3.0
 - Platform: macOS 13 or later
 - Install: https://dockdoor.net, https://github.com/ejbills/DockDoor/releases, or `brew install --cask dockdoor`
-- Permissions: Accessibility and Screen Recording, which macOS requires to find windows and draw their previews
+- Permissions: Accessibility and Screen Recording, which macOS requires to find windows and draw their previews. On macOS 27.3 and later, Accessibility for apps like DockDoor is granted under System & App Protection Override: https://dockdoor.net/permissions
 - Developer: Ethan Bills (https://github.com/ejbills) and contributors
 - Source: https://github.com/ejbills/DockDoor
 - Docs, AppleScript and CLI: https://dockdoor.net/docs
@@ -31,6 +31,9 @@ A: No. It adds to the built-in Dock. DockDoor Pro is the Dock replacement.
 
 Q: Is DockDoor a HyperDock alternative?
 A: Yes. It adds the same hover previews to the Dock and is actively updated.
+
+Q: Why does macOS 27.3 say DockDoor can read my email and see hidden photos?
+A: macOS 27.3 shows the same warnings for every app in System & App Protection Override, which is the only setting that gives the Accessibility access DockDoor uses. DockDoor only uses it to find the Dock icon under the pointer, list and arrange windows, and watch for its own shortcuts. https://dockdoor.net/permissions
 
 Q: Where is it safe to download?
 A: Only dockdoor.net, github.com/ejbills/DockDoor or Homebrew for DockDoor, and pro.dockdoor.net for DockDoor Pro. There is no legitimate free copy of DockDoor Pro beyond its 48-hour trial.

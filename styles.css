@@ -1988,6 +1988,15 @@ kbd {
     color: var(--ink);
 }
 
+.docs-quote {
+    margin: 16px 0 22px;
+    padding: 18px 22px;
+    border-radius: 16px;
+    background: var(--white);
+    box-shadow: 0 0 0 1px var(--line);
+    color: var(--ink);
+}
+
 .docs-callout {
     margin: 20px 0 0;
     padding: 14px 18px;

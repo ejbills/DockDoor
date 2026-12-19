@@ -117,7 +117,15 @@
                     "name": "Is DockDoor easy to set up?",
                     "acceptedAnswer": {
                         "@type": "Answer",
-                        "text": "Yes. Download it, drag it to your Applications folder and open it. macOS asks you to allow Accessibility and Screen Recording, which DockDoor needs to find your windows and show their previews. After that, point at any app in the Dock."
+                        "text": "Yes. Download it, drag it to your Applications folder and open it. macOS asks you to allow Accessibility and Screen Recording, which DockDoor needs to find your windows and show their previews. On macOS 27.3 and later, you add DockDoor in System Settings yourself, and DockDoor shows a guide for it. After that, point at any app in the Dock."
+                    }
+                },
+                {
+                    "@type": "Question",
+                    "name": "Why does macOS 27.3 say DockDoor can read my email and see my hidden photos?",
+                    "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "macOS 27.3 moved the Accessibility permission DockDoor has always used into System & App Protection Override, and shows the same warnings for every app added there. DockDoor only uses it to find the Dock icon you point at, list and arrange windows, and watch for its own shortcuts. It can't ask for less, because macOS 27.3 has no smaller permission for this. More at dockdoor.net/permissions."
                     }
                 },
                 {
@@ -656,7 +664,14 @@
                     <details name="faq">
                         <summary>Is DockDoor easy to set up?</summary>
                         <div class="faq-a">
-                            <p>Yes. Download it, drag it to your Applications folder and open it. macOS asks you to allow Accessibility and Screen Recording, which DockDoor needs to find your windows and show their previews. After that, point at any app in the Dock.</p>
+                            <p>Yes. Download it, drag it to your Applications folder and open it. macOS asks you to allow Accessibility and Screen Recording, which DockDoor needs to find your windows and show their previews. On macOS 27.3 and later, you add DockDoor in System Settings yourself, and DockDoor shows a guide for it. After that, point at any app in the Dock.</p>
+                        </div>
+                    </details>
+                    <details name="faq">
+                        <summary>Why does macOS 27.3 say DockDoor can read my email and see my hidden photos?</summary>
+                        <div class="faq-a">
+                            <p>macOS 27.3 moved the Accessibility permission DockDoor has always used into System &amp; App Protection Override, and shows the same warnings for every app added there. DockDoor only uses it to find the Dock icon you point at, list and arrange windows, and watch for its own shortcuts. It can't ask for less, because macOS 27.3 has no smaller permission for this.</p>
+                            <p>See <a href="/permissions">why DockDoor needs this permission</a>, and how to tell Apple you'd like it changed.</p>
                         </div>
                     </details>
                     <details name="faq">
@@ -777,6 +792,7 @@
                     <a href="#download">Download</a>
                     <a href="/alt-tab-for-mac">Alt+Tab for Mac</a>
                     <a href="/docs">Docs and AppleScript</a>
+                    <a href="/permissions">Permissions on macOS 27.3</a>
                     <a href="https://github.com/ejbills/DockDoor/releases">Release notes</a>
                 </div>
                 <div>

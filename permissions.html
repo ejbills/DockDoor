@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Why DockDoor Needs System &amp; App Protection Override on macOS 27.3</title>
+    <meta name="description" content="On macOS 27.3 and later, DockDoor can only see and switch your windows through System &amp; App Protection Override. What DockDoor uses it for, why it can't ask for less, and how to tell Apple.">
+    <meta name="theme-color" content="#F4F5F7">
+    <meta property="og:site_name" content="DockDoor">
+    <meta property="og:title" content="Why DockDoor Needs System &amp; App Protection Override on macOS 27.3">
+    <meta property="og:description" content="On macOS 27.3 and later, DockDoor can only see and switch your windows through System &amp; App Protection Override. What DockDoor uses it for, why it can't ask for less, and how to tell Apple.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://dockdoor.net/permissions">
+    <meta property="og:image" content="https://dockdoor.net/resources/web/og.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="canonical" href="https://dockdoor.net/permissions">
+    <link rel="icon" href="/Assets/Assets.xcassets/AppIcon.appiconset/AppIcon-iOS-Default-128x128@1x.png">
+    <link rel="apple-touch-icon" href="/Assets/Assets.xcassets/AppIcon.appiconset/AppIcon-iOS-Default-256x256@1x.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+        {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "DockDoor",
+            "item": "https://dockdoor.net/"
+        },
+        {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Permissions on macOS 27.3",
+            "item": "https://dockdoor.net/permissions"
+        }
+    ]
+}
+    </script>
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+        {
+            "@type": "Question",
+            "name": "Why does macOS say DockDoor can read my email and see my hidden photos?",
+            "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "On macOS 27.3 and later, the only setting that lets DockDoor see and switch your windows is System & App Protection Override, and macOS shows the same warnings for every app added there. DockDoor only uses it to find the Dock icon you point at, list and arrange windows, and watch for its own shortcuts. It doesn't read your email, photos or browsing history, and nothing leaves your Mac."
+            }
+        },
+        {
+            "@type": "Question",
+            "name": "Do I need to do anything after updating to macOS 27.3?",
+            "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "No. Apple says all app permissions granted before the update remain in effect. You only go through the new setup on a fresh install, or if you remove DockDoor from the list."
+            }
+        },
+        {
+            "@type": "Question",
+            "name": "Why can't DockDoor use Choose Apps instead?",
+            "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Choose Apps limits an app to the apps you pick. DockDoor works with the Dock and every app you hover or switch to, and its shortcuts have to work in whichever app is in front. With Choose Apps, the switcher only responds in the apps on your list."
+            }
+        }
+    ]
+}
+    </script>
+</head>
+
+<body class="page-permissions">
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="nav-wrap">
+        <nav class="nav glass" aria-label="Main">
+            <a href="/" class="nav-brand" aria-label="DockDoor home">
+                <img src="/resources/web/icon-128.webp" alt="" width="28" height="28">
+                <span>DockDoor</span>
+            </a>
+            <ul class="nav-links" id="nav-links">
+                <li><a href="/#features">Features</a></li>
+                <li><a href="/#privacy">Privacy</a></li>
+                <li><a href="/#faq">FAQ</a></li>
+                <li><a href="/docs">Docs</a></li>
+                <li><a href="/donate">Donate</a></li>
+                <li><a href="/#pro">DockDoor Pro</a></li>
+            </ul>
+            <a href="/#download" class="btn btn-ink btn-sm nav-cta">Download</a>
+            <button class="nav-menu" id="nav-menu" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links">
+                <span></span><span></span>
+            </button>
+        </nav>
+    </header>
+
+    <main id="main">
+        <section class="page-hero">
+            <div class="wrap">
+                <h1>DockDoor and System &amp; App Protection Override</h1>
+                <p>macOS 27.3 moved the permission DockDoor has always used into a new setting with warnings about your email, photos and passwords. DockDoor doesn't touch any of that. Here's what it uses, why it can't ask for less, and how to tell Apple.</p>
+            </div>
+        </section>
+
+    <div class="docs-content">
+
+        <section class="docs-section" id="what-changed">
+            <h2>What changed in macOS 27.3</h2>
+            <p>Before macOS 27.3, DockDoor asked for Accessibility, which macOS 27 calls Device Control and Data Access. macOS 27.3 splits that setting in two:</p>
+            <ul>
+                <li><strong>Accessibility</strong> is now only for apps Apple designates as assistive technology, such as screen readers and voice control tools.</li>
+                <li><strong>System &amp; App Protection Override</strong> is where every other app that needs the same access goes, including DockDoor, window managers and mouse and keyboard utilities.</li>
+            </ul>
+            <p>macOS no longer shows a prompt you can simply allow. You add the app in System Settings yourself, choose Override System Protections, click OK on five warnings and enter your password.</p>
+            <p>If DockDoor already had access before you updated, you don't need to do anything. Apple says “All app permissions previously granted by users will remain in effect.”</p>
+        </section>
+
+        <section class="docs-section" id="what-dockdoor-uses">
+            <h2>What DockDoor uses it for</h2>
+            <p>System &amp; App Protection Override covers the same Accessibility features DockDoor has always used. DockDoor uses it to:</p>
+            <ul>
+                <li>Find which Dock icon you're pointing at</li>
+                <li>List each app's windows, with their titles, sizes and positions</li>
+                <li>Bring a window to the front, or minimize, close or move it when you ask</li>
+                <li>Watch for its own shortcuts, like Option-Tab, and trackpad swipes. Every other key passes straight through.</li>
+            </ul>
+            <p>The warnings macOS shows describe what any app with this access could do, like reading your email and messages, viewing hidden photos, browsing websites as you and seeing everything you type. They're the same for every app. DockDoor does none of it. It has no servers, no analytics and nothing leaves your Mac, and the <a href="https://github.com/ejbills/DockDoor" class="text-link">source code</a> is open for anyone to check.</p>
+            <p>Window previews use a separate permission, Screen &amp; System Audio Recording. Without it, DockDoor shows window titles in a list instead of pictures.</p>
+        </section>
+
+        <section class="docs-section" id="why">
+            <h2>Why DockDoor can't ask for less</h2>
+            <p><strong>There's no smaller permission.</strong> macOS 27.3 gives an app either the full override or access to apps you pick one by one. Nothing in between covers just seeing and arranging windows.</p>
+            <p><strong>Choose Apps doesn't fit a Dock tool.</strong> Choose Apps limits an app to the apps on your list. DockDoor works with the Dock and every app you hover or switch to, including apps you install later, and its shortcuts have to work in whichever app is in front. With Choose Apps, the switcher only responds in the apps on your list.</p>
+            <p><strong>The exception is for assistive technology.</strong> Apple says developers of apps that provide assistive technologies can request an entitlement that keeps the old setup for new installs. That's meant for tools like screen readers and voice control, and only Apple grants it.</p>
+            <p>Only Apple can change this, so DockDoor can't make the warnings go away or ask for less.</p>
+        </section>
+
+        <section class="docs-section" id="setup">
+            <h2>Setting it up</h2>
+            <p>DockDoor 1.42.6 and later opens a step-by-step guide next to System Settings. To do it yourself:</p>
+            <ol>
+                <li>Open System Settings › Privacy &amp; Security › System &amp; App Protection Override.</li>
+                <li>Click <strong>+</strong> and choose DockDoor from your Applications folder.</li>
+                <li>Click <strong>Override System Protections</strong>, not Choose Apps.</li>
+                <li>Click OK on all five items, then click <strong>Allow System &amp; App Protection Override</strong>.</li>
+                <li>Enter your Mac password, then quit and reopen DockDoor.</li>
+            </ol>
+            <p>For window previews, open Screen &amp; System Audio Recording, click <strong>+</strong> under the first list, choose DockDoor, then click <strong>Quit &amp; Reopen</strong>.</p>
+        </section>
+
+        <section class="docs-section" id="tell-apple">
+            <h2>Tell Apple</h2>
+            <p>If you'd like utilities like DockDoor to get a permission that only covers windows, or the old Accessibility setting back, tell Apple. Choose macOS 27.3 as the version. You can use this, or write your own:</p>
+            <blockquote class="docs-quote">macOS 27.3 makes window managers and Dock utilities like DockDoor use System &amp; App Protection Override, which warns that the app can read my email, see my hidden photos and browse websites as me. These apps only need to see and arrange windows. Please bring back a simple Accessibility permission for them, or add one that only covers window management.</blockquote>
+            <p><a href="https://www.apple.com/feedback/macos/" class="btn btn-ink">Send feedback to Apple</a></p>
+        </section>
+
+        <section class="docs-section" id="questions">
+            <h2>Questions</h2>
+            <h3>Why does macOS say DockDoor can read my email and see my hidden photos?</h3>
+            <p>On macOS 27.3 and later, the only setting that lets DockDoor see and switch your windows is System &amp; App Protection Override, and macOS shows the same warnings for every app added there. DockDoor only uses it to find the Dock icon you point at, list and arrange windows, and watch for its own shortcuts. It doesn't read your email, photos or browsing history, and nothing leaves your Mac.</p>
+            <h3>Do I need to do anything after updating to macOS 27.3?</h3>
+            <p>No. Apple says all app permissions granted before the update remain in effect. You only go through the new setup on a fresh install, or if you remove DockDoor from the list.</p>
+            <h3>Why can't DockDoor use Choose Apps instead?</h3>
+            <p>Choose Apps limits an app to the apps you pick. DockDoor works with the Dock and every app you hover or switch to, and its shortcuts have to work in whichever app is in front. With Choose Apps, the switcher only responds in the apps on your list.</p>
+        </section>
+
+    </div>
+    </main>
+
+    <footer class="footer">
+        <div class="wrap footer-grid">
+            <div class="footer-brand">
+                <p class="footer-name"><img src="/resources/web/icon-128.webp" alt="" width="32" height="32"> DockDoor</p>
+                <p>Free and open source under GPL-3.0.<br>Made by <a href="https://github.com/ejbills">Ethan Bills</a> and contributors.</p>
+            </div>
+            <nav class="footer-cols" aria-label="Footer">
+                <div>
+                    <p class="footer-h">DockDoor</p>
+                    <a href="/#features">Features</a>
+                    <a href="/#download">Download</a>
+                    <a href="/alt-tab-for-mac">Alt+Tab for Mac</a>
+                    <a href="/docs">Docs and AppleScript</a>
+                    <a href="/permissions">Permissions on macOS 27.3</a>
+                    <a href="https://github.com/ejbills/DockDoor/releases">Release notes</a>
+                </div>
+                <div>
+                    <p class="footer-h">Community</p>
+                    <a href="https://github.com/ejbills/DockDoor">GitHub</a>
+                    <a href="https://discord.gg/TZeRs73hFb">Discord</a>
+                    <a href="https://crowdin.com/project/dockdoor">Translate</a>
+                    <a href="/donate">Donate</a>
+                    <a href="/works-with">Works with DockDoor</a>
+                </div>
+                <div>
+                    <p class="footer-h">Same developer</p>
+                    <a href="https://pro.dockdoor.net">DockDoor Pro</a>
+                    <a href="/dock-replacement">Dock replacement for Mac</a>
+                    <a href="https://appdish.org">AppDish (Mac app releases)</a>
+                </div>
+            </nav>
+        </div>
+    </footer>
+
+    <script src="scripts.js" defer></script>
+</body>
+
+</html>
