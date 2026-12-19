@@ -39,6 +39,7 @@
 		3A1622BA2C8C0FF100D318EE /* NoBtnStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A1622B92C8C0FF100D318EE /* NoBtnStyle.swift */; };
 		3A1622BC2C8C1B8600D318EE /* FirstTimeViewAppIcon.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A1622BB2C8C1B8600D318EE /* FirstTimeViewAppIcon.swift */; };
 		3A1622C12C8D57AF00D318EE /* PermissionsChecker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A1622C02C8D57AF00D318EE /* PermissionsChecker.swift */; };
+		F7EBDD26E7374DFC9324ED50 /* PermissionGrantCoachView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2DCE677B70A740209059D31A /* PermissionGrantCoachView.swift */; };
 		3A1622C32C8D586900D318EE /* PermissionsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A1622C22C8D586900D318EE /* PermissionsView.swift */; };
 		3A1622C72C8D5A5C00D318EE /* EnabledActionRowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A1622C62C8D5A5C00D318EE /* EnabledActionRowView.swift */; };
 		3A1622CA2C8D5E4600D318EE /* FirstTimeIntroTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A1622C92C8D5E4600D318EE /* FirstTimeIntroTabView.swift */; };
@@ -106,6 +107,7 @@
 		BB157B6D2C0E31CF00997315 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = BB157B6C2C0E31CF00997315 /* Assets.xcassets */; };
 		BB157B702C0E31CF00997315 /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = BB157B6F2C0E31CF00997315 /* Preview Assets.xcassets */; };
 		BB157B792C0E330100997315 /* WindowUtil.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB157B782C0E330100997315 /* WindowUtil.swift */; };
+		7AD4BAB4D18E4A6FACD953DA /* PermissionGrantCoach.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA4812234DEB4B7F9628FAD9 /* PermissionGrantCoach.swift */; };
 		BB157B7B2C0E343000997315 /* SystemPreferencesHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB157B7A2C0E343000997315 /* SystemPreferencesHelper.swift */; };
 		BB157B802C0E8E6700997315 /* MessageUtil.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB157B7F2C0E8E6700997315 /* MessageUtil.swift */; };
 		BB157B822C0EB29E00997315 /* DockObserver.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB157B812C0EB29E00997315 /* DockObserver.swift */; };
@@ -297,6 +299,7 @@
 		3A1622B92C8C0FF100D318EE /* NoBtnStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoBtnStyle.swift; sourceTree = "<group>"; };
 		3A1622BB2C8C1B8600D318EE /* FirstTimeViewAppIcon.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FirstTimeViewAppIcon.swift; sourceTree = "<group>"; };
 		3A1622C02C8D57AF00D318EE /* PermissionsChecker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PermissionsChecker.swift; sourceTree = "<group>"; };
+		2DCE677B70A740209059D31A /* PermissionGrantCoachView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PermissionGrantCoachView.swift; sourceTree = "<group>"; };
 		3A1622C22C8D586900D318EE /* PermissionsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PermissionsView.swift; sourceTree = "<group>"; };
 		3A1622C62C8D5A5C00D318EE /* EnabledActionRowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EnabledActionRowView.swift; sourceTree = "<group>"; };
 		3A1622C92C8D5E4600D318EE /* FirstTimeIntroTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FirstTimeIntroTabView.swift; sourceTree = "<group>"; };
@@ -359,6 +362,7 @@
 		BB157B6F2C0E31CF00997315 /* Preview Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Preview Assets.xcassets"; sourceTree = "<group>"; };
 		BB157B712C0E31CF00997315 /* DockDoor.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = DockDoor.entitlements; sourceTree = "<group>"; };
 		BB157B782C0E330100997315 /* WindowUtil.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WindowUtil.swift; sourceTree = "<group>"; };
+		CA4812234DEB4B7F9628FAD9 /* PermissionGrantCoach.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PermissionGrantCoach.swift; sourceTree = "<group>"; };
 		BB157B7A2C0E343000997315 /* SystemPreferencesHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemPreferencesHelper.swift; sourceTree = "<group>"; };
 		BB157B7F2C0E8E6700997315 /* MessageUtil.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MessageUtil.swift; sourceTree = "<group>"; };
 		BB157B812C0EB29E00997315 /* DockObserver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DockObserver.swift; sourceTree = "<group>"; };
@@ -634,6 +638,7 @@
 			children = (
 				3A1622C02C8D57AF00D318EE /* PermissionsChecker.swift */,
 				3A1622C22C8D586900D318EE /* PermissionsView.swift */,
+				2DCE677B70A740209059D31A /* PermissionGrantCoachView.swift */,
 			);
 			path = PermissionsView;
 			sourceTree = "<group>";
@@ -796,6 +801,7 @@
 				3217C55D219C4BC4A9A00E52 /* LiquidGlass.swift */,
 				BB2567C52C10C5F000C0C93E /* DockUtils.swift */,
 				BB157B7A2C0E343000997315 /* SystemPreferencesHelper.swift */,
+				CA4812234DEB4B7F9628FAD9 /* PermissionGrantCoach.swift */,
 				BB157B7F2C0E8E6700997315 /* MessageUtil.swift */,
 				BB157B812C0EB29E00997315 /* DockObserver.swift */,
 				BBF6C6232C1B4B4400BF1D40 /* KeybindHelper.swift */,
@@ -1240,6 +1246,7 @@
 				BBB6C5372DF738E4009E93C4 /* Color.swift in Sources */,
 				3A1622CE2C8D5F8500D318EE /* FirstTimeCongratsTabView.swift in Sources */,
 				3A1622C32C8D586900D318EE /* PermissionsView.swift in Sources */,
+				F7EBDD26E7374DFC9324ED50 /* PermissionGrantCoachView.swift in Sources */,
 				BBC5BDF42E45A708003A0D64 /* SwiftUIUtils.swift in Sources */,
 				BBF4139A2C40A64A00AA6733 /* CustomizableFluidGradient.swift in Sources */,
 				BBE692192D17AD9E0093B4A5 /* DangerButton.swift in Sources */,
@@ -1391,6 +1398,7 @@
 				BB638F202E0218F00010077D /* CalendarEventRow.swift in Sources */,
 				BB6D81962DF75CA100DB64E4 /* SimpleProgressBar.swift in Sources */,
 				BB157B7B2C0E343000997315 /* SystemPreferencesHelper.swift in Sources */,
+				7AD4BAB4D18E4A6FACD953DA /* PermissionGrantCoach.swift in Sources */,
 				BB49747F2E81D30F00308326 /* CGWindowID.swift in Sources */,
 				BB638F262E0218FE0010077D /* CalendarPermissionView.swift in Sources */,
 				BB2106762E834F25002F87D6 /* CmdTabFocusFullOverlayView.swift in Sources */,

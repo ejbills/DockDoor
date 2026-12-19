@@ -1721,6 +1721,9 @@
       },
       "shouldTranslate" : false
     },
+    "%@ Permission Required" : {
+      "comment" : "Alert title, with the permission's name"
+    },
     "%@, %lld px" : {
       "localizations" : {
         "af" : {
@@ -9938,6 +9941,7 @@
       }
     },
     "Accessibility" : {
+      "comment" : "Permission name",
       "localizations" : {
         "af" : {
           "stringUnit" : {
@@ -13554,6 +13558,9 @@
           }
         }
       }
+    },
+    "Add DockDoor" : {
+      "comment" : "Permission guide step title"
     },
     "Add Filter" : {
       "localizations" : {
@@ -17363,6 +17370,9 @@
         }
       }
     },
+    "Allow DockDoor" : {
+      "comment" : "Permission guide panel title"
+    },
     "Allow dynamic image sizing" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -17934,6 +17944,9 @@
           }
         }
       }
+    },
+    "Allowed. You're all set." : {
+      "comment" : "Permission guide panel success"
     },
     "Allows window preview images to scale dynamically to reasonable dimensions, overriding fixed frame constraints." : {
       "extractionState" : "stale",
@@ -41545,6 +41558,15 @@
         }
       }
     },
+    "Click Add." : {
+      "comment" : "Permission guide instruction"
+    },
+    "Click all five OK buttons" : {
+      "comment" : "Permission guide step title"
+    },
+    "Click Done and enter your Mac password. That removes DockDoor from the list so you can add it again." : {
+      "comment" : "Permission guide wrong turn recovery"
+    },
     "Click each button below to open System Settings" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -41926,6 +41948,21 @@
         }
       }
     },
+    "Click each button below to open System Settings. A guide stays beside it for the steps." : {
+      "comment" : "Onboarding permissions instruction on macOS 27.3 and later"
+    },
+    "Click Later" : {
+      "comment" : "Permission guide step title for Screen Recording"
+    },
+    "Click Override System Protections" : {
+      "comment" : "Permission guide step title"
+    },
+    "Click the + button" : {
+      "comment" : "Permission guide step title"
+    },
+    "Click the first + button" : {
+      "comment" : "Permission guide step title for Screen Recording"
+    },
     "Click the modifier keys to toggle them; you can combine several. Either left or right Command, Option, or Control keys work. You can also hold the modifiers while pressing the trigger to capture them all." : {
       "localizations" : {
         "af" : {
@@ -42117,6 +42154,7 @@
       }
     },
     "Close" : {
+      "comment" : "Permission guide panel close button",
       "localizations" : {
         "af" : {
           "stringUnit" : {
@@ -58118,6 +58156,9 @@
         }
       }
     },
+    "Device Control and Data Access" : {
+      "comment" : "Permission name for Accessibility on macOS 27 and later"
+    },
     "Diagonal - Title bottom left, controls top right" : {
       "localizations" : {
         "af" : {
@@ -61351,6 +61392,9 @@
           }
         }
       }
+    },
+    "Do not click the blue Choose Apps button. It only gives temporary access to one app at a time, and DockDoor can't work that way." : {
+      "comment" : "Permission guide instruction"
     },
     "Do nothing" : {
       "comment" : "Dock icon click option",
@@ -67255,6 +67299,9 @@
         }
       }
     },
+    "DockDoor does not read your messages, emails, documents or passwords. Window titles and preview images are only used to draw the panels you see, and previews are never saved." : {
+      "comment" : "Why DockDoor needs its permissions"
+    },
     "DockDoor does not record your screen or audio. It only captures static window previews. No information is stored or shared; all processing occurs privately on your device." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -67827,6 +67874,15 @@
         }
       }
     },
+    "DockDoor is open source. Nothing it sees leaves your Mac." : {
+      "comment" : "Permission guide panel privacy note"
+    },
+    "DockDoor is still in the list with no access. Select it, click the minus button and enter your Mac password. Then click + again and pick Override System Protections." : {
+      "comment" : "Permission guide wrong turn recovery"
+    },
+    "DockDoor lists your open windows and switches, moves and closes them when you ask. macOS only lets an app do that with this permission, and offers nothing narrower." : {
+      "comment" : "Why DockDoor needs its permissions"
+    },
     "DockDoor needs access to your calendars to show events. Please enable Calendar access in System Settings > Privacy & Security > Calendars." : {
       "localizations" : {
         "af" : {
@@ -68398,6 +68454,15 @@
         }
       }
     },
+    "DockDoor needs the %@ permission to function. Click OK to open System Settings, where a guide walks you through adding DockDoor. A restart is required after granting permissions." : {
+      "comment" : "Alert message on macOS 27.3 and later, with the permission's name"
+    },
+    "DockDoor needs this to see your open windows and switch, move and close them. macOS has no narrower permission for it." : {
+      "comment" : "Permission guide reassurance on the first step"
+    },
+    "DockDoor never sees your password." : {
+      "comment" : "Permission guide reassurance beside the password prompt"
+    },
     "DockDoor Pro" : {
       "comment" : "DockDoor Pro banner title",
       "localizations" : {
@@ -68588,6 +68653,9 @@
           }
         }
       }
+    },
+    "Don't use the + under System Audio Recording Only." : {
+      "comment" : "Permission guide instruction for Screen Recording"
     },
     "Done" : {
       "localizations" : {
@@ -69351,6 +69419,12 @@
         }
       }
     },
+    "Drag me" : {
+      "comment" : "Permission guide panel label on the draggable app icon"
+    },
+    "Drag the icon above onto the file window that just opened." : {
+      "comment" : "Permission guide instruction"
+    },
     "Dynamic image sizing" : {
       "localizations" : {
         "af" : {
@@ -69540,6 +69614,9 @@
           }
         }
       }
+    },
+    "Each warning has a red OK button on its right. Click every one." : {
+      "comment" : "Permission guide instruction"
     },
     "Edit" : {
       "localizations" : {
@@ -76587,6 +76664,15 @@
           }
         }
       }
+    },
+    "Enter your Mac password" : {
+      "comment" : "Permission guide step title"
+    },
+    "Enter your Mac password if macOS asks." : {
+      "comment" : "Permission guide instruction for Screen Recording"
+    },
+    "Enter your Mac password to remove DockDoor from the list. Then click + again and pick Override System Protections, the button on the left." : {
+      "comment" : "Permission guide wrong turn recovery"
     },
     "Escape" : {
       "localizations" : {
@@ -99077,6 +99163,9 @@
         }
       }
     },
+    "If DockDoor is greyed out, it is already in the list. Click Cancel, select it in the list, click the minus button, then start again." : {
+      "comment" : "Permission guide instruction"
+    },
     "If enabled, controls integrate with previews when possible." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -104222,6 +104311,18 @@
           }
         }
       }
+    },
+    "It is just below the list of apps in System Settings." : {
+      "comment" : "Permission guide instruction"
+    },
+    "It is the grey button on the left." : {
+      "comment" : "Permission guide instruction"
+    },
+    "It is under the top list, titled Screen & System Audio Recording." : {
+      "comment" : "Permission guide instruction for Screen Recording"
+    },
+    "It only gives temporary access to one app at a time, so DockDoor can't work with it." : {
+      "comment" : "Permission guide wrong turn explanation"
     },
     "Item Size" : {
       "localizations" : {
@@ -113178,6 +113279,9 @@
         }
       }
     },
+    "macOS asks for it before it changes this setting." : {
+      "comment" : "Permission guide instruction"
+    },
     "macOS can't place the Dock on this display because another display sits directly against its Dock edge. Rearrange your displays in System Settings → Displays so part of that edge is free." : {
       "localizations" : {
         "af" : {
@@ -113367,6 +113471,15 @@
           }
         }
       }
+    },
+    "macOS doesn't add DockDoor by itself, so you add it once." : {
+      "comment" : "Permission guide instruction"
+    },
+    "macOS shows the same warnings for every app that asks. They list everything the permission could allow, not what DockDoor does." : {
+      "comment" : "Why DockDoor needs its permissions"
+    },
+    "macOS shows these same five warnings for every app that asks for this permission. DockDoor does not use it to read your messages, emails, photos, passwords, or browsing history, only to manage your windows." : {
+      "comment" : "Permission guide reassurance beside the macOS warnings"
     },
     "Make sure you have calendars set up in the Calendar app." : {
       "localizations" : {
@@ -125375,6 +125488,9 @@
         }
       }
     },
+    "No account, no analytics, no tracking. What DockDoor sees stays on your Mac, and its code is open source, so anyone can check." : {
+      "comment" : "Why DockDoor needs its permissions"
+    },
     "No action" : {
       "comment" : "Aero shake action option\nWindow popup hover action option",
       "localizations" : {
@@ -127277,6 +127393,9 @@
           }
         }
       }
+    },
+    "No drag? Select DockDoor in the %@ folder instead." : {
+      "comment" : "Permission guide instruction, the folder holding the app"
     },
     "No events scheduled for today!" : {
       "localizations" : {
@@ -168219,6 +168338,9 @@
         }
       }
     },
+    "Screen & System Audio Recording" : {
+      "comment" : "Permission name for Screen Recording on macOS 15 and later"
+    },
     "Screen Capturing:" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -168602,6 +168724,7 @@
       }
     },
     "Screen recording" : {
+      "extractionState" : "stale",
       "localizations" : {
         "af" : {
           "stringUnit" : {
@@ -168792,6 +168915,7 @@
       }
     },
     "Screen Recording" : {
+      "comment" : "Permission name",
       "localizations" : {
         "af" : {
           "stringUnit" : {
@@ -170505,6 +170629,9 @@
           }
         }
       }
+    },
+    "Scroll down inside the list to reach the rest. There are five in total." : {
+      "comment" : "Permission guide instruction"
     },
     "Scroll long titles (marquee)" : {
       "extractionState" : "stale",
@@ -206139,6 +206266,9 @@
         }
       }
     },
+    "System & App Protection Override" : {
+      "comment" : "Permission name for Accessibility on macOS 27.3 and later"
+    },
     "System Default" : {
       "comment" : "Window title font size option",
       "localizations" : {
@@ -207281,6 +207411,9 @@
           }
         }
       }
+    },
+    "That was Choose Apps" : {
+      "comment" : "Permission guide wrong turn title"
     },
     "The backup could not be read: %@" : {
       "localizations" : {
@@ -209372,6 +209505,9 @@
           }
         }
       }
+    },
+    "Then click Allow System & App Protection Override at the bottom left. It only works once all five are clicked." : {
+      "comment" : "Permission guide instruction"
     },
     "There are no visible items in this folder." : {
       "localizations" : {
@@ -217378,6 +217514,9 @@
         }
       }
     },
+    "Turn On Screen Recording" : {
+      "comment" : "Permission guide panel title for Screen Recording"
+    },
     "Turn on the Window Switcher to change its shortcuts." : {
       "localizations" : {
         "af" : {
@@ -217757,6 +217896,9 @@
           }
         }
       }
+    },
+    "Type the password you use to log in to this Mac, then press Return." : {
+      "comment" : "Permission guide instruction"
     },
     "Ultra Thick" : {
       "comment" : "Dock background material thickness option",
@@ -224619,6 +224761,9 @@
           }
         }
       }
+    },
+    "Used for window previews. Nothing is recorded or sent anywhere." : {
+      "comment" : "Permission guide panel privacy note for Screen Recording"
     },
     "Uses your default window switcher settings" : {
       "comment" : "Switcher invocation mode description",
@@ -233392,6 +233537,15 @@
         }
       }
     },
+    "Why DockDoor needs these permissions" : {
+      "comment" : "Title above the reasons DockDoor needs its permissions"
+    },
+    "Why does DockDoor need these?" : {
+      "comment" : "Button that shows why DockDoor needs its permissions"
+    },
+    "Why does DockDoor need this?" : {
+      "comment" : "Button that shows why DockDoor needs its permissions"
+    },
     "Why we need permissions" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -237963,6 +238117,9 @@
           }
         }
       }
+    },
+    "Window previews turn on the next time DockDoor starts." : {
+      "comment" : "Permission guide instruction for Screen Recording"
     },
     "Window previews, supercharged." : {
       "localizations" : {
@@ -243491,6 +243648,9 @@
           }
         }
       }
+    },
+    "You need to enable the %@ permission for DockDoor to function, click OK to open System Settings. A restart is required after granting permissions." : {
+      "comment" : "Alert message, with the permission's name"
     },
     "You need to give DockDoor access to the accessibility API in order for it to function." : {
       "extractionState" : "stale",

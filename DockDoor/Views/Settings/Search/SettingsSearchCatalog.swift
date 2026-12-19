@@ -1918,16 +1918,16 @@ enum SettingsSearchCatalog {
     private static let supportItems: [SettingsSearchItem] = [
         SettingsSearchItem(
             id: "support.accessibility",
-            title: String(localized: "Accessibility"),
+            title: SystemPreferencesHelper.accessibilityName,
             description: String(localized: "Required for dock hover detection and window switcher hotkeys"),
-            keywords: ["permission", "accessibility", "grant", "axui"],
+            keywords: ["permission", "accessibility", "grant", "axui", "device control", "data access", "protection", "override"],
             tab: "Support",
             section: String(localized: "Permissions"),
             icon: "accessibility"
         ),
         SettingsSearchItem(
             id: "support.screenRecording",
-            title: String(localized: "Screen Recording"),
+            title: SystemPreferencesHelper.screenRecordingName,
             description: String(localized: "Required for capturing window previews. Without this, only compact list view is available."),
             keywords: ["permission", "screen", "recording", "capture", "grant"],
             tab: "Support",
