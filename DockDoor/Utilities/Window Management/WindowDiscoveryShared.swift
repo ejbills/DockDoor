@@ -511,15 +511,19 @@ enum WindowSpaces {
         })
     }
 
-    static func desktopNumbers() -> [Int: Int] {
+    private static func desktopSpaceIDs() -> [CGSSpaceID] {
         guard let displays = CGSCopyManagedDisplaySpaces(CGSMainConnectionID()) as? [[String: AnyObject]] else {
-            return [:]
+            return []
         }
 
-        let desktopIDs = displays
+        return displays
             .flatMap { $0["Spaces"] as? [[String: AnyObject]] ?? [] }
             .filter { ($0["type"] as? NSNumber)?.intValue == 0 }
-            .compactMap { spaceID(from: $0).map { Int($0) } }
+            .compactMap { spaceID(from: $0) }
+    }
+
+    static func desktopNumbers() -> [Int: Int] {
+        let desktopIDs = desktopSpaceIDs().map { Int($0) }
         guard desktopIDs.count > 1 else { return [:] }
 
         return Dictionary(desktopIDs.enumerated().map { ($1, $0 + 1) }, uniquingKeysWith: { first, _ in first })
@@ -581,6 +585,20 @@ enum WindowSpaces {
         }
 
         return SLSMoveWindowsToManagedSpace([windowID], targetSpaceID)
+    }
+
+    static let movesWholeApp: Bool = if #available(macOS 27.3, *) { true } else { false }
+
+    @discardableResult
+    static func moveWindows(ofProcess pid: pid_t, toManagedSpace targetSpaceID: CGSSpaceID) -> Bool {
+        guard desktopSpaceIDs().contains(targetSpaceID) else {
+            DebugLogger.log("WindowSpaces.moveWindows", details: "Target Space \(targetSpaceID) is not a desktop")
+            return false
+        }
+
+        guard SLSProcessAssignToSpace(pid, targetSpaceID) else { return false }
+        _ = SLSProcessAssignToSpace(pid, 0)
+        return true
     }
 }
 

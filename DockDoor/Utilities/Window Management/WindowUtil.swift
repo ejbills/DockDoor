@@ -463,11 +463,24 @@ extension WindowUtil {
             return false
         }
 
+        if WindowSpaces.movesWholeApp {
+            if windowInfo.id.cgsSpaces().contains(targetSpaceID) { return true }
+            return moveAllWindows(ofProcess: windowInfo.app.processIdentifier, toManagedSpace: targetSpaceID)
+        }
+
         let moved = WindowSpaces.move(windowID: windowInfo.id, toManagedSpace: targetSpaceID)
         if moved {
             updateCachedWindowState(windowInfo, spaceID: .some(Int(targetSpaceID)))
         }
         return moved
+    }
+
+    private static func moveAllWindows(ofProcess pid: pid_t, toManagedSpace targetSpaceID: CGSSpaceID) -> Bool {
+        guard WindowSpaces.moveWindows(ofProcess: pid, toManagedSpace: targetSpaceID) else { return false }
+        for window in desktopSpaceWindowCacheManager.readCache(pid: pid) where !window.isWindowlessApp {
+            updateCachedWindowState(window, spaceID: .some(Int(targetSpaceID)))
+        }
+        return true
     }
 
     @discardableResult
@@ -483,11 +496,15 @@ extension WindowUtil {
         }
 
         var movedAnyWindow = false
-        for window in appWindows {
-            let moved = WindowSpaces.move(windowID: window.id, toManagedSpace: targetSpaceID)
-            if moved {
-                updateCachedWindowState(window, spaceID: .some(Int(targetSpaceID)))
-                movedAnyWindow = true
+        if WindowSpaces.movesWholeApp {
+            movedAnyWindow = !appWindows.isEmpty && moveAllWindows(ofProcess: app.processIdentifier, toManagedSpace: targetSpaceID)
+        } else {
+            for window in appWindows {
+                let moved = WindowSpaces.move(windowID: window.id, toManagedSpace: targetSpaceID)
+                if moved {
+                    updateCachedWindowState(window, spaceID: .some(Int(targetSpaceID)))
+                    movedAnyWindow = true
+                }
             }
         }
 
