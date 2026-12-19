@@ -930,7 +930,7 @@ struct WindowPreviewHoverContainer: View {
         guard index < previewStateCoordinator.windows.count else { return }
         let window = previewStateCoordinator.windows[index]
 
-        let keepPreviewOnQuit = Defaults[.keepPreviewOnAppTerminate]
+        let keepPreviewOnQuit = previewStateCoordinator.windowSwitcherActive || Defaults[.keepPreviewOnAppTerminate]
         let result = action.perform(on: window, keepPreviewOnQuit: keepPreviewOnQuit)
 
         switch result {
