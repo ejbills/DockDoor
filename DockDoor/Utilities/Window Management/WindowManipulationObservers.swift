@@ -525,7 +525,10 @@ func axObserverCallback(observer: AXObserver, element: AXUIElement, notification
     let pid = pid_t(Int(bitPattern: userData))
     let notification = notificationName as String
     var key = "\(pid)-\(notification)"
-    if notification == kAXTitleChangedNotification, let windowID = try? element.cgWindowId() {
+    let isPerWindow = notification == kAXTitleChangedNotification
+        || notification == kAXWindowMiniaturizedNotification
+        || notification == kAXWindowDeminiaturizedNotification
+    if isPerWindow, let windowID = try? element.cgWindowId() {
         key += "-\(windowID)"
     }
 

@@ -929,7 +929,7 @@ final class SharedPreviewWindowCoordinator: NSPanel {
             windowSwitcherCoordinator.setWindows(windows, dockPosition: activeDockPosition, bestGuessMonitor: screen)
 
             if let initialIndex {
-                windowSwitcherCoordinator.setIndex(to: initialIndex, shouldScroll: false)
+                windowSwitcherCoordinator.setIndex(to: initialIndex, shouldScroll: centeredHoverWindowState == .windowSwitcher)
             } else {
                 windowSwitcherCoordinator.currIndex = -1
             }
