@@ -91,6 +91,124 @@
                 "name": "Ethan Bills",
                 "url": "https://github.com/ejbills"
             }
+        },
+        {
+            "@type": "FAQPage",
+            "@id": "https://dockdoor.net/#faq",
+            "mainEntity": [
+                {
+                    "@type": "Question",
+                    "name": "How do I see all the open windows of an app on my Mac?",
+                    "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "macOS doesn't show window previews in the Dock on its own. With DockDoor installed, point at an app's icon in the Dock and all of its open windows appear as small pictures. Click the one you want to bring it to the front."
+                    }
+                },
+                {
+                    "@type": "Question",
+                    "name": "Is there an Alt+Tab for Mac like on Windows?",
+                    "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "Command-Tab on a Mac switches between apps, not windows. DockDoor adds Option-Tab, which shows every open window so you can pick the exact one, like Alt+Tab on Windows. You can change the shortcut in Settings › Keybinds."
+                    }
+                },
+                {
+                    "@type": "Question",
+                    "name": "Is DockDoor easy to set up?",
+                    "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "Yes. Download it, drag it to your Applications folder and open it. macOS asks you to allow Accessibility and Screen Recording, which DockDoor needs to find your windows and show their previews. After that, point at any app in the Dock."
+                    }
+                },
+                {
+                    "@type": "Question",
+                    "name": "Where should I download DockDoor from?",
+                    "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "Only from these places: DockDoor Free: dockdoor.net or github.com/ejbills/DockDoor (Homebrew installs from GitHub too) DockDoor Pro: pro.dockdoor.net DockDoor needs Accessibility and Screen Recording permission to work. An app with that much access from an untrusted source is a real risk: a modified copy could record your screen, log your keystrokes or send your data somewhere. Re-uploaded and cracked copies of DockDoor with malware in them have already turned up on other sites. There's no legitimate free version of DockDoor Pro."
+                    }
+                },
+                {
+                    "@type": "Question",
+                    "name": "Is DockDoor really free?",
+                    "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "Yes. Every feature is free, with no trial, no subscription and no paywall. It's funded by donations and by people who buy DockDoor Pro, a separate app."
+                    }
+                },
+                {
+                    "@type": "Question",
+                    "name": "Is DockDoor a Dock replacement for Mac?",
+                    "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "No. DockDoor adds window previews and Alt+Tab to the Dock Apple gives you, and leaves the rest of it alone. If you want to replace the Dock, DockDoor Pro is a separate app that draws its own Dock, with a Dock on every display, widgets, a file tray and profiles. Not sure which you need? See Dock replacement or Dock add-on."
+                    }
+                },
+                {
+                    "@type": "Question",
+                    "name": "Is DockDoor Pro part of DockDoor Free?",
+                    "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "No, they're separate apps. DockDoor Free adds previews, Alt+Tab, gestures and keyboard controls to the built-in macOS Dock. DockDoor Pro replaces the Dock with its own, which has previews, profiles, widgets, pinned content and much more customization. If Pro is replacing your Dock you usually don't need Free as well. Pro is a $20 one-time purchase at pro.dockdoor.net."
+                    }
+                },
+                {
+                    "@type": "Question",
+                    "name": "Which Macs does it run on?",
+                    "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "Any Mac on macOS 13 Ventura or later, Apple silicon or Intel. Liquid Glass styling is available on macOS 26 and later."
+                    }
+                },
+                {
+                    "@type": "Question",
+                    "name": "Will it slow my Mac down?",
+                    "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "It shouldn't. DockDoor is a native app that runs from the menu bar and only captures window thumbnails when a preview or the switcher needs them."
+                    }
+                },
+                {
+                    "@type": "Question",
+                    "name": "How do I change the shortcuts?",
+                    "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "Open DockDoor's settings and go to Keybinds. From there you can: Change the window switcher's modifiers (Control, Option, Command or a combination) and trigger key, and add alternate shortcuts that open it in a different filter mode. Set up to three Command-key actions, like close, minimize or quit, for the selected preview. To open the switcher with a trackpad swipe, go to Window Switcher. In Gestures, you can pick what trackpad swipes do on previews and what middle-click does on a preview."
+                    }
+                },
+                {
+                    "@type": "Question",
+                    "name": "Does it work with every app?",
+                    "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "Almost every standard Mac app works. A few apps built with unusual UI frameworks may show fewer windows or skip some actions. Apps opened as separate instances with Parall work too, and each instance gets its own previews. See apps that work with DockDoor."
+                    }
+                },
+                {
+                    "@type": "Question",
+                    "name": "How do I get the old, slimmer previews back?",
+                    "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "Open DockDoor's settings, go to Appearance and turn on Dynamic image sizing so previews resize to fit each window. In Dock Previews, turn on Embed controls in preview frames for the classic toolbar style. Optionally, in Dock Previews, turn on Disable dock styling on traffic light buttons for a plainer look. Dynamic image sizing also applies to the window switcher. The other two only change Dock previews."
+                    }
+                },
+                {
+                    "@type": "Question",
+                    "name": "How do I send a debug log?",
+                    "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "Open DockDoor's settings and go to Support. Turn on Debug Logging under Updates. Do whatever causes the problem. Click Export Logs and attach the file to your GitHub issue or Discord message. Logs stay on your Mac. Nothing is sent unless you share the file yourself."
+                    }
+                },
+                {
+                    "@type": "Question",
+                    "name": "How can I help?",
+                    "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "Report bugs or send code on GitHub, translate it on Crowdin, or support development."
+                    }
+                }
+            ]
         }
     ]
 }
@@ -167,7 +285,7 @@
             <div class="wrap pro-row">
                 <div class="pro-intro">
                     <h2>Want more than previews?</h2>
-                    <p>DockDoor Pro is a separate app from the same developer that replaces your Dock entirely.</p>
+                    <p>DockDoor Pro is a separate app from the same developer, and a full <a href="/dock-replacement">Dock replacement for Mac</a>.</p>
                 </div>
                 <div class="pro-app">
                     <p class="pro-app-name"><img src="/resources/web/icon-128.webp" alt="" width="32" height="32"> DockDoor <span class="pro-tag">You're here</span></p>
@@ -532,7 +650,7 @@
                     <details name="faq">
                         <summary>Is there an Alt+Tab for Mac like on Windows?</summary>
                         <div class="faq-a">
-                            <p>Command-Tab on a Mac switches between apps, not windows. DockDoor adds Option-Tab, which shows every open window so you can pick the exact one, like Alt+Tab on Windows. You can change the shortcut in Settings › Keybinds.</p>
+                            <p>Command-Tab on a Mac switches between apps, not windows. DockDoor adds Option-Tab, which shows every open window so you can pick the exact one, like Alt+Tab on Windows. You can change the shortcut in Settings › Keybinds. More in <a href="/alt-tab-for-mac">Alt+Tab for Mac</a>.</p>
                         </div>
                     </details>
                     <details name="faq">
@@ -556,6 +674,13 @@
                         <summary>Is DockDoor really free?</summary>
                         <div class="faq-a">
                             <p>Yes. Every feature is free, with no trial, no subscription and no paywall. It's funded by donations and by people who buy DockDoor Pro, a separate app.</p>
+                        </div>
+                    </details>
+                    <details name="faq">
+                        <summary>Is DockDoor a Dock replacement for Mac?</summary>
+                        <div class="faq-a">
+                            <p>No. DockDoor adds window previews and Alt+Tab to the Dock Apple gives you, and leaves the rest of it alone. If you want to replace the Dock, <a href="https://pro.dockdoor.net">DockDoor Pro</a> is a separate app that draws its own Dock, with a Dock on every display, widgets, a file tray and profiles.</p>
+                            <p>Not sure which you need? See <a href="/dock-replacement">Dock replacement or Dock add-on</a>.</p>
                         </div>
                     </details>
                     <details name="faq">
@@ -650,6 +775,7 @@
                     <p class="footer-h">DockDoor</p>
                     <a href="#features">Features</a>
                     <a href="#download">Download</a>
+                    <a href="/alt-tab-for-mac">Alt+Tab for Mac</a>
                     <a href="/docs">Docs and AppleScript</a>
                     <a href="https://github.com/ejbills/DockDoor/releases">Release notes</a>
                 </div>
@@ -664,6 +790,8 @@
                 <div>
                     <p class="footer-h">Same developer</p>
                     <a href="https://pro.dockdoor.net">DockDoor Pro</a>
+                    <a href="/dock-replacement">Dock replacement for Mac</a>
+                    <a href="https://appdish.org">AppDish (Mac app releases)</a>
                 </div>
             </nav>
         </div>

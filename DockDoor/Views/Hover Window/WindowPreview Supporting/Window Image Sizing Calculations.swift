@@ -227,10 +227,11 @@ extension WindowPreviewHoverContainer {
         previewMaxColumns: Int,
         previewMaxRows: Int,
         switcherMaxRows: Int,
-        totalItems: Int? = nil
+        totalItems: Int? = nil,
+        maxHeight: CGFloat? = nil
     ) -> (maxColumns: Int, maxRows: Int) {
         let screenWidth = bestGuessMonitor.visibleFrame.width
-        let screenHeight = bestGuessMonitor.visibleFrame.height
+        let screenHeight = min(bestGuessMonitor.visibleFrame.height, maxHeight ?? .greatestFiniteMagnitude)
         let itemSpacing = HoverContainerPadding.itemSpacing
         let globalPadding = HoverContainerPadding.totalPerSide() * 2
 
@@ -377,7 +378,8 @@ extension WindowPreviewHoverContainer {
             previewMaxColumns: Defaults[.previewMaxColumns],
             previewMaxRows: Defaults[.previewMaxRows],
             switcherMaxRows: Defaults[.switcherMaxRows],
-            totalItems: totalItems
+            totalItems: totalItems,
+            maxHeight: coordinator.panelHeightBudget
         )
 
         let shouldReverse = (dockPosition == .bottom || dockPosition == .right) && !isWindowSwitcherActive

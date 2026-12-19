@@ -275,6 +275,7 @@ struct WindowPreviewHoverContainer: View {
         BaseHoverContainer(
             bestGuessMonitor: bestGuessMonitor,
             mockPreviewActive: mockPreviewActive,
+            maxHeight: previewStateCoordinator.panelHeightBudget,
             content: { windowGridContent() },
             backgroundAppearance: backgroundAppearance,
             cornerRadius: radii.container
@@ -930,7 +931,7 @@ struct WindowPreviewHoverContainer: View {
         guard index < previewStateCoordinator.windows.count else { return }
         let window = previewStateCoordinator.windows[index]
 
-        let keepPreviewOnQuit = Defaults[.keepPreviewOnAppTerminate]
+        let keepPreviewOnQuit = previewStateCoordinator.windowSwitcherActive || Defaults[.keepPreviewOnAppTerminate]
         let result = action.perform(on: window, keepPreviewOnQuit: keepPreviewOnQuit)
 
         switch result {
@@ -1053,7 +1054,8 @@ struct WindowPreviewHoverContainer: View {
             previewMaxColumns: previewMaxColumns,
             previewMaxRows: previewMaxRows,
             switcherMaxRows: switcherMaxRows,
-            totalItems: itemsToProcess.count
+            totalItems: itemsToProcess.count,
+            maxHeight: previewStateCoordinator.panelHeightBudget
         )
 
         guard maxColumns > 0, maxRows > 0 else {
@@ -1179,6 +1181,7 @@ struct WindowPreviewHoverContainer: View {
                     windowInfo: windowInfo,
                     index: index,
                     dockPosition: dockPosition,
+                    bestGuessMonitor: bestGuessMonitor,
                     handleWindowAction: { action in
                         handleWindowAction(action, at: index)
                     },

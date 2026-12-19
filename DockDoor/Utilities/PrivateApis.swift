@@ -123,10 +123,17 @@ typealias SLSWindowIsOrderedInType = @convention(c) (
     UnsafeMutablePointer<Bool>
 ) -> CGError
 
+typealias SLSProcessAssignToSpaceType = @convention(c) (
+    CGSConnectionID,
+    pid_t,
+    CGSSpaceID
+) -> CGError
+
 private var skyLightHandle: UnsafeMutableRawPointer?
 private var setFrontProcessPtr: SLPSSetFrontProcessWithOptionsType?
 private var postEventRecordPtr: SLPSPostEventRecordToType?
 private var windowIsOrderedInPtr: SLSWindowIsOrderedInType?
+private var processAssignToSpacePtr: SLSProcessAssignToSpaceType?
 
 private func loadSkyLightFunctions() {
     guard skyLightHandle == nil else { return }
@@ -150,6 +157,10 @@ private func loadSkyLightFunctions() {
     if let symbol = dlsym(handle, "SLSWindowIsOrderedIn") {
         windowIsOrderedInPtr = unsafeBitCast(symbol, to: SLSWindowIsOrderedInType.self)
     }
+
+    if let symbol = dlsym(handle, "SLSProcessAssignToSpace") {
+        processAssignToSpacePtr = unsafeBitCast(symbol, to: SLSProcessAssignToSpaceType.self)
+    }
 }
 
 func _SLPSSetFrontProcessWithOptions(_ psn: UnsafeMutablePointer<ProcessSerialNumber>, _ wid: CGWindowID, _ mode: SLPSMode.RawValue) -> CGError {
@@ -170,6 +181,15 @@ func SLSWindowIsOrderedIn(_ wid: CGWindowID) -> Bool? {
     var isOrderedIn = false
     guard fn(CGSMainConnectionID(), wid, &isOrderedIn) == .success else { return nil }
     return isOrderedIn
+}
+
+func SLSProcessAssignToSpace(_ pid: pid_t, _ spaceID: CGSSpaceID) -> Bool {
+    loadSkyLightFunctions()
+    guard let fn = processAssignToSpacePtr else {
+        DebugLogger.log("SLSProcessAssignToSpace", details: "Symbol unavailable")
+        return false
+    }
+    return fn(CGSMainConnectionID(), pid, spaceID) == .success
 }
 
 func SLSMoveWindowsToManagedSpace(_ windowIDs: [CGWindowID], _ spaceID: CGSSpaceID) -> Bool {

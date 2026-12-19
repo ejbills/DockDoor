@@ -16,9 +16,9 @@ final class ActiveAppIndicatorCoordinator {
     static var shared: ActiveAppIndicatorCoordinator?
 
     private var indicatorWindow: ActiveAppIndicatorWindow?
-    private var workspaceObserver: NSObjectProtocol?
     private var positionSettingsObserver: Defaults.Observation?
     private var screenParametersObserver: NSObjectProtocol?
+    private var presentationOptionsObservation: NSKeyValueObservation?
 
     private var dockLayoutObserver: AXObserver?
     private var observedDockList: AXUIElement?
@@ -70,19 +70,6 @@ final class ActiveAppIndicatorCoordinator {
     // MARK: - Setup
 
     private func setupObservers() {
-        // Observe frontmost app changes
-        workspaceObserver = NSWorkspace.shared.notificationCenter.addObserver(
-            forName: NSWorkspace.didActivateApplicationNotification,
-            object: nil,
-            queue: .main
-        ) { [weak self] notification in
-            if let app = notification.userInfo?[
-                NSWorkspace.applicationUserInfoKey
-            ] as? NSRunningApplication {
-                self?.handleActiveAppChanged(app)
-            }
-        }
-
         // Observe all position-related settings with a single observer
         // Color is handled by @Default in the SwiftUI view automatically
         positionSettingsObserver = Defaults.observe(
@@ -107,6 +94,13 @@ final class ActiveAppIndicatorCoordinator {
             queue: .main
         ) { [weak self] _ in
             self?.handleScreenParametersChanged()
+        }
+
+        // An app can hide the Dock through its presentation options without a Space change or any Dock AX notification.
+        presentationOptionsObservation = NSApp.observe(\.currentSystemPresentationOptions) { [weak self] _, _ in
+            DispatchQueue.main.async {
+                self?.handleSpaceChanged()
+            }
         }
 
         setupDockLayoutObserver()
@@ -259,9 +253,6 @@ final class ActiveAppIndicatorCoordinator {
     }
 
     private func cleanup() {
-        if let observer = workspaceObserver {
-            NSWorkspace.shared.notificationCenter.removeObserver(observer)
-        }
         if let observer = screenParametersObserver {
             NotificationCenter.default.removeObserver(observer)
         }
@@ -276,6 +267,7 @@ final class ActiveAppIndicatorCoordinator {
         delayedUpdateTimer?.invalidate()
         layoutTrackingTimer?.invalidate()
         positionSettingsObserver?.invalidate()
+        presentationOptionsObservation?.invalidate()
         hideIndicator()
     }
 
@@ -394,7 +386,7 @@ final class ActiveAppIndicatorCoordinator {
 
     // MARK: - Active App Handling
 
-    private func handleActiveAppChanged(_ app: NSRunningApplication) {
+    func handleActiveAppChanged(_ app: NSRunningApplication) {
         let previousApp = currentActiveApp
         currentActiveApp = app
 
@@ -410,7 +402,7 @@ final class ActiveAppIndicatorCoordinator {
         let visibilityChanged = updateDockVisibilityState(listFrame: currentDockListFrame())
         if !showsRunningAppDots {
             if !visibilityChanged {
-                let isNewApp = previousApp?.bundleIdentifier != app.bundleIdentifier
+                let isNewApp = previousApp?.processIdentifier != app.processIdentifier
                 updateIndicatorPosition(for: app, widenFromCenter: isNewApp)
             }
             scheduleDelayedUpdate()
@@ -496,7 +488,7 @@ final class ActiveAppIndicatorCoordinator {
                 element: item.element,
                 frame: item.frame,
                 hasWindows: windowedPIDs.contains(pid) || !WindowUtil.readCachedWindows(for: pid).isEmpty,
-                isFrontmost: pid == frontmostPID
+                isFrontmost: item.isResolved && pid == frontmostPID
             )
         }
         layoutTrackedDots()
