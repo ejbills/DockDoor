@@ -101,6 +101,38 @@ class DockUtils {
         event.postToPid(pid)
     }
 
+    /// An auto-hidden Dock reports in-flight item frames while it slides in, so anchoring to them
+    /// places previews over the icon. Waits until the item is on screen and its screen-edge side stops moving.
+    @MainActor
+    static func waitForDockRevealToSettle(dockItem: AXUIElement) async {
+        let dockPosition = getDockPosition()
+        let screenFrames = NSScreen.screens.map(\.cgFrame)
+        func edge(of frame: CGRect) -> CGFloat {
+            switch dockPosition {
+            case .left: frame.minX
+            case .right: frame.maxX
+            default: frame.maxY
+            }
+        }
+
+        let deadline = ContinuousClock.now + .milliseconds(1500)
+        var previousEdge: CGFloat?
+        var stableSamples = 0
+        // Two unchanged frames in a row: the slide can stall for a single frame mid-animation.
+        while ContinuousClock.now < deadline {
+            guard let position = try? dockItem.position(), let size = try? dockItem.size() else { return }
+            let frame = CGRect(origin: position, size: size)
+            let currentEdge = edge(of: frame)
+            // A hidden Dock sits still past the screen edge until its reveal delay elapses.
+            let isRevealing = screenFrames.contains { $0.intersects(frame) }
+            let isStill = previousEdge.map { abs(currentEdge - $0) < 0.5 } ?? false
+            stableSamples = isRevealing && isStill ? stableSamples + 1 : 0
+            if stableSamples >= 2 { return }
+            previousEdge = currentEdge
+            try? await Task.sleep(for: .milliseconds(16))
+        }
+    }
+
     /// Returns the dock size in points based on the screen's visible frame.
     static func getDockSize(on screen: NSScreen? = nil) -> CGFloat {
         let dockPosition = getDockPosition()
