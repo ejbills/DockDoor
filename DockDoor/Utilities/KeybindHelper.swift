@@ -230,7 +230,7 @@ private class WindowSwitchingCoordinator {
     }
 
     @MainActor
-    private func buildSwitcherWindows(mode: SwitcherInvocationMode) -> [WindowInfo] {
+    fileprivate func buildSwitcherWindows(mode: SwitcherInvocationMode) -> [WindowInfo] {
         var windows = WindowUtil.getAllWindowsOfAllApps()
         let windowsForWindowlessDetection = windows
 
@@ -426,7 +426,7 @@ private class WindowSwitchingCoordinator {
         )
     }
 
-    private func getTargetScreenForSwitcher() -> NSScreen {
+    fileprivate func getTargetScreenForSwitcher() -> NSScreen {
         if Defaults[.windowSwitcherPlacementStrategy] == .pinnedToScreen,
            let pinnedScreen = NSScreen.findScreen(byIdentifier: Defaults[.pinnedScreenIdentifier])
         {
@@ -484,6 +484,8 @@ class KeybindHelper {
     private var preventSwitcherHideOnRelease: Bool = false
     private var heldKeyRepeatTask: Task<Void, Never>?
     private var windowStashedByShortcut: WindowInfo?
+    private var nativeSelectionSyncDebounce: DispatchWorkItem?
+    private var secureInputWatchTimer: Timer?
 
     /// Track the invocation mode for alternate keybinds
     private var currentInvocationMode: SwitcherInvocationMode = .allWindows
@@ -625,6 +627,9 @@ class KeybindHelper {
     }
 
     private func handleEvent(proxy: CGEventTapProxy, type: CGEventType, event: CGEvent) -> Unmanaged<CGEvent>? {
+        if type == .tapDisabledByTimeout || type == .tapDisabledByUserInput, DockObserver.isCmdTabSearchSession {
+            DispatchQueue.main.async { DockObserver.activeInstance?.endCmdTabSearchSession(keepSwallowingKeys: true) }
+        }
         if let passthrough = reEnableIfNeeded(tap: eventTap, type: type, event: event) {
             return passthrough
         }
@@ -637,12 +642,15 @@ class KeybindHelper {
             // Track Command up/down explicitly for Cmd+Tab fallback behavior
             let cmdNowDown = event.flags.contains(.maskCommand)
             if isCommandKeyCurrentlyDown, !cmdNowDown {
-                DispatchQueue.main.async { DockObserver.activeInstance?.teardownCmdTabObserver() }
-
-                if Defaults[.enableCmdTabEnhancements], lastCmdTabObservedActive {
-                    let actionAlreadyHandled = cmdTabActionPerformed
-                    let wasVisible = previewCoordinator.tapSnapshot.isVisible
-                    Task { @MainActor in
+                let observedCmdTab = Defaults[.enableCmdTabEnhancements] && lastCmdTabObservedActive
+                let actionAlreadyHandled = cmdTabActionPerformed
+                let wasVisible = previewCoordinator.tapSnapshot.isVisible
+                let nativeSessionGeneration = DockObserver.cmdTabNativeSessionGeneration
+                Task { @MainActor in
+                    guard nativeSessionGeneration == DockObserver.cmdTabNativeSessionGeneration else { return }
+                    DockObserver.activeInstance?.applyNativeSelectionToSearchPanel()
+                    self.flushNativeSelectionSync()
+                    if observedCmdTab {
                         if actionAlreadyHandled {
                             self.previewCoordinator.hideWindow()
                         } else if wasVisible, self.previewCoordinator.windowSwitcherCoordinator.currIndex >= 0 {
@@ -652,6 +660,7 @@ class KeybindHelper {
                         }
                         self.windowSwitchingCoordinator.cancelSwitching(previewCoordinator: self.previewCoordinator)
                     }
+                    DockObserver.activeInstance?.teardownCmdTabObserver()
                 }
                 lastCmdTabObservedActive = false
                 cmdTabActionPerformed = false
@@ -723,10 +732,34 @@ class KeybindHelper {
                 cmdTabActionPerformed = false
             } else if DockObserver.isCmdTabSwitcherActive {
                 lastCmdTabObservedActive = true
+                let keyCode = event.getIntegerValueField(.keyboardEventKeycode)
+                if !DockObserver.isCmdTabSearchSession, keyCode == Int64(Defaults[.searchTriggerKey]),
+                   canBeginCmdTabSearch(), !previewCoordinator.tapSnapshot.isSearchFocused
+                {
+                    DockObserver.isCmdTabSearchSession = true
+                    Task { @MainActor in
+                        self.convertCmdTabOverlayToSearch()
+                    }
+                    return nil
+                }
+                if DockObserver.isCmdTabSearchSession {
+                    switch CmdTabSessionKey.disposition(forKeyCode: keyCode) {
+                    case .escape:
+                        DispatchQueue.main.async { DockObserver.activeInstance?.endCmdTabSearchSession() }
+                    case .passToSystem:
+                        return Unmanaged.passUnretained(event)
+                    case .consume:
+                        let (_, actionTask) = determineActionForKeyDown(event: event)
+                        if let actionTask {
+                            dispatchHeldKeyAction(actionTask)
+                        }
+                        return nil
+                    }
+                }
+
                 if Defaults[.enableCmdTabEnhancements],
                    previewCoordinator.tapSnapshot.isVisible
                 {
-                    let keyCode = event.getIntegerValueField(.keyboardEventKeycode)
                     let hasSelection = previewCoordinator.windowSwitcherCoordinator.currIndex >= 0
                     let flags = event.flags
                     switch keyCode {
@@ -844,14 +877,8 @@ class KeybindHelper {
                 return Unmanaged.passUnretained(event)
             }
             let (shouldConsume, actionTask) = determineActionForKeyDown(event: event)
-            if let task = actionTask {
-                DispatchQueue.main.async { [weak self] in
-                    guard let self else { return }
-                    heldKeyRepeatTask?.cancel()
-                    heldKeyRepeatTask = Task { @MainActor in
-                        await task()
-                    }
-                }
+            if let actionTask {
+                dispatchHeldKeyAction(actionTask)
             }
             if shouldConsume { return nil }
 
@@ -1178,7 +1205,9 @@ class KeybindHelper {
         }
 
         if previewIsCurrentlyVisible {
-            if isPreviewShortcutModifierHeld(flags), previewCoordinator.windowSwitcherCoordinator.currIndex >= 0 {
+            if isPreviewShortcutModifierHeld(flags), previewCoordinator.windowSwitcherCoordinator.currIndex >= 0,
+               !DockObserver.isCmdTabSearchSession
+            {
                 if let action = getActionForCmdShortcut(keyCode: keyCode) {
                     preventSwitcherHideOnRelease = true
                     return (true, { @MainActor in
@@ -1283,7 +1312,8 @@ class KeybindHelper {
             case Int64(kVK_ANSI_H), Int64(kVK_ANSI_J), Int64(kVK_ANSI_K), Int64(kVK_ANSI_L):
                 if Defaults[.enableVimMotions],
                    !snapshot.isSearchFocused,
-                   allowsVimMotionNavigation(flags: flags, keyBoardShortcutSaved: sessionKeybind())
+                   allowsVimMotionNavigation(flags: flags, keyBoardShortcutSaved: sessionKeybind()),
+                   !DockObserver.isCmdTabSearchSession
                 {
                     let dir: ArrowDirection = switch keyCode {
                     case Int64(kVK_ANSI_H): .left
@@ -1310,8 +1340,9 @@ class KeybindHelper {
            keyCode == Int64(Defaults[.searchTriggerKey]),
            !snapshot.isSearchFocused
         {
+            let focusField = !DockObserver.isCmdTabSearchSession
             return (true, { @MainActor in
-                self.previewCoordinator.focusSearchWindow()
+                self.previewCoordinator.focusSearchWindow(focusField: focusField)
                 self.preventSwitcherHideOnRelease = true
             })
         }
@@ -1335,7 +1366,7 @@ class KeybindHelper {
                 })
             }
 
-            if !flags.contains(.maskCommand) {
+            if !flags.contains(.maskCommand) || DockObserver.isCmdTabSearchSession {
                 var length = 0
                 var buffer = [UniChar](repeating: 0, count: 4)
                 event.keyboardGetUnicodeString(maxStringLength: buffer.count, actualStringLength: &length, unicodeString: &buffer)
@@ -1429,6 +1460,117 @@ class KeybindHelper {
                 self.previewCoordinator.selectAndBringToFrontCurrentWindow()
             }
         }
+    }
+
+    private func dispatchHeldKeyAction(_ actionTask: @escaping () async -> Void) {
+        DispatchQueue.main.async { [weak self] in
+            guard let self else { return }
+            heldKeyRepeatTask?.cancel()
+            heldKeyRepeatTask = Task { @MainActor in
+                await actionTask()
+            }
+        }
+    }
+
+    // MARK: - Cmd+Tab search conversion
+
+    private func canBeginCmdTabSearch() -> Bool {
+        DockObserver.isCmdTabSwitcherActive
+            && Defaults[.enableCmdTabEnhancements]
+            && Defaults[.enableWindowSwitcherSearch]
+            && !usesCmdTabWindowSwitcherKeybind()
+            && !IsSecureEventInputEnabled()
+    }
+
+    @MainActor
+    private func watchSecureInputDuringCmdTabSearch() {
+        secureInputWatchTimer?.invalidate()
+        secureInputWatchTimer = Timer.scheduledTimer(withTimeInterval: 0.25, repeats: true) { timer in
+            guard DockObserver.isCmdTabSearchSession else {
+                timer.invalidate()
+                return
+            }
+            if IsSecureEventInputEnabled() {
+                timer.invalidate()
+                DockObserver.activeInstance?.endCmdTabSearchSession(keepSwallowingKeys: true)
+            }
+        }
+    }
+
+    @MainActor
+    func convertCmdTabOverlayToSearch() {
+        guard DockObserver.isCmdTabSearchSession else { return }
+        watchSecureInputDuringCmdTabSearch()
+        let coordinator = previewCoordinator.windowSwitcherCoordinator
+
+        DockObserver.activeInstance?.cmdTabSelection.markInSync(with: coordinator.getCurrentWindow()?.app.processIdentifier)
+
+        previewCoordinator.hideWindow()
+        previewCoordinator.prepareSearchWindow()
+
+        let windows = windowSwitchingCoordinator.buildSwitcherWindows(mode: .allWindows)
+        guard !windows.isEmpty else { return }
+
+        let strip = DockObserver.activeInstance?.cmdTabSwitcherFrame()
+        let screen = strip.flatMap { frame in
+            NSScreen.screens.first { $0.frame.contains(CGPoint(x: frame.midX, y: frame.midY)) }
+        } ?? windowSwitchingCoordinator.getTargetScreenForSwitcher()
+
+        let visibleFrame = screen.visibleFrame
+        previewCoordinator.customOriginProvider = { CmdTabSearchLayout.origin(for: $0, in: visibleFrame) }
+        coordinator.panelHeightBudget = strip.map { CmdTabSearchLayout.heightBudget(in: visibleFrame, stripTop: $0.maxY) }
+
+        coordinator.onSelectedIndexChanged = nil
+        coordinator.setShowing(.windowSwitcher, toState: true)
+        coordinator.initializeForWindowSwitcher(with: windows, dockPosition: .cmdTab, bestGuessMonitor: screen)
+        coordinator.onSelectedIndexChanged = { [weak self] _ in
+            Task { @MainActor in
+                self?.syncNativeCmdTabSelection()
+            }
+        }
+
+        previewCoordinator.showWindow(
+            appName: "Window Switcher",
+            windows: windows,
+            mouseLocation: nil,
+            mouseScreen: screen,
+            dockItemElement: nil,
+            overrideDelay: true,
+            centeredHoverWindowState: .none,
+            onWindowTap: {
+                DockObserver.activeInstance?.hideWindowAndResetLastApp()
+            },
+            bundleIdentifier: nil,
+            bypassDockMouseValidation: true,
+            dockPositionOverride: .cmdTab,
+            initialIndex: coordinator.currIndex
+        )
+    }
+
+    @MainActor
+    func flushNativeSelectionSync() {
+        let pending = nativeSelectionSyncDebounce
+        nativeSelectionSyncDebounce = nil
+        guard let pending, !pending.isCancelled else { return }
+        pending.perform()
+        pending.cancel()
+    }
+
+    @MainActor
+    func syncNativeCmdTabSelection() {
+        nativeSelectionSyncDebounce?.cancel()
+        nativeSelectionSyncDebounce = nil
+        guard DockObserver.isCmdTabSearchSession else { return }
+        guard let app = previewCoordinator.windowSwitcherCoordinator.getCurrentWindow()?.app else { return }
+        let generation = DockObserver.activeInstance?.cmdTabSelection.userMoveGeneration
+        let item = DispatchWorkItem { [weak self] in
+            guard let self, DockObserver.isCmdTabSearchSession,
+                  DockObserver.activeInstance?.cmdTabSelection.userMoveGeneration == generation
+            else { return }
+            DockObserver.activeInstance?.selectCmdTabRow(for: app)
+        }
+        nativeSelectionSyncDebounce = item
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.2, execute: item)
     }
 
     @MainActor

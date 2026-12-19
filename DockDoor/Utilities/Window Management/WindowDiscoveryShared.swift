@@ -511,15 +511,19 @@ enum WindowSpaces {
         })
     }
 
-    static func desktopNumbers() -> [Int: Int] {
+    private static func desktopSpaceIDs() -> [CGSSpaceID] {
         guard let displays = CGSCopyManagedDisplaySpaces(CGSMainConnectionID()) as? [[String: AnyObject]] else {
-            return [:]
+            return []
         }
 
-        let desktopIDs = displays
+        return displays
             .flatMap { $0["Spaces"] as? [[String: AnyObject]] ?? [] }
             .filter { ($0["type"] as? NSNumber)?.intValue == 0 }
-            .compactMap { spaceID(from: $0).map { Int($0) } }
+            .compactMap { spaceID(from: $0) }
+    }
+
+    static func desktopNumbers() -> [Int: Int] {
+        let desktopIDs = desktopSpaceIDs().map { Int($0) }
         guard desktopIDs.count > 1 else { return [:] }
 
         return Dictionary(desktopIDs.enumerated().map { ($1, $0 + 1) }, uniquingKeysWith: { first, _ in first })
@@ -582,6 +586,53 @@ enum WindowSpaces {
 
         return SLSMoveWindowsToManagedSpace([windowID], targetSpaceID)
     }
+
+    static let movesWholeApp: Bool = if #available(macOS 27.3, *) { true } else { false }
+
+    @discardableResult
+    static func moveWindows(ofProcess pid: pid_t, toManagedSpace targetSpaceID: CGSSpaceID) -> Bool {
+        guard desktopSpaceIDs().contains(targetSpaceID) else {
+            DebugLogger.log("WindowSpaces.moveWindows", details: "Target Space \(targetSpaceID) is not a desktop")
+            return false
+        }
+
+        guard SLSProcessAssignToSpace(pid, targetSpaceID) else { return false }
+        _ = SLSProcessAssignToSpace(pid, 0)
+        return true
+    }
+}
+
+/// A background native tab has no Space and is not ordered in, like a never-shown phantom window; what sets it apart is sharing its exact bounds with a window whose tab bar lists several tabs.
+func backgroundNativeTabIDs(in cgCandidates: [[String: AnyObject]], axElement: (CGWindowID) -> AXUIElement?) -> Set<CGWindowID> {
+    var idsByBounds: [[Int]: [CGWindowID]] = [:]
+    for desc in cgCandidates where (desc[kCGWindowLayer as String] as? NSNumber)?.intValue == 0 {
+        guard let boundsDict = desc[kCGWindowBounds as String],
+              let bounds = CGRect(dictionaryRepresentation: boundsDict as! CFDictionary),
+              bounds.width >= AXMinWindowSize.width, bounds.height >= AXMinWindowSize.height
+        else { continue }
+        let windowID = CGWindowID((desc[kCGWindowNumber as String] as? NSNumber)?.uint32Value ?? 0)
+        let key = [bounds.origin.x, bounds.origin.y, bounds.width, bounds.height].map { Int($0.rounded()) }
+        idsByBounds[key, default: []].append(windowID)
+    }
+
+    var tabIDs = Set<CGWindowID>()
+    for ids in idsByBounds.values where ids.count > 1 {
+        let orderedOut = ids.filter { $0.cgsSpaces().isEmpty && SLSWindowIsOrderedIn($0) == false }
+        guard !orderedOut.isEmpty, orderedOut.count < ids.count else { continue }
+        let hasTabBar = ids.contains { id in
+            guard !orderedOut.contains(id), let window = axElement(id),
+                  let children = try? window.children()
+            else { return false }
+            return children.contains { child in
+                guard (try? child.role()) == kAXTabGroupRole as String,
+                      let tabs = try? child.attribute(kAXTabsAttribute, [AXUIElement].self)
+                else { return false }
+                return tabs.count > 1
+            }
+        }
+        if hasTabBar { tabIDs.formUnion(orderedOut) }
+    }
+    return tabIDs
 }
 
 // Decide if a window should be accepted considering on-screen state,
@@ -591,7 +642,8 @@ func shouldAcceptWindow(axWindow: AXUIElement,
                         cgEntry: [String: AnyObject],
                         app: NSRunningApplication,
                         activeSpaceIDs: Set<Int>,
-                        scBacked: Bool) -> Bool
+                        scBacked: Bool,
+                        backgroundNativeTabIDs: Set<CGWindowID> = []) -> Bool
 {
     // Base: role/subrole, level, size/alpha checks already enforced by caller
     let isOnscreen = (cgEntry[kCGWindowIsOnscreen as String] as? NSNumber)?.boolValue ?? false
@@ -605,10 +657,13 @@ func shouldAcceptWindow(axWindow: AXUIElement,
 
     if isOnscreen || scBacked { return true }
 
-    if app.isHidden || axIsFullscreen || axIsMinimized { return true }
+    if app.isHidden || axIsMinimized { return true }
 
-    if windowSpaces.isEmpty, SLSWindowIsOrderedIn(windowID) == false {
-        return false
+    let isOrderedOutWithoutSpace = windowSpaces.isEmpty && SLSWindowIsOrderedIn(windowID) == false
+    if axIsFullscreen, !isOrderedOutWithoutSpace { return true }
+
+    if isOrderedOutWithoutSpace {
+        return backgroundNativeTabIDs.contains(windowID)
     }
 
     // Window on a different Space; a window whose only Spaces no longer exist is a ghost with a stale space ID

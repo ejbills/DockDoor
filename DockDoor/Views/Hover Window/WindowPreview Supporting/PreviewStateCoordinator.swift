@@ -10,9 +10,19 @@ final class SwitcherSelectionState: ObservableObject {
 /// Pure UI state container for window preview presentation
 class PreviewStateCoordinator: ObservableObject {
     let selection = SwitcherSelectionState()
+
+    var onSelectedIndexChanged: ((Int) -> Void)?
+    var panelHeightBudget: CGFloat?
+
     var currIndex: Int {
         get { selection.currIndex }
-        set { selection.currIndex = newValue }
+        set {
+            let didChange = selection.currIndex != newValue
+            selection.currIndex = newValue
+            if didChange {
+                onSelectedIndexChanged?(newValue)
+            }
+        }
     }
 
     @Published var windowSwitcherActive: Bool = false {
@@ -154,6 +164,9 @@ class PreviewStateCoordinator: ObservableObject {
             hasMovedSinceOpen = false
             initialHoverLocation = nil
         }
+        if oldSwitcherState, !windowSwitcherActive {
+            panelHeightBudget = nil
+        }
 
         // If window switcher state changed and we have windows, recalculate dimensions
         if oldSwitcherState != windowSwitcherActive, !windows.isEmpty {
@@ -162,6 +175,11 @@ class PreviewStateCoordinator: ObservableObject {
                 recomputeAndPublishDimensions(dockPosition: dockPosition, bestGuessMonitor: monitor)
             }
         }
+    }
+
+    func firstSearchIndex(forPID pid: pid_t) -> Int? {
+        let candidates = hasActiveSearch ? filteredWindowIndices() : Array(windows.indices)
+        return candidates.first { windows[$0].app.processIdentifier == pid }
     }
 
     @MainActor
@@ -378,7 +396,8 @@ class PreviewStateCoordinator: ObservableObject {
             previewMaxColumns: Defaults[.previewMaxColumns],
             previewMaxRows: Defaults[.previewMaxRows],
             switcherMaxRows: Defaults[.switcherMaxRows],
-            totalItems: windows.count
+            totalItems: windows.count,
+            maxHeight: panelHeightBudget
         )
 
         let newDimensionsMap = WindowPreviewHoverContainer.precomputeWindowDimensions(

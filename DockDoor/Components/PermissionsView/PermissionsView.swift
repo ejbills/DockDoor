@@ -11,7 +11,7 @@ struct PermissionsView: View {
     var body: some View {
         VStack(alignment: .center, spacing: 16) {
             EnabledActionRowView(
-                title: String(localized: "Accessibility"),
+                title: SystemPreferencesHelper.accessibilityName,
                 description: String(localized: "Required for dock hover detection and window switcher hotkeys"),
                 isGranted: permissionsChecker.accessibilityPermission,
                 iconName: "accessibility",
@@ -21,7 +21,7 @@ struct PermissionsView: View {
 
             VStack(spacing: 8) {
                 EnabledActionRowView(
-                    title: String(localized: "Screen recording"),
+                    title: SystemPreferencesHelper.screenRecordingName,
                     description: String(localized: "Required for capturing window previews of other apps. Without this, only the compact list view will be available."),
                     isGranted: permissionsChecker.screenRecordingPermission,
                     iconName: "record.circle",
