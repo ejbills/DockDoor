@@ -200,8 +200,12 @@ final class ActiveAppIndicatorCoordinator {
         let listFrame = currentDockListFrame()
         guard listFrame != lastDockListFrame else { return false }
         let visibilityChanged = updateDockVisibilityState(listFrame: listFrame)
-        if !visibilityChanged, isDockCurrentlyVisible, showsRunningAppDots {
-            repositionTrackedDots()
+        if !visibilityChanged, isDockCurrentlyVisible {
+            if showsRunningAppDots {
+                repositionTrackedDots()
+            } else {
+                scheduleDelayedUpdate()
+            }
         }
         return true
     }
