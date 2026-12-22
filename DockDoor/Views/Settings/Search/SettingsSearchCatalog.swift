@@ -951,7 +951,7 @@ enum SettingsSearchCatalog {
         SettingsSearchItem(
             id: "appearance.controlsOnMinimized",
             title: String(localized: "Show window controls on minimized/hidden windows"),
-            description: String(localized: "Keeps the close, minimize and other buttons on dimmed previews, next to the Minimized or Hidden label."),
+            description: String(localized: "Keeps the close, minimize and other buttons on dimmed previews instead of the Minimized or Hidden label."),
             keywords: ["minimized", "hidden", "traffic lights", "buttons", "controls", "close"],
             tab: "Appearance",
             section: String(localized: "General Appearance"),

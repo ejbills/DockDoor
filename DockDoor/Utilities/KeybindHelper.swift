@@ -1561,7 +1561,7 @@ class KeybindHelper {
         guard let app = previewCoordinator.windowSwitcherCoordinator.getCurrentWindow()?.app else { return }
         let generation = DockObserver.activeInstance?.cmdTabSelection.userMoveGeneration
         let item = DispatchWorkItem { [weak self] in
-            guard let self, DockObserver.isCmdTabSearchSession,
+            guard self != nil, DockObserver.isCmdTabSearchSession,
                   DockObserver.activeInstance?.cmdTabSelection.userMoveGeneration == generation
             else { return }
             DockObserver.activeInstance?.selectCmdTabRow(for: app)

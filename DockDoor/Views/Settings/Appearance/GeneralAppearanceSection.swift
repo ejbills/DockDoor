@@ -82,7 +82,7 @@ struct GeneralAppearanceSection: View {
             }
             .disabled(!showMinimizedHiddenLabels)
             .settingsSearchTarget("appearance.controlsOnMinimized")
-            .settingsAnnotation("Keeps the close, minimize and other buttons on dimmed previews, next to the Minimized or Hidden label.")
+            .settingsAnnotation("Keeps the close, minimize and other buttons on dimmed previews instead of the Minimized or Hidden label.")
 
             Toggle(isOn: $showSpaceNumber) {
                 Text("Show Space number on previews")

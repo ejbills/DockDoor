@@ -285,17 +285,6 @@ struct WindowPreview: View, Equatable {
         hasTrafficLights || stateBadgeText != nil
     }
 
-    private var embeddedControlsAreLeading: Bool {
-        switch appearance.controlPosition {
-        case .topTrailing, .bottomTrailing,
-             .diagonalTopRightBottomLeft, .diagonalBottomRightTopLeft,
-             .parallelTopLeftBottomLeft, .parallelBottomLeftTopLeft:
-            true
-        default:
-            false
-        }
-    }
-
     @ViewBuilder
     private func trafficLights(hovering: Bool, buttonScale: CGFloat) -> some View {
         TrafficLightButtons(
@@ -312,29 +301,21 @@ struct WindowPreview: View, Equatable {
     }
 
     @ViewBuilder
-    private func windowControls(hovering: Bool, buttonScale: CGFloat, lightsFirst: Bool) -> some View {
-        if hasTrafficLights || stateBadgeText != nil {
-            HStack(spacing: 4) {
-                if hasTrafficLights, lightsFirst {
-                    trafficLights(hovering: hovering, buttonScale: buttonScale)
+    private func windowControls(hovering: Bool, buttonScale: CGFloat) -> some View {
+        if hasTrafficLights {
+            trafficLights(hovering: hovering, buttonScale: buttonScale)
+        } else if let stateBadgeText {
+            Text(stateBadgeText)
+                .font(appearance.windowTitleFontSize.font)
+                .italic()
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+                .fixedSize()
+                .frame(height: 17 * buttonScale)
+                .padding(4)
+                .if(!appearance.disableDockStyleTitles) { view in
+                    view.materialPill(backgroundAppearance: backgroundAppearance)
                 }
-                if let stateBadgeText {
-                    Text(stateBadgeText)
-                        .font(appearance.windowTitleFontSize.font)
-                        .italic()
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
-                        .fixedSize()
-                        .frame(height: 17 * buttonScale)
-                        .padding(4)
-                        .if(!appearance.disableDockStyleTitles) { view in
-                            view.materialPill(backgroundAppearance: backgroundAppearance)
-                        }
-                }
-                if hasTrafficLights, !lightsFirst {
-                    trafficLights(hovering: hovering, buttonScale: buttonScale)
-                }
-            }
         }
     }
 
@@ -493,8 +474,7 @@ struct WindowPreview: View, Equatable {
 
         let controlsContent = windowControls(
             hovering: selected || isHoveringOverDockPeekPreview,
-            buttonScale: appearance.trafficLightButtonScale,
-            lightsFirst: embeddedControlsAreLeading
+            buttonScale: appearance.trafficLightButtonScale
         )
 
         if titlePresentation.reservesSpace || hasWindowSwitcherControlContent {
@@ -732,8 +712,7 @@ struct WindowPreview: View, Equatable {
 
         let controlsContent = windowControls(
             hovering: selected || isHoveringOverWindowSwitcherPreview,
-            buttonScale: 1,
-            lightsFirst: isLeadingControls && !appearance.controlPosition.isCentered
+            buttonScale: 1
         )
 
         return Group {
@@ -796,8 +775,7 @@ struct WindowPreview: View, Equatable {
 
         let controlsContent = windowControls(
             hovering: selected || isHoveringOverDockPeekPreview,
-            buttonScale: appearance.trafficLightButtonScale,
-            lightsFirst: isLeadingControls && !appearance.controlPosition.isCentered
+            buttonScale: appearance.trafficLightButtonScale
         )
 
         if titlePresentation.reservesSpace || hasWindowSwitcherControlContent {
