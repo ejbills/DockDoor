@@ -38,6 +38,23 @@
 </style>
 <div class="donation-link" target="_blank">☕ Support kepler.cafe at https://dockdoor.net/donate</div>
 
+<a id="1.42.7"></a>
+# [Release 1.42.7](https://github.com/ejbills/DockDoor/releases/tag/1.42.7) - 2026-12-22
+
+## 🔧 Improvements & Stability
+- Window buttons replace "Minimized" and "Hidden" preview labels
+  - Settings > Appearance > General Appearance > "Show window controls on minimized/hidden windows"
+- Updated translations
+
+## 🐛 Bug Fixes
+- Auto-hidden Dock stays up during previews before macOS 27
+- Active app indicator returns after leaving full screen
+- Permission guide shows right step for "Recently Requested"
+
+
+[Changes][1.42.7]
+
+
 <a id="1.42.6"></a>
 # [Release 1.42.6](https://github.com/ejbills/DockDoor/releases/tag/1.42.6) - 2026-12-19
 
@@ -2780,6 +2797,7 @@ v1.0
 [Changes][releases]
 
 
+[1.42.7]: https://github.com/ejbills/DockDoor/compare/1.42.6...1.42.7
 [1.42.6]: https://github.com/ejbills/DockDoor/compare/1.42.5...1.42.6
 [1.42.5]: https://github.com/ejbills/DockDoor/compare/1.42.4...1.42.5
 [1.42.4]: https://github.com/ejbills/DockDoor/compare/1.42.3...1.42.4
