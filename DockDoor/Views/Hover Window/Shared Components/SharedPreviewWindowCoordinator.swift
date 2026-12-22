@@ -236,7 +236,7 @@ final class SharedPreviewWindowCoordinator: NSPanel {
         guard let tap = CGEvent.tapCreateForPid(
             pid: target.pid,
             place: .tailAppendEventTap,
-            options: .listenOnly,
+            options: .defaultTap,
             eventsOfInterest: CGEventMask(1) << DockUtils.mouseExitedEventType.rawValue,
             callback: { _, type, event, refcon in
                 guard let refcon else { return Unmanaged.passUnretained(event) }
@@ -248,6 +248,7 @@ final class SharedPreviewWindowCoordinator: NSPanel {
                     let point = context.revealPoint(alignedTo: event.location)
                     context.lastPostedPoint = point
                     DockUtils.postMouseEvent(.mouseMoved, at: point, toDock: context.pid)
+                    return nil
                 }
                 return Unmanaged.passUnretained(event)
             },
