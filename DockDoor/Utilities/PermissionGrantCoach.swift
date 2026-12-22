@@ -24,7 +24,6 @@ struct SettingsGrantTracker {
     private var paneID: CGWindowID?
     private var pickerID: CGWindowID?
     private var stages: [CGWindowID: SettingsGrantSignal] = [:]
-    private var lastStage: SettingsGrantSignal?
     private var choiceHeight: CGFloat?
 
     init(flow: PermissionGrantCoach.Flow) {
@@ -41,7 +40,6 @@ struct SettingsGrantTracker {
         paneID = pane.id
 
         if let picker = settingsWindows.first(where: { $0.id == pickerID }) {
-            lastStage = .picker
             return (.picker, pane.bounds, picker.bounds)
         }
         pickerID = nil
@@ -53,13 +51,11 @@ struct SettingsGrantTracker {
         if stages[newest.id] == nil {
             let stage = stage(ofNew: newest, stackedOnAnother: sheets.count > 1)
             stages[newest.id] = stage
-            lastStage = stage
             if stage == .choice { choiceHeight = newest.bounds.height }
         } else if stages[newest.id] == .choice, let choiceHeight, newest.bounds.height != choiceHeight {
             // The choice sheet turns into the next one in place: taller is the warnings, otherwise the per-app list.
             let stage: SettingsGrantSignal = newest.bounds.height > choiceHeight ? .warnings : .perAppList
             stages[newest.id] = stage
-            lastStage = stage
         }
         return (stages[newest.id] ?? .choice, pane.bounds, newest.bounds)
     }
@@ -67,16 +63,10 @@ struct SettingsGrantTracker {
     private func stage(ofNew sheet: Window, stackedOnAnother: Bool) -> SettingsGrantSignal {
         if flow == .screenRecording { return .confirm }
         if stackedOnAnother { return .password }
-        switch lastStage {
-        case .picker:
-            return .choice
-        case .choice:
-            guard let choiceHeight else { return .warnings }
-            return sheet.bounds.height > choiceHeight ? .warnings : .perAppList
-        case .warnings, .perAppList:
-            return .password
-        case .password, .list, .confirm, nil:
-            return .perAppList
+        switch sheet.bounds.width {
+        case ..<360: return .password
+        case ..<500: return .perAppList
+        default: return .choice
         }
     }
 }
