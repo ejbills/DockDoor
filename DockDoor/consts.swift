@@ -593,6 +593,12 @@ enum SwitcherInitialSelection: CaseIterable, Identifiable {
 
     var usesClassicWindowOrdering: Bool { self != .first }
     var startsOnLastWindowWhenOpeningBackward: Bool { self == .secondOrLast }
+
+    static func initialIndex(windowCount: Int, useClassicWindowOrdering: Bool, startsOnLastWindow: Bool, includesActiveWindow: Bool) -> Int {
+        guard windowCount >= 2 else { return windowCount - 1 }
+        if startsOnLastWindow { return windowCount - 1 }
+        return useClassicWindowOrdering && includesActiveWindow ? 1 : 0
+    }
 }
 
 enum MouseFollowsFocusMode: String, CaseIterable, Defaults.Serializable {
@@ -1074,6 +1080,7 @@ enum SwitcherInvocationMode: String, CaseIterable, Codable, Defaults.Serializabl
     case activeAppOnly
     case currentSpaceOnly
     case activeAppCurrentSpace
+    case minimizedOrHiddenOnly
 
     var id: String { rawValue }
 
@@ -1087,6 +1094,8 @@ enum SwitcherInvocationMode: String, CaseIterable, Codable, Defaults.Serializabl
             String(localized: "Current Space Only", comment: "Switcher invocation mode")
         case .activeAppCurrentSpace:
             String(localized: "Active App + Current Space", comment: "Switcher invocation mode")
+        case .minimizedOrHiddenOnly:
+            String(localized: "Minimized/Hidden Only", comment: "Switcher invocation mode")
         }
     }
 
@@ -1100,6 +1109,8 @@ enum SwitcherInvocationMode: String, CaseIterable, Codable, Defaults.Serializabl
             String(localized: "Shows only windows from the current Space", comment: "Switcher invocation mode description")
         case .activeAppCurrentSpace:
             String(localized: "Shows only windows from the frontmost app in the current Space", comment: "Switcher invocation mode description")
+        case .minimizedOrHiddenOnly:
+            String(localized: "Shows only windows that are minimized or hidden", comment: "Switcher invocation mode description")
         }
     }
 }

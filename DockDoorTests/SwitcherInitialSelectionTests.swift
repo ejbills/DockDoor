@@ -23,4 +23,34 @@ struct SwitcherInitialSelectionTests {
         )
         #expect(restored == selection)
     }
+
+    private func initialIndex(windowCount: Int, classic: Bool = true, backward: Bool = false, includesActiveWindow: Bool = true) -> Int {
+        SwitcherInitialSelection.initialIndex(
+            windowCount: windowCount,
+            useClassicWindowOrdering: classic,
+            startsOnLastWindow: backward,
+            includesActiveWindow: includesActiveWindow
+        )
+    }
+
+    @Test func classicOrderingSkipsTheActiveWindow() {
+        #expect(initialIndex(windowCount: 4) == 1)
+        #expect(initialIndex(windowCount: 4, classic: false) == 0)
+    }
+
+    @Test func listWithoutTheActiveWindowStartsOnTheFirstWindow() {
+        #expect(initialIndex(windowCount: 4, includesActiveWindow: false) == 0)
+        #expect(initialIndex(windowCount: 4, classic: false, includesActiveWindow: false) == 0)
+    }
+
+    @Test(arguments: [true, false])
+    func openingBackwardStartsOnTheLastWindow(includesActiveWindow: Bool) {
+        #expect(initialIndex(windowCount: 4, backward: true, includesActiveWindow: includesActiveWindow) == 3)
+    }
+
+    @Test func shortListsStayInBounds() {
+        #expect(initialIndex(windowCount: 0) == -1)
+        #expect(initialIndex(windowCount: 1) == 0)
+        #expect(initialIndex(windowCount: 1, backward: true) == 0)
+    }
 }

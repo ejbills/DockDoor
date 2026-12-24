@@ -178,6 +178,16 @@ private class WindowSwitchingCoordinator {
         let dockPosition = DockUtils.getDockPosition()
 
         var windows = buildSwitcherWindows(mode: mode)
+        if windows.isEmpty, mode == .minimizedOrHiddenOnly {
+            scheduleWindowRefresh(
+                previewCoordinator: previewCoordinator,
+                mode: mode,
+                dockPosition: dockPosition,
+                targetScreen: targetScreen,
+                sessionId: sessionId
+            )
+            return
+        }
         if windows.isEmpty {
             // Empty cache: discover in the background and open as soon as the first windows land.
             startBackgroundRefresh(
@@ -201,7 +211,13 @@ private class WindowSwitchingCoordinator {
         if Defaults[.windowSwitcherOpenDelay] > 0, previewCoordinator.isVisible, !coordinator.windowSwitcherActive {
             previewCoordinator.hideWindow()
         }
-        coordinator.initializeForWindowSwitcher(with: windows, dockPosition: dockPosition, bestGuessMonitor: targetScreen, startsOnLastWindow: opensBackward)
+        coordinator.initializeForWindowSwitcher(
+            with: windows,
+            dockPosition: dockPosition,
+            bestGuessMonitor: targetScreen,
+            startsOnLastWindow: opensBackward,
+            includesActiveWindow: mode != .minimizedOrHiddenOnly
+        )
         coordinator.activateKeybindSession()
 
         // If modifier was released during initialization, immediately select and exit
@@ -243,6 +259,11 @@ private class WindowSwitchingCoordinator {
 
     @MainActor
     fileprivate func buildSwitcherWindows(mode: SwitcherInvocationMode) -> [WindowInfo] {
+        if mode == .minimizedOrHiddenOnly {
+            let windows = WindowUtil.getAllWindowsIgnoringSwitcherFilters().filter { $0.isMinimized || $0.isHidden }
+            return WindowUtil.groupWindowsByApp(WindowUtil.collapseNativeTabsIfNeeded(windows))
+        }
+
         var windows = WindowUtil.getAllWindowsOfAllApps()
         let windowsForWindowlessDetection = windows
 

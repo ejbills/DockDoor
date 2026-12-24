@@ -790,23 +790,18 @@ class PreviewStateCoordinator: ObservableObject {
 
     /// Initialize for window switcher keybind activation
     @MainActor
-    func initializeForWindowSwitcher(with newWindows: [WindowInfo], dockPosition: DockPosition, bestGuessMonitor: NSScreen, startsOnLastWindow: Bool = false) {
+    func initializeForWindowSwitcher(with newWindows: [WindowInfo], dockPosition: DockPosition, bestGuessMonitor: NSScreen, startsOnLastWindow: Bool = false, includesActiveWindow: Bool = true) {
         setWindows(newWindows, dockPosition: dockPosition, bestGuessMonitor: bestGuessMonitor)
         searchQuery = ""
         hasMovedSinceOpen = false
         initialHoverLocation = NSEvent.mouseLocation
 
-        if !windows.isEmpty {
-            if startsOnLastWindow, windows.count >= 2 {
-                currIndex = windows.count - 1
-            } else if Defaults[.useClassicWindowOrdering], windows.count >= 2 {
-                currIndex = 1
-            } else {
-                currIndex = 0
-            }
-        } else {
-            currIndex = -1
-        }
+        currIndex = SwitcherInitialSelection.initialIndex(
+            windowCount: windows.count,
+            useClassicWindowOrdering: Defaults[.useClassicWindowOrdering],
+            startsOnLastWindow: startsOnLastWindow,
+            includesActiveWindow: includesActiveWindow
+        )
     }
 
     /// Get the currently selected window
