@@ -3,29 +3,80 @@
     <channel>
         <title>DockDoor</title>
         <item>
-            <title>1.42.8b1</title>
-            <pubDate>Wed, 23 Dec 2026 19:49:12 -0800</pubDate>
+            <title>1.42.8b2</title>
+            <pubDate>Wed, 23 Dec 2026 21:00:41 -0800</pubDate>
             <sparkle:channel>beta</sparkle:channel>
-            <sparkle:version>1.42.8b1</sparkle:version>
-            <sparkle:shortVersionString>1.42.8b1</sparkle:shortVersionString>
+            <sparkle:version>1.42.8b2</sparkle:version>
+            <sparkle:shortVersionString>1.42.8b2</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
             <description>&lt;blockquote&gt;
-&lt;p&gt;This is an unstable pre-release version intended for testing purposes only. It may contain bugs, incomplete features, or cause system instability. Use at your own risk and do not install on production systems.&lt;/p&gt;
+&lt;p&gt;This is an unstable pre-release version intended for testing purposes only.&lt;/p&gt;
 &lt;/blockquote&gt;
-&lt;h3&gt;New Features&lt;/h3&gt;
+&lt;h3&gt;✨ New Features&lt;/h3&gt;
 &lt;ul&gt;
-&lt;li&gt;No major features added&lt;/li&gt;
+&lt;li&gt;Open window and folder previews by clicking Dock icons&lt;/li&gt;
+&lt;ul&gt;
+  &lt;li&gt;Dock Previews &amp;gt; Dock Preview Trigger (default Hover)&lt;/li&gt;
+  &lt;li&gt;With Hover, set Dock Click Action to &amp;quot;Show window previews&amp;quot;&lt;/li&gt;
 &lt;/ul&gt;
-&lt;h3&gt;Improvements &amp;amp; Stability&lt;/h3&gt;
+&lt;li&gt;Filter Window Switcher to minimized, hidden, or other apps&lt;/li&gt;
 &lt;ul&gt;
-&lt;li&gt;Various improvements and fixes&lt;/li&gt;
+  &lt;li&gt;Alternate shortcut modes: &amp;quot;Minimized/Hidden Only&amp;quot;, &amp;quot;Other Apps Only&amp;quot;&lt;/li&gt;
+  &lt;li&gt;Window Switcher &amp;gt; Window Display &amp;gt; Exclude active app (off)&lt;/li&gt;
 &lt;/ul&gt;
-&lt;h3&gt;Bug Fixes&lt;/h3&gt;
+&lt;li&gt;Upcoming events in the Calendar widget&lt;/li&gt;
 &lt;ul&gt;
-&lt;li&gt;Minor issues resolved&lt;/li&gt;
+  &lt;li&gt;Widgets &amp;gt; Events to show &amp;gt; Upcoming (default Today)&lt;/li&gt;
+&lt;/ul&gt;
+&lt;li&gt;Mouse follows focus for Dock previews&lt;/li&gt;
+&lt;ul&gt;
+  &lt;li&gt;Dock Previews &amp;gt; Dock Interaction &amp;gt; Mouse follows focus (Never)&lt;/li&gt;
+&lt;/ul&gt;
+&lt;li&gt;Folder previews show total folder size&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;🔧 Improvements &amp;amp; Stability&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Most settings changes and resets apply without restarting&lt;/li&gt;
+&lt;li&gt;Adjustable Window Switcher open delay replaces instant toggle&lt;/li&gt;
+&lt;ul&gt;
+  &lt;li&gt;Window Switcher &amp;gt; Behavior (default 0.1 seconds)&lt;/li&gt;
+  &lt;li&gt;Press the switcher shortcut again to skip the wait&lt;/li&gt;
+&lt;/ul&gt;
+&lt;li&gt;Compact list: hide app icons, adjust row spacing and width&lt;/li&gt;
+&lt;ul&gt;
+  &lt;li&gt;Appearance &amp;gt; Compact Mode (Titles Only)&lt;/li&gt;
+&lt;/ul&gt;
+&lt;li&gt;Option to turn off dragging windows out of previews&lt;/li&gt;
+&lt;ul&gt;
+  &lt;li&gt;Dock Previews &amp;gt; Dock Interaction (on by default)&lt;/li&gt;
+&lt;/ul&gt;
+&lt;li&gt;Fullscreen App Blacklist can apply outside fullscreen too&lt;/li&gt;
+&lt;ul&gt;
+  &lt;li&gt;Keybinds &amp;gt; Fullscreen App Blacklist (off by default)&lt;/li&gt;
+&lt;/ul&gt;
+&lt;li&gt;Option to hide app names in the Window Switcher&lt;/li&gt;
+&lt;ul&gt;
+  &lt;li&gt;Window Switcher appearance &amp;gt; Show App Name (on by default)&lt;/li&gt;
+&lt;/ul&gt;
+&lt;li&gt;Cmd+Tab closes Dock previews and opens the macOS switcher&lt;/li&gt;
+&lt;ul&gt;
+  &lt;li&gt;When Cmd+Tab isn&amp;#x27;t assigned to DockDoor&amp;#x27;s Window Switcher&lt;/li&gt;
+&lt;/ul&gt;
+&lt;li&gt;Dock click and quit settings work without Dock Previews&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;🐛 Bug Fixes&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;H hides apps, N opens new windows in Window Switcher&lt;/li&gt;
+&lt;li&gt;Small mouse bumps no longer change the Window Switcher selection&lt;/li&gt;
+&lt;li&gt;Control-clicking Dock icons no longer triggers the click action&lt;/li&gt;
+&lt;li&gt;Titles over window previews are easier to read&lt;/li&gt;
+&lt;li&gt;Tabbed windows count once when ignoring single-window apps&lt;/li&gt;
+&lt;li&gt;Vertical Window Switcher scrolls only from top and bottom edges&lt;/li&gt;
+&lt;li&gt;Menu bar menu matches the app&amp;#x27;s appearance setting&lt;/li&gt;
+&lt;li&gt;Misc bug fixes throughout&lt;/li&gt;
 &lt;/ul&gt;
 </description>
-            <enclosure url="https://github.com/ejbills/DockDoor/releases/download/1.42.8b1/DockDoor.dmg" length="23353760" type="application/octet-stream" sparkle:edSignature="W+jibs3JF0FxJOnq018urqD6O//0BtCOZBD2Dg6H+KEJL36M4Bd3IzZKilzvVyX6PamNbrC50fIxcm9RVke8Dg==" />
+            <enclosure url="https://github.com/ejbills/DockDoor/releases/download/1.42.8b2/DockDoor.dmg" length="23356300" type="application/octet-stream" sparkle:edSignature="6Uq0fqlwuPoz4fNfB7RM6b//aurMH3t+iVR0q+p0SoeccEjE05ZUbAzkshjX+PREI/nwPd0VJliHuevO0YXhBQ==" />
         </item>
     <item>
             <title>1.42.7</title>
