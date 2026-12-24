@@ -4,6 +4,7 @@ import SwiftUI
 struct WindowSwitcherAppearanceSection: View {
     @Default(.windowSwitcherControlPosition) var windowSwitcherControlPosition
     @Default(.switcherShowAppHeader) var switcherShowAppHeader
+    @Default(.switcherShowAppName) var switcherShowAppName
     @Default(.switcherShowWindowTitle) var switcherShowWindowTitle
     @Default(.switcherWindowTitleVisibility) var switcherWindowTitleVisibility
     @Default(.switcherAppIconSize) var switcherAppIconSize
@@ -38,6 +39,10 @@ struct WindowSwitcherAppearanceSection: View {
                 .settingsSearchTarget("appearance.switcherShowAppHeader")
 
             if switcherShowAppHeader {
+                Toggle("Show App Name", isOn: $switcherShowAppName)
+                    .settingsSearchTarget("appearance.switcherShowAppName")
+                    .settingsAnnotation("When off, the app name only appears for windows without a visible title.")
+
                 Toggle("Automatic app icon size", isOn: automaticAppIconSizeBinding)
                     .settingsSearchTarget("appearance.switcherAppIconSize")
 

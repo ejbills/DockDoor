@@ -232,6 +232,7 @@ extension Defaults.Keys {
     // MARK: - Window Switcher Appearance Settings
 
     static let switcherShowAppHeader = Key<Bool>("switcherShowAppHeader", default: true)
+    static let switcherShowAppName = Key<Bool>("switcherShowAppName", default: true)
     static let switcherShowWindowTitle = Key<Bool>("switcherShowWindowTitle", default: true)
     static let switcherWindowTitleVisibility = Key<WindowTitleVisibility>("switcherWindowTitleVisibility", default: .alwaysVisible)
     static let switcherAppIconSize = Key<CGFloat>("switcherAppIconSize", default: 0)

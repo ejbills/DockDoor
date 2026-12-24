@@ -7,6 +7,7 @@ struct PreviewAppearanceSettings: Equatable {
     let enabledTrafficLightButtons: Set<WindowAction>
     let useMonochromeTrafficLights: Bool
     let showAppHeader: Bool
+    let showAppName: Bool
     let showWindowTitle: Bool
     let windowTitleVisibility: WindowTitleVisibility
     let controlPosition: WindowSwitcherControlPosition
@@ -57,7 +58,7 @@ struct PreviewAppearanceSettings: Equatable {
         .trafficLightButtonsVisibility, .switcherTrafficLightButtonsVisibility, .cmdTabTrafficLightButtonsVisibility,
         .enabledTrafficLightButtons, .switcherEnabledTrafficLightButtons, .cmdTabEnabledTrafficLightButtons,
         .useMonochromeTrafficLights, .switcherUseMonochromeTrafficLights, .cmdTabUseMonochromeTrafficLights,
-        .switcherShowAppHeader,
+        .switcherShowAppHeader, .switcherShowAppName,
         .showWindowTitle, .switcherShowWindowTitle, .cmdTabShowWindowTitle,
         .windowTitleVisibility, .switcherWindowTitleVisibility, .cmdTabWindowTitleVisibility,
         .dockPreviewControlPosition, .windowSwitcherControlPosition, .cmdTabControlPosition,
@@ -92,6 +93,7 @@ struct PreviewAppearanceSettings: Equatable {
             enabledTrafficLightButtons: pick(.enabledTrafficLightButtons, switcher: .switcherEnabledTrafficLightButtons, cmdTab: .cmdTabEnabledTrafficLightButtons),
             useMonochromeTrafficLights: pick(.useMonochromeTrafficLights, switcher: .switcherUseMonochromeTrafficLights, cmdTab: .cmdTabUseMonochromeTrafficLights),
             showAppHeader: windowSwitcherActive ? Defaults[.switcherShowAppHeader] : true,
+            showAppName: windowSwitcherActive ? Defaults[.switcherShowAppName] : true,
             showWindowTitle: pick(.showWindowTitle, switcher: .switcherShowWindowTitle, cmdTab: .cmdTabShowWindowTitle),
             windowTitleVisibility: pick(.windowTitleVisibility, switcher: .switcherWindowTitleVisibility, cmdTab: .cmdTabWindowTitleVisibility),
             controlPosition: pick(.dockPreviewControlPosition, switcher: .windowSwitcherControlPosition, cmdTab: .cmdTabControlPosition),
@@ -145,6 +147,25 @@ struct WindowTitlePresentation: Equatable {
         let isVisible = hasTitle && (visibility == .alwaysVisible || isHighlighted)
         let reservesSpace = hasTitle
         return Self(isVisible: isVisible, reservesSpace: reservesSpace)
+    }
+}
+
+struct SwitcherHeaderPresentation: Equatable {
+    let showsAppName: Bool
+    let showsWindowTitle: Bool
+
+    static func resolve(
+        title: String?,
+        appName: String?,
+        isTitleVisible: Bool,
+        showAppName: Bool,
+        showAppIconOnly: Bool
+    ) -> Self {
+        let showsWindowTitle = isTitleVisible && title?.isEmpty == false && title != appName
+        return Self(
+            showsAppName: showAppName ? !showAppIconOnly : !showsWindowTitle,
+            showsWindowTitle: showsWindowTitle
+        )
     }
 }
 
@@ -688,22 +709,29 @@ struct WindowPreview: View, Equatable {
         let shouldShowWindowTitle = appearance.showWindowTitle &&
             (appearance.windowTitleVisibility == .alwaysVisible || selected || isHoveringOverWindowSwitcherPreview)
         let windowTitle = windowInfo.windowName
-        let hasWindowTitleLabel = shouldShowWindowTitle &&
-            windowTitle?.isEmpty == false &&
-            windowTitle != windowInfo.app.localizedName
-        let appIconSize = switcherAppIconSize(hasSecondaryLabel: hasWindowTitleLabel)
+        let header = SwitcherHeaderPresentation.resolve(
+            title: windowTitle,
+            appName: windowInfo.app.localizedName,
+            isTitleVisible: shouldShowWindowTitle,
+            showAppName: appearance.showAppName,
+            showAppIconOnly: showAppIconOnly
+        )
+        let appIconSize = switcherAppIconSize(hasSecondaryLabel: header.showsWindowTitle && appearance.showAppName)
 
         let titleAndSubtitleContent = VStack(alignment: .leading, spacing: 0) {
-            if !showAppIconOnly {
+            if header.showsAppName {
                 Text(windowInfo.app.localizedName ?? "Unknown")
                     .foregroundStyle(.primary)
                     .lineLimit(1)
+                    .if(!appearance.showAppName) { view in
+                        view.font(appearance.windowTitleFontSize.font)
+                    }
             }
 
-            if let windowTitle, hasWindowTitleLabel {
+            if let windowTitle, header.showsWindowTitle {
                 titleLabel(windowTitle)
                     .font(appearance.windowTitleFontSize.font)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(appearance.showAppName ? .secondary : .primary)
             }
         }
         .padding(.trailing, 8)

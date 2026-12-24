@@ -1313,6 +1313,15 @@ enum SettingsSearchCatalog {
             icon: "textformat"
         ),
         SettingsSearchItem(
+            id: "appearance.switcherShowAppName",
+            title: String(localized: "Show App Name"),
+            description: String(localized: "When off, the app name only appears for windows without a visible title."),
+            keywords: ["app", "name", "header", "hide", "title", "switcher"],
+            tab: "WindowSwitcher",
+            section: String(localized: "Window Switcher Appearance"),
+            icon: "textformat"
+        ),
+        SettingsSearchItem(
             id: "appearance.switcherAppIconSize",
             title: String(localized: "App Icon Size"),
             keywords: ["app", "icon", "size", "header", "switcher", "title"],
