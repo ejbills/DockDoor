@@ -3,6 +3,31 @@
     <channel>
         <title>DockDoor</title>
         <item>
+            <title>1.42.8b1</title>
+            <pubDate>Wed, 23 Dec 2026 19:49:12 -0800</pubDate>
+            <sparkle:channel>beta</sparkle:channel>
+            <sparkle:version>1.42.8b1</sparkle:version>
+            <sparkle:shortVersionString>1.42.8b1</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
+            <description>&lt;blockquote&gt;
+&lt;p&gt;This is an unstable pre-release version intended for testing purposes only. It may contain bugs, incomplete features, or cause system instability. Use at your own risk and do not install on production systems.&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;h3&gt;New Features&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;No major features added&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Improvements &amp;amp; Stability&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Various improvements and fixes&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Bug Fixes&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Minor issues resolved&lt;/li&gt;
+&lt;/ul&gt;
+</description>
+            <enclosure url="https://github.com/ejbills/DockDoor/releases/download/1.42.8b1/DockDoor.dmg" length="23353760" type="application/octet-stream" sparkle:edSignature="W+jibs3JF0FxJOnq018urqD6O//0BtCOZBD2Dg6H+KEJL36M4Bd3IzZKilzvVyX6PamNbrC50fIxcm9RVke8Dg==" />
+        </item>
+    <item>
             <title>1.42.7</title>
             <pubDate>Mon, 21 Dec 2026 21:04:32 -0800</pubDate>
             <sparkle:releaseNotesLink>https://dockdoor.net/CHANGELOG.html</sparkle:releaseNotesLink>
