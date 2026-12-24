@@ -63,12 +63,7 @@ struct AdvancedSettingsView: View {
                 range: 0 ... 3,
                 unit: " s",
                 step: 0.1,
-                decimals: 1,
-                onEditingChanged: { isEditing in
-                    if !isEditing {
-                        askUserToRestartApplication()
-                    }
-                }
+                decimals: 1
             )
             .settingsSearchTarget("advanced.debounce")
 
@@ -82,7 +77,7 @@ struct AdvancedSettingsView: View {
                 .settingsSearchTarget("advanced.preventDockHide")
             Toggle(isOn: $raisedWindowLevel) { Text("Show preview above app labels") }
                 .settingsSearchTarget("advanced.raisedLevel")
-                .onChange(of: raisedWindowLevel) { _ in askUserToRestartApplication() }
+                .onChange(of: raisedWindowLevel) { _ in applySettings() }
 
             Toggle(isOn: $disableMinWindowSizeFilter) {
                 Text("Show small windows (under 100px)")
@@ -327,7 +322,7 @@ struct AdvancedSettingsView: View {
                     if isOn, lockedDockScreenIdentifier.isEmpty {
                         lockedDockScreenIdentifier = NSScreen.systemMainDisplayIdentifier
                     }
-                    askUserToRestartApplication()
+                    applySettings()
                 }
 
             if enableDockLocking {

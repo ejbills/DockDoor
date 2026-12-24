@@ -118,7 +118,7 @@ final class SharedPreviewWindowCoordinator: NSPanel {
     }
 
     private func setupWindow() {
-        level = Defaults[.raisedWindowLevel] ? .statusBar : .floating
+        applyWindowLevel()
         isOpaque = false
         backgroundColor = .clear
         hasShadow = false
@@ -127,6 +127,10 @@ final class SharedPreviewWindowCoordinator: NSPanel {
         hidesOnDeactivate = false
         becomesKeyOnlyIfNeeded = true
         animationBehavior = .none
+    }
+
+    func applyWindowLevel() {
+        level = Defaults[.raisedWindowLevel] ? .statusBar : .floating
     }
 
     private func setupSearchWindow() {

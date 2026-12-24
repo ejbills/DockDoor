@@ -6,7 +6,10 @@ import Defaults
 
 private weak var activeWindowManipulationObserversInstance: WindowManipulationObservers?
 private var pendingNotifications: [String: DispatchWorkItem] = [:]
-private let windowProcessingDebounceInterval: TimeInterval = Defaults[.windowProcessingDebounceInterval]
+private var windowProcessingDebounceInterval: TimeInterval {
+    Defaults[.windowProcessingDebounceInterval]
+}
+
 private let axObserverWorkQueue = DispatchQueue(label: "ddObsWorkQueue", qos: .userInitiated)
 
 private let observedAXNotifications: [String] = [

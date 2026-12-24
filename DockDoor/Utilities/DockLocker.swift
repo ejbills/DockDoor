@@ -269,7 +269,7 @@ enum DockLockerGeometry {
 
 // MARK: - DockLocker
 
-final class DockLocker {
+final class DockLocker: ToggleableFeature {
     private var eventTap: CFMachPort?
     private var runLoopSource: CFRunLoopSource?
     private var cachedTriggerZones: [TriggerZone] = []
@@ -300,6 +300,17 @@ final class DockLocker {
         }
     }
 
+    func stop() {
+        settingsObserver?.invalidate()
+        relocationWorkItem?.cancel()
+        if let screenObserver {
+            NotificationCenter.default.removeObserver(screenObserver)
+        }
+        screenObserver = nil
+        removeEventTap()
+        EventTapThread.shared.releaseAfterPendingCallbacks(self)
+    }
+
     func reset() {
         removeEventTap()
         refreshTriggerZones()
@@ -325,7 +336,7 @@ final class DockLocker {
     /// macOS only moves the Dock when the cursor pushes against a free stretch of a screen's Dock
     /// edge, so emulate that push on the locked screen when the Dock is found elsewhere.
     private func relocateDockIfNeeded() {
-        guard !relocationInProgress, NSScreen.screens.count > 1 else { return }
+        guard Defaults[.enableDockLocking], !relocationInProgress, NSScreen.screens.count > 1 else { return }
         guard let target = lockedScreen() else {
             DebugLogger.log("DockLocker", details: "Locked screen not connected: \(Defaults[.lockedDockScreenIdentifier])")
             return
@@ -471,7 +482,7 @@ final class DockLocker {
 
     private func refreshTriggerZones() {
         let screens = NSScreen.screens
-        guard screens.count > 1 else {
+        guard Defaults[.enableDockLocking], screens.count > 1 else {
             cachedTriggerZones = []
             return
         }

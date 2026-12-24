@@ -202,7 +202,7 @@ struct MainSettingsView: View {
 
                 Defaults[.disableImagePreview] = Defaults.Keys.disableImagePreview.defaultValue
 
-                askUserToRestartApplication()
+                applySettings()
             }
         }
     }

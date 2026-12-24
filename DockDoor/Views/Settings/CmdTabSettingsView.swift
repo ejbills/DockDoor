@@ -49,7 +49,7 @@ struct CmdTabSettingsView: View {
                     "Show previews while holding Cmd+Tab.",
                     more: "Cmd+\(KeyboardLabel.localizedKey(for: cmdTabCycleKey)) cycles forward, Cmd+\(KeyboardLabel.localizedKey(for: cmdTabBackwardCycleKey)) or Shift+Tab cycles backward, Left/Right navigate, Down clears selection."
                 )
-                .onChange(of: enableCmdTabEnhancements) { _ in askUserToRestartApplication() }
+                .onChange(of: enableCmdTabEnhancements) { _ in applySettings() }
         }
     }
 

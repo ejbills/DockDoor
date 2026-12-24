@@ -2,7 +2,7 @@ import AppKit
 import Carbon.HIToolbox.Events
 import Defaults
 
-final class WindowGestureController {
+final class WindowGestureController: ToggleableFeature {
     private struct Session {
         let zone: WindowGestureZone
         var recognizer: WindowGestureRecognizer
@@ -45,7 +45,7 @@ final class WindowGestureController {
 
     private let previewCoordinator: SharedPreviewWindowCoordinator
     private let switcher: @MainActor (TrackpadSwipeEvent) -> Void
-    private lazy var thread = EventTapThread(name: "com.ethanbills.DockDoor.windowGestures")
+    private static let thread = EventTapThread(name: "com.ethanbills.DockDoor.windowGestures")
     private let executor = WindowGestureExecutor()
     private let hud: WindowGestureHUD
 
@@ -69,13 +69,21 @@ final class WindowGestureController {
     }
 
     func start() {
-        thread.perform { [weak self] in
+        Self.thread.perform { [weak self] in
             self?.installTap()
         }
     }
 
+    func stop() {
+        let retained = Unmanaged.passRetained(self)
+        Self.thread.perform {
+            retained.takeUnretainedValue().removeTap()
+            DispatchQueue.main.async { retained.release() }
+        }
+    }
+
     func reset() {
-        thread.perform { [weak self] in
+        Self.thread.perform { [weak self] in
             guard let self else { return }
             if let eventTap, DockObserver.canPostEvents, CFMachPortIsValid(eventTap), CGEvent.tapIsEnabled(tap: eventTap) {
                 return

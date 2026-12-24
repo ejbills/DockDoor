@@ -23,7 +23,7 @@ struct ActiveAppIndicatorSettingsView: View {
                 Text("Show active app indicator below dock icon")
             }
             .settingsSearchTarget("general.activeAppIndicator")
-            .onChange(of: showActiveAppIndicator) { _ in askUserToRestartApplication() }
+            .onChange(of: showActiveAppIndicator) { _ in applySettings() }
             .settingsAnnotation("Displays a colored line below the currently active application's dock icon.")
 
             if showActiveAppIndicator {

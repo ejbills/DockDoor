@@ -36,6 +36,13 @@ final class EventTapThread {
         CFRunLoopWakeUp(runLoop)
     }
 
+    func releaseAfterPendingCallbacks(_ object: AnyObject) {
+        let retained = Unmanaged.passRetained(object)
+        perform {
+            DispatchQueue.main.async { retained.release() }
+        }
+    }
+
     func remove(_ tap: CFMachPort, source: CFRunLoopSource?, then cleanup: (() -> Void)? = nil) {
         CGEvent.tapEnable(tap: tap, enable: false)
         CFRunLoopPerformBlock(runLoop, CFRunLoopMode.commonModes.rawValue) {

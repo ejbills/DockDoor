@@ -62,7 +62,7 @@ struct GesturesSettingsView: View {
             Toggle(isOn: $enableWindowGestures) {
                 Text("Window Gestures")
             }
-            .onChange(of: enableWindowGestures) { _ in askUserToRestartApplication() }
+            .onChange(of: enableWindowGestures) { _ in applySettings() }
             .settingsSearchTarget("windowGestures.enable")
             .settingsAnnotation("Snap, minimize and close windows with two fingers on your trackpad. Swipe or pinch on a window's title bar, a Dock icon or the menu bar.")
 

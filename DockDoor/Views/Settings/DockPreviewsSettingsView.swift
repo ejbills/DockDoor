@@ -56,7 +56,6 @@ struct DockPreviewsSettingsView: View {
                 Toggle(isOn: $enableDockPreviews) { Text("Enable Dock Previews") }
                     .settingsSearchTarget("dockPreviews.enable")
                     .settingsAnnotation("Show window previews for Dock icons.")
-                    .onChange(of: enableDockPreviews) { _ in askUserToRestartApplication() }
             }
 
             if enableDockPreviews {
@@ -201,6 +200,7 @@ struct DockPreviewsSettingsView: View {
             }
         }
         .settingsSearchTarget("dockPreviews.activationTrigger")
+        .onChange(of: dockPreviewActivationMode) { _ in applySettings() }
         .settingsAnnotation(dockPreviewActivationMode == .click
             ? "Click a Dock icon to see its windows. Apps with no open windows open as usual."
             : "Show previews automatically on hover, or require a click trigger on the Dock icon.")
@@ -264,6 +264,7 @@ struct DockPreviewsSettingsView: View {
             }
         }
         .settingsSearchTarget("dockPreviews.hideOnClick")
+        .onChange(of: dockIconClickChoice.wrappedValue) { _ in applySettings() }
         .settingsAnnotation(dockIconClickChoice.wrappedValue == .showPreviews
             ? "Clicking an app's Dock icon opens its window previews instead of bringing every window forward. Apps with no open windows open as usual."
             : "What clicking the icon of an app that is already in front does to its windows.")

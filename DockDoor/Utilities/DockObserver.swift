@@ -112,7 +112,7 @@ final class DockObserver {
 
     private var eventTap: CFMachPort?
     private var eventTapRunLoopSource: CFRunLoopSource?
-    private var eventTapSettingsObserver: Defaults.Observation?
+    private var eventTapMask: CGEventMask?
     private var heldDockMouseDown: CGEvent?
 
     // Dock click behavior state
@@ -173,16 +173,6 @@ final class DockObserver {
         setupSelectedDockItemObserver()
         startHealthCheckTimer()
         enableDockClickDetection()
-        eventTapSettingsObserver = Defaults.observe(
-            keys: .dockPreviewActivationMode, .shouldHideOnDockItemClick, .dockClickAction,
-            .enableDockScrollGesture, .enableTitleBarScrollGesture,
-            options: []
-        ) { [weak self] in
-            DispatchQueue.main.async {
-                self?.removeEventTap()
-                self?.setupEventTap()
-            }
-        }
     }
 
     deinit {
@@ -193,7 +183,6 @@ final class DockObserver {
             NSEvent.removeMonitor(postingCanaryMonitor)
         }
         healthCheckTimer?.invalidate()
-        eventTapSettingsObserver?.invalidate()
         teardownObserver()
         teardownCmdTabObserver()
 
@@ -891,6 +880,13 @@ final class DockObserver {
         }
         eventTap = nil
         eventTapRunLoopSource = nil
+        eventTapMask = nil
+    }
+
+    func updateEventTap() {
+        guard eventTapMask != Self.requiredEventMask else { return }
+        removeEventTap()
+        setupEventTap()
     }
 
     static let dockProximityBand: CGFloat = 220
@@ -929,8 +925,7 @@ final class DockObserver {
         }
     }
 
-    private func setupEventTap() {
-        guard eventTap == nil, DockObserver.canPostEvents else { return }
+    private static var requiredEventMask: CGEventMask {
         var eventMask: CGEventMask = (1 << CGEventType.leftMouseDown.rawValue) |
             (1 << CGEventType.rightMouseDown.rawValue) |
             (1 << CGEventType.otherMouseDown.rawValue)
@@ -939,9 +934,16 @@ final class DockObserver {
             eventMask |= (1 << CGEventType.scrollWheel.rawValue)
         }
 
-        if Self.dockClickShowsPreviews {
+        if dockClickShowsPreviews {
             eventMask |= (1 << CGEventType.leftMouseUp.rawValue) | (1 << CGEventType.leftMouseDragged.rawValue)
         }
+
+        return eventMask
+    }
+
+    private func setupEventTap() {
+        guard eventTap == nil, DockObserver.canPostEvents else { return }
+        let eventMask = Self.requiredEventMask
 
         guard let eventTap = CGEvent.tapCreate(
             tap: .cghidEventTap,
@@ -964,6 +966,7 @@ final class DockObserver {
 
         self.eventTap = eventTap
         eventTapRunLoopSource = runLoopSource
+        eventTapMask = eventMask
     }
 
     private func eventTapCallback(proxy: CGEventTapProxy, type: CGEventType, event: CGEvent) -> Unmanaged<CGEvent>? {

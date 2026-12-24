@@ -4,7 +4,7 @@ import SwiftUI
 
 /// Manages the active app indicator that shows a line next to the currently active app in the dock.
 /// Supports bottom, left, and right dock positions.
-final class ActiveAppIndicatorCoordinator {
+final class ActiveAppIndicatorCoordinator: ToggleableFeature {
     private struct TrackedDot {
         let pid: pid_t
         let element: AXUIElement
@@ -61,6 +61,10 @@ final class ActiveAppIndicatorCoordinator {
     }
 
     deinit {
+        cleanup()
+    }
+
+    func stop() {
         cleanup()
         if ActiveAppIndicatorCoordinator.shared === self {
             ActiveAppIndicatorCoordinator.shared = nil
@@ -261,6 +265,7 @@ final class ActiveAppIndicatorCoordinator {
             NotificationCenter.default.removeObserver(observer)
         }
         if let observer = dockLayoutObserver, let dockList = observedDockList {
+            CFRunLoopRemoveSource(CFRunLoopGetMain(), AXObserverGetRunLoopSource(observer), .defaultMode)
             AXObserverRemoveNotification(observer, dockList, kAXUIElementDestroyedNotification as CFString)
             AXObserverRemoveNotification(observer, dockList, kAXCreatedNotification as CFString)
             AXObserverRemoveNotification(observer, dockList, kAXSelectedChildrenChangedNotification as CFString)

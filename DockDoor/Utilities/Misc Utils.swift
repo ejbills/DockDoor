@@ -2,6 +2,10 @@ import Carbon
 import Cocoa
 import Defaults
 
+func applySettings() {
+    (NSApp.delegate as? AppDelegate)?.applySettings()
+}
+
 func askUserToRestartApplication() {
     MessageUtil.showAlert(
         title: String(localized: "Restart required"),

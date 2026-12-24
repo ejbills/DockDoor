@@ -69,7 +69,7 @@ struct WindowSwitcherBehaviorSettingsView: View {
             Toggle(isOn: $enableWindowSwitcher) { Text("Enable Window Switcher") }
                 .settingsSearchTarget("windowSwitcher.enable")
                 .settingsAnnotation("The Window Switcher (often Alt/Cmd-Tab) lets you quickly cycle between open app windows with a keyboard shortcut.")
-                .onChange(of: enableWindowSwitcher) { _ in askUserToRestartApplication() }
+                .onChange(of: enableWindowSwitcher) { _ in applySettings() }
         }
     }
 

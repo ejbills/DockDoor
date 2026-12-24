@@ -15,7 +15,7 @@ struct TrackpadSwitcherSwipeSection: View {
                     Text("Open window switcher with a trackpad swipe")
                 }
                 .settingsSearchTarget("gestures.trackpadSwitcherSwipe")
-                .onChange(of: enableTrackpadSwitcherSwipe) { _ in askUserToRestartApplication() }
+                .onChange(of: enableTrackpadSwitcherSwipe) { _ in applySettings() }
                 .settingsAnnotation("Swipe to open the switcher, keep your fingers down and move left or right to change the selection, then lift your fingers to switch.")
 
                 if enableTrackpadSwitcherSwipe {

@@ -511,7 +511,7 @@ private class WindowSwitchingCoordinator {
     }
 }
 
-class KeybindHelper {
+class KeybindHelper: ToggleableFeature {
     private let previewCoordinator: SharedPreviewWindowCoordinator
     private let windowSwitchingCoordinator = WindowSwitchingCoordinator()
 
@@ -546,11 +546,27 @@ class KeybindHelper {
         self.previewCoordinator = previewCoordinator
         setupEventTap()
         startMonitoring()
-        if Defaults[.enableWindowSwitcher], Defaults[.enableTrackpadSwitcherSwipe] {
+        updateTrackpadSwipe()
+    }
+
+    func updateTrackpadSwipe() {
+        let isEnabled = Defaults[.enableWindowSwitcher] && Defaults[.enableTrackpadSwitcherSwipe]
+        if isEnabled, trackpadSwipeTrigger == nil {
             trackpadSwipeTrigger = TrackpadSwipeTrigger { [weak self] event in
                 self?.handleTrackpadSwipe(event)
             }
+        } else if !isEnabled {
+            trackpadSwipeTrigger?.stop()
+            trackpadSwipeTrigger = nil
         }
+    }
+
+    func stop() {
+        cleanup()
+        secureInputWatchTimer?.invalidate()
+        trackpadSwipeTrigger?.stop()
+        trackpadSwipeTrigger = nil
+        EventTapThread.shared.releaseAfterPendingCallbacks(self)
     }
 
     func reset() {

@@ -12,6 +12,7 @@ struct DockScrollGestureSection: View {
                 Text("Enable scroll gestures on dock icons")
             }
             .settingsSearchTarget("gestures.dockScroll")
+            .onChange(of: enableDockScrollGesture) { _ in applySettings() }
             .settingsAnnotation("Choose what happens when scrolling directly on a dock icon.")
 
             if enableDockScrollGesture {
@@ -49,6 +50,7 @@ struct TitleBarScrollGestureSection: View {
                 Text("Enable scroll gestures on active window title bars")
             }
             .settingsSearchTarget("gestures.titleBarScroll")
+            .onChange(of: enableTitleBarScrollGesture) { _ in applySettings() }
             .settingsAnnotation("Scroll up on a focused window title bar to maximize it, scroll down to center it using the configured window size, and scroll left or right to switch desktop spaces. Repeat the same up/down scroll within the configured restore time to restore the previous window size.")
 
             if enableTitleBarScrollGesture {

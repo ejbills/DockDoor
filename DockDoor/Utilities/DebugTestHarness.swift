@@ -147,6 +147,7 @@
             } else {
                 defaults.set(raw, forKey: key)
             }
+            applySettings()
         }
 
         private static func runFullRefresh() {

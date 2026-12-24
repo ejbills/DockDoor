@@ -4,6 +4,10 @@ import Defaults
 import Sparkle
 import SwiftUI
 
+protocol ToggleableFeature: AnyObject {
+    func stop()
+}
+
 class AppDelegate: NSObject, NSApplicationDelegate {
     private var dockObserver: DockObserver?
     private var appClosureObserver: WindowManipulationObservers?
@@ -67,12 +71,6 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             object: nil
         )
 
-        if Defaults[.showMenuBarIcon] {
-            setupMenuBar()
-        } else {
-            removeMenuBar()
-        }
-
         MediaRemoteService.shared.activate()
         ScreenReservations.shared.start()
 
@@ -87,31 +85,16 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
             appClosureObserver = WindowManipulationObservers(previewCoordinator: currentPreviewCoordinator)
 
-            if Defaults[.enableWindowSwitcher] || Defaults[.enableCmdTabEnhancements] {
-                keybindHelper = KeybindHelper(previewCoordinator: currentPreviewCoordinator)
-            }
-
-            if Defaults[.enableWindowGestures] {
-                windowGestureController = WindowGestureController(previewCoordinator: currentPreviewCoordinator) { [weak self] event in
-                    self?.keybindHelper?.handleGestureSwitcher(event)
-                }
-            }
-
-            if Defaults[.showActiveAppIndicator] {
-                activeAppIndicator = ActiveAppIndicatorCoordinator()
-            }
-
             NSScreen.migrateScreenIdentifier(.lockedDockScreenIdentifier)
             NSScreen.migrateScreenIdentifier(.pinnedScreenIdentifier)
-            if Defaults[.enableDockLocking] {
-                dockLocker = DockLocker()
-            }
 
             if updater.automaticallyChecksForUpdates {
                 print("AppDelegate: Automatic updates enabled, checking in background.")
                 updater.checkForUpdatesInBackground()
             }
         }
+
+        applySettings()
 
         Task(priority: .high) { [weak self] in
             guard self != nil else { return }
@@ -284,6 +267,52 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             await MainActor.run { [weak self] in
                 self?.recoverObserversAndTaps()
             }
+        }
+    }
+
+    func applySettings() {
+        applyAppearanceMode(Defaults[.appAppearanceMode])
+        if Defaults[.showMenuBarIcon] {
+            setupMenuBar()
+        } else {
+            removeMenuBar()
+        }
+
+        guard let previewCoordinator else { return }
+
+        previewCoordinator.applyWindowLevel()
+        dockObserver?.updateEventTap()
+
+        setFeature(\.keybindHelper, enabled: Defaults[.enableWindowSwitcher] || Defaults[.enableCmdTabEnhancements]) {
+            KeybindHelper(previewCoordinator: previewCoordinator)
+        }
+        keybindHelper?.updateTrackpadSwipe()
+
+        setFeature(\.windowGestureController, enabled: Defaults[.enableWindowGestures]) {
+            WindowGestureController(previewCoordinator: previewCoordinator) { [weak self] event in
+                self?.keybindHelper?.handleGestureSwitcher(event)
+            }
+        }
+
+        setFeature(\.activeAppIndicator, enabled: Defaults[.showActiveAppIndicator]) {
+            ActiveAppIndicatorCoordinator()
+        }
+
+        setFeature(\.dockLocker, enabled: Defaults[.enableDockLocking]) {
+            DockLocker()
+        }
+    }
+
+    private func setFeature<Feature: ToggleableFeature>(
+        _ feature: ReferenceWritableKeyPath<AppDelegate, Feature?>,
+        enabled: Bool,
+        start: () -> Feature
+    ) {
+        if enabled, self[keyPath: feature] == nil {
+            self[keyPath: feature] = start()
+        } else if !enabled {
+            self[keyPath: feature]?.stop()
+            self[keyPath: feature] = nil
         }
     }
 
