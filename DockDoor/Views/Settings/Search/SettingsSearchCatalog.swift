@@ -1111,6 +1111,14 @@ enum SettingsSearchCatalog {
             icon: "textformat.size"
         ),
         SettingsSearchItem(
+            id: "appearance.compactRowSpacing",
+            title: String(localized: "Row Spacing"),
+            keywords: ["compact", "row", "spacing", "gap"],
+            tab: "Appearance",
+            section: String(localized: "Compact Mode (Titles Only)"),
+            icon: "arrow.up.and.down"
+        ),
+        SettingsSearchItem(
             id: "appearance.compactTitleFormat",
             title: String(localized: "Title Format"),
             keywords: ["compact", "title", "format", "display"],

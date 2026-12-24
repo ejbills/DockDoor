@@ -5,6 +5,7 @@ struct CompactModeSection: View {
     @Default(.disableImagePreview) var disableImagePreview
     @Default(.compactModeTitleFormat) var compactModeTitleFormat
     @Default(.compactModeItemSize) var compactModeItemSize
+    @Default(.compactModeRowSpacing) var compactModeRowSpacing
     @Default(.compactModeHideAppIcons) var compactModeHideAppIcons
     @Default(.compactModeHideTrafficLights) var compactModeHideTrafficLights
     @Default(.windowSwitcherCompactThreshold) var windowSwitcherCompactThreshold
@@ -65,6 +66,15 @@ struct CompactModeSection: View {
                 }
             }
             .settingsSearchTarget("appearance.compactItemSize")
+
+            SettingsSliderRow(
+                title: "Row Spacing",
+                value: $compactModeRowSpacing,
+                range: 0 ... 20,
+                defaultValue: 4,
+                unit: " px"
+            )
+            .settingsSearchTarget("appearance.compactRowSpacing")
 
             Picker("Title Format", selection: $compactModeTitleFormat) {
                 ForEach(CompactModeTitleFormat.allCases) { format in

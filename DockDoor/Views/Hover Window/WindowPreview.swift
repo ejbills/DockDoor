@@ -36,6 +36,7 @@ struct PreviewAppearanceSettings: Equatable {
     let previewWidth: CGFloat
     let compactModeTitleFormat: CompactModeTitleFormat
     let compactModeItemSize: CompactModeItemSize
+    let compactModeRowSpacing: CGFloat
     let compactModeHideAppIcons: Bool
     let compactModeHideTrafficLights: Bool
     let showWindowlessAppQuitButton: Bool
@@ -68,7 +69,7 @@ struct PreviewAppearanceSettings: Equatable {
         .allowDynamicImageSizing, .hidePreviewCardBackground, .tapEquivalentInterval, .previewHoverAction, .keepPreviewOnHoverActivation,
         .showActiveWindowBorder, .activeAppIndicatorColor, .showAnimations, .globalPaddingMultiplier, .uniformCardRadius, .previewCornerRadius,
         .windowTitleFontSize, .switcherAppIconSize, .trafficLightButtonScale,
-        .previewWidth, .compactModeTitleFormat, .compactModeItemSize, .compactModeHideAppIcons, .compactModeHideTrafficLights,
+        .previewWidth, .compactModeTitleFormat, .compactModeItemSize, .compactModeRowSpacing, .compactModeHideAppIcons, .compactModeHideTrafficLights,
         .showWindowlessAppQuitButton, .titleOverflowStyle,
     ]
 
@@ -118,6 +119,7 @@ struct PreviewAppearanceSettings: Equatable {
             previewWidth: Defaults[.previewWidth],
             compactModeTitleFormat: Defaults[.compactModeTitleFormat],
             compactModeItemSize: Defaults[.compactModeItemSize],
+            compactModeRowSpacing: Defaults[.compactModeRowSpacing],
             compactModeHideAppIcons: !windowSwitcherActive && Defaults[.compactModeHideAppIcons],
             compactModeHideTrafficLights: Defaults[.compactModeHideTrafficLights],
             showWindowlessAppQuitButton: Defaults[.showWindowlessAppQuitButton],

@@ -720,7 +720,7 @@ struct WindowPreviewHoverContainer: View {
                 isHorizontal: shouldUseCompactMode || isHorizontal,
                 scrollsVertically: scrollAxis == .vertical,
                 centerLines: previewStateCoordinator.windowSwitcherActive && appearance.allowDynamicImageSizing && !shouldUseCompactMode,
-                spacing: shouldUseCompactMode ? 4 : HoverContainerPadding.itemSpacing,
+                spacing: shouldUseCompactMode ? appearance.compactModeRowSpacing : HoverContainerPadding.itemSpacing,
                 inset: 20 * appearance.globalPaddingMultiplier,
                 dimensions: currentDimensionsMapForPreviews,
                 appearance: appearance,
