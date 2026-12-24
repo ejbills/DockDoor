@@ -90,6 +90,7 @@ extension Defaults.Keys {
     static let previewHoverAction = Key<PreviewHoverAction>("previewHoverAction", default: .none)
     static let keepPreviewOnHoverActivation = Key<Bool>("keepPreviewOnHoverActivation", default: false)
     static let aeroShakeAction = Key<AeroShakeAction>("aeroShakeAction", default: .none)
+    static let enableDockPreviewDragging = Key<Bool>("enableDockPreviewDragging", default: true)
 
     static let showSpecialAppControls = Key<Bool>("showSpecialAppControls", default: true)
     static let enableMediaWidget = Key<Bool>("enableMediaWidget", default: true)

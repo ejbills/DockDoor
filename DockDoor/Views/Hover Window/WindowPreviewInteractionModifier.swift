@@ -19,7 +19,15 @@ struct WindowPreviewInteractionModifier: ViewModifier {
     @Default(.dockSwipeTowardsDockAction) private var dockSwipeTowardsDockAction
     @Default(.dockSwipeAwayFromDockAction) private var dockSwipeAwayFromDockAction
 
+    // Dragging
+    @Default(.enableDockPreviewDragging) private var enableDockPreviewDragging
+    @Default(.aeroShakeAction) private var aeroShakeAction
+
     @State private var suppressTap = false
+
+    private var forgivesClickMovement: Bool {
+        !windowSwitcherActive && !enableDockPreviewDragging && aeroShakeAction == .none
+    }
 
     func body(content: Content) -> some View {
         content
@@ -39,6 +47,14 @@ struct WindowPreviewInteractionModifier: ViewModifier {
                 guard !suppressTap else { return }
                 handleWindowTap()
             }
+            .gesture(
+                DragGesture(minimumDistance: 3)
+                    .onEnded { value in
+                        guard !suppressTap, hypot(value.translation.width, value.translation.height) < 30 else { return }
+                        handleWindowTap()
+                    },
+                including: forgivesClickMovement ? .all : .subviews
+            )
             .contextMenu {
                 WindowActionsMenuContent(windowInfo: windowInfo, handleWindowAction: handleWindowAction)
             }

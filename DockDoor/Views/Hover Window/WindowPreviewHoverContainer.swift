@@ -78,6 +78,7 @@ struct WindowPreviewHoverContainer: View {
 
     @Default(.windowTitlePosition) var windowTitlePosition
     @Default(.aeroShakeAction) var aeroShakeAction
+    @Default(.enableDockPreviewDragging) var enableDockPreviewDragging
     @Default(.previewMaxColumns) var previewMaxColumns
     @Default(.previewMaxRows) var previewMaxRows
     @Default(.switcherMaxRows) var switcherMaxRows
@@ -1144,6 +1145,7 @@ struct WindowPreviewHoverContainer: View {
             let useCompactForThisWindow = shouldUseCompactMode || (windowInfo.image == nil && !useLivePreview)
 
             let isSelected = index == currIndex
+            let allowsDragging = previewStateCoordinator.windowSwitcherActive || enableDockPreviewDragging
 
             if windowInfo.isWindowlessApp, !shouldUseCompactMode {
                 WindowlessAppPreview(
@@ -1215,10 +1217,12 @@ struct WindowPreviewHoverContainer: View {
                             if draggedWindowIndex == nil {
                                 draggedWindowIndex = index
                                 isDragging = true
-                                DragPreviewCoordinator.shared.startDragging(
-                                    windowInfo: windowInfo,
-                                    at: NSEvent.mouseLocation
-                                )
+                                if allowsDragging {
+                                    DragPreviewCoordinator.shared.startDragging(
+                                        windowInfo: windowInfo,
+                                        at: NSEvent.mouseLocation
+                                    )
+                                }
                             }
                             if draggedWindowIndex == index {
                                 let currentPoint = value.location
@@ -1243,13 +1247,16 @@ struct WindowPreviewHoverContainer: View {
                         }
                         .onEnded { value in
                             if draggedWindowIndex == index {
-                                handleWindowDrop(at: NSEvent.mouseLocation, for: index)
+                                if allowsDragging {
+                                    handleWindowDrop(at: NSEvent.mouseLocation, for: index)
+                                }
                                 DragPreviewCoordinator.shared.endDragging()
                                 draggedWindowIndex = nil
                                 isDragging = false
                                 dragPoints.removeAll()
                             }
-                        }
+                        },
+                    including: allowsDragging || aeroShakeAction != .none ? .all : .subviews
                 )
             }
         } else {

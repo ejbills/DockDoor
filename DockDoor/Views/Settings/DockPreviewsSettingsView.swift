@@ -16,6 +16,7 @@ struct DockPreviewsSettingsView: View {
     @Default(.previewHoverAction) var previewHoverAction
     @Default(.keepPreviewOnHoverActivation) var keepPreviewOnHoverActivation
     @Default(.tapEquivalentInterval) var tapEquivalentInterval
+    @Default(.enableDockPreviewDragging) var enableDockPreviewDragging
     @Default(.shouldHideOnDockItemClick) var shouldHideOnDockItemClick
     @Default(.dockClickAction) var dockClickAction
     @Default(.restoreAllMinimizedWindowsOnDockClick) var restoreAllMinimizedWindowsOnDockClick
@@ -214,6 +215,10 @@ struct DockPreviewsSettingsView: View {
             )
             .settingsSearchTarget("dockPreviews.hoverDelay")
         }
+
+        Toggle(isOn: $enableDockPreviewDragging) { Text("Drag previews to move windows") }
+            .settingsSearchTarget("dockPreviews.dragging")
+            .settingsAnnotation("Drop a preview anywhere on screen to move its window there. Also applies to Cmd+Tab previews.")
     }
 
     @ViewBuilder

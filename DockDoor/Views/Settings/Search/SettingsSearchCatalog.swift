@@ -302,6 +302,15 @@ enum SettingsSearchCatalog {
             icon: "timer"
         ),
         SettingsSearchItem(
+            id: "dockPreviews.dragging",
+            title: String(localized: "Drag previews to move windows"),
+            description: String(localized: "Drop a preview anywhere on screen to move its window there. Also applies to Cmd+Tab previews."),
+            keywords: ["drag", "drop", "move", "reposition", "accidental", "disable"],
+            tab: "DockPreviews",
+            section: String(localized: "Dock Interaction"),
+            icon: "hand.draw"
+        ),
+        SettingsSearchItem(
             id: "dockPreviews.hideOnClick",
             title: String(localized: "Dock Click Action"),
             description: String(localized: "What clicking the icon of an app that is already in front does to its windows."),
