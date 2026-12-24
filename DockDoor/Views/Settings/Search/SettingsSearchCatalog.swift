@@ -294,6 +294,15 @@ enum SettingsSearchCatalog {
             icon: "rectangle.stack"
         ),
         SettingsSearchItem(
+            id: "dockPreviews.minimizeActiveOnPreviewClick",
+            title: String(localized: "Minimize active window on preview click"),
+            description: String(localized: "When clicking the preview of the window that is already in front, minimize that window instead of doing nothing."),
+            keywords: ["minimize", "click", "preview", "active", "frontmost", "toggle", "hide"],
+            tab: "DockPreviews",
+            section: String(localized: "Dock Interaction"),
+            icon: "minus.rectangle"
+        ),
+        SettingsSearchItem(
             id: "dockPreviews.hoverAction",
             title: String(localized: "Dock Preview Hover Action"),
             keywords: ["hover", "action", "click", "tap"],

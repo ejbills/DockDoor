@@ -135,6 +135,12 @@ struct WindowPreviewInteractionModifier: ViewModifier {
         } else if windowInfo.isHidden {
             handleWindowAction(.hide)
             warpMouseIfNeeded()
+        } else if !windowSwitcherActive,
+                  dockPosition != .cmdTab,
+                  Defaults[.minimizeActiveWindowOnPreviewClick],
+                  windowInfo.isFrontmostFocusedWindow()
+        {
+            handleWindowAction(.minimize)
         } else {
             windowInfo.bringToFront()
             warpMouseIfNeeded()

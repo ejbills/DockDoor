@@ -120,6 +120,22 @@ extension WindowInfo {
         return info
     }
 
+    /// Returns true when this window is the currently focused window of the frontmost application.
+    func isFrontmostFocusedWindow() -> Bool {
+        guard !isWindowlessApp, !isMinimized, !isHidden else { return false }
+        guard let frontmostApp = NSWorkspace.shared.frontmostApplication,
+              frontmostApp.processIdentifier == ownerApp.processIdentifier
+        else {
+            return false
+        }
+        guard let focusedWindow = (try? appAxElement.focusedWindow()) ?? nil,
+              let focusedWindowID = try? focusedWindow.cgWindowId()
+        else {
+            return false
+        }
+        return focusedWindowID == id
+    }
+
     @discardableResult
     mutating func toggleMinimize() -> Bool? {
         guard !isWindowlessApp else { return nil }

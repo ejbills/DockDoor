@@ -21,6 +21,7 @@ struct DockPreviewsSettingsView: View {
     @Default(.shouldHideOnDockItemClick) var shouldHideOnDockItemClick
     @Default(.dockClickAction) var dockClickAction
     @Default(.restoreAllMinimizedWindowsOnDockClick) var restoreAllMinimizedWindowsOnDockClick
+    @Default(.minimizeActiveWindowOnPreviewClick) var minimizeActiveWindowOnPreviewClick
     @Default(.enableCmdRightClickQuit) var enableCmdRightClickQuit
     @Default(.quitAppOnWindowClose) var quitAppOnWindowClose
     @Default(.quitAppOnWindowCloseExcludedApps) var quitAppOnWindowCloseExcludedApps
@@ -242,6 +243,10 @@ struct DockPreviewsSettingsView: View {
             )
             .settingsSearchTarget("dockPreviews.hoverDelay")
         }
+
+        Toggle(isOn: $minimizeActiveWindowOnPreviewClick) { Text("Minimize active window on preview click") }
+            .settingsSearchTarget("dockPreviews.minimizeActiveOnPreviewClick")
+            .settingsAnnotation("When clicking the preview of the window that is already in front, minimize that window instead of doing nothing.")
 
         Toggle(isOn: $enableDockPreviewDragging) { Text("Drag previews to move windows") }
             .settingsSearchTarget("dockPreviews.dragging")
