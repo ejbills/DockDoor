@@ -4,6 +4,7 @@ import SwiftUI
 struct CalendarEventRow: View {
     let event: DailyCalendarInfo.Event
     let isEmbedded: Bool
+    let range: CalendarEventRange
 
     var body: some View {
         if isEmbedded {
@@ -22,7 +23,7 @@ struct CalendarEventRow: View {
                     .fontWeight(.medium)
                     .lineLimit(1)
 
-                Text(dateIntervalString(for: event))
+                Text(timeString(for: event))
                     .font(.caption2)
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
@@ -54,7 +55,7 @@ struct CalendarEventRow: View {
                     .fontWeight(.medium)
                     .lineLimit(1)
 
-                Text(dateIntervalString(for: event))
+                Text(timeString(for: event))
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
@@ -82,6 +83,13 @@ struct CalendarEventRow: View {
             RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
                 .strokeBorder(Color.primary.opacity(0.1), lineWidth: 1)
         }
+    }
+
+    private func timeString(for event: DailyCalendarInfo.Event) -> String {
+        guard range == .upcoming else { return dateIntervalString(for: event) }
+        let time = event.isAllDay ? String(localized: "All day", comment: "Time shown for an all-day calendar event") : dateIntervalString(for: event)
+        guard isEmbedded, event.startDate > Date(), !Calendar.current.isDateInToday(event.startDate) else { return time }
+        return "\(DailyCalendarInfo.dayTitle(for: event.startDate, abbreviated: true)), \(time)"
     }
 
     private func dateIntervalString(for event: DailyCalendarInfo.Event) -> String {

@@ -3,6 +3,7 @@ import SwiftUI
 
 struct CalendarEmptyState: View {
     let isEmbedded: Bool
+    let range: CalendarEventRange
 
     var body: some View {
         if isEmbedded {
@@ -18,7 +19,7 @@ struct CalendarEmptyState: View {
             Image(systemName: "calendar.badge.checkmark")
                 .font(.title3)
                 .foregroundStyle(.secondary)
-            Text("No events today")
+            Text(range == .today ? "No events today" : "No upcoming events")
                 .font(.caption)
                 .fontWeight(.medium)
                 .foregroundStyle(.secondary)
@@ -34,13 +35,15 @@ struct CalendarEmptyState: View {
                 .fontWeight(.light)
                 .imageScale(.medium)
 
-            Text("No events scheduled for today!")
+            Text(range == .today ? "No events scheduled for today!" : "No upcoming events")
                 .font(.headline)
 
-            Text("Enjoy your free day or add some events to your calendar.")
-                .font(.subheadline)
-                .multilineTextAlignment(.center)
-                .foregroundStyle(.secondary)
+            if range == .today {
+                Text("Enjoy your free day or add some events to your calendar.")
+                    .font(.subheadline)
+                    .multilineTextAlignment(.center)
+                    .foregroundStyle(.secondary)
+            }
         }
         .frame(maxWidth: .infinity)
         .shadow(radius: 2)

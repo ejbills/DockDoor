@@ -21,23 +21,27 @@ struct CalendarContentView: View {
                 .frame(maxWidth: .infinity)
             } else if currentEventAuth == .authorized {
                 VStack(alignment: .leading, spacing: CalendarLayout.sectionSpacing) {
-                    if !calendarInfo.events.isEmpty {
-                        Text("Today")
-                            .font(.title3)
-                            .fontWeight(.semibold)
+                    if !calendarInfo.days.isEmpty {
+                        ForEach(calendarInfo.days) { day in
+                            Text(calendarInfo.range == .today ? String(localized: "Today") : DailyCalendarInfo.dayTitle(for: day.date))
+                                .font(.title3)
+                                .fontWeight(.semibold)
 
-                        VStack(alignment: .leading, spacing: CalendarLayout.eventRowSpacing) {
-                            ForEach(calendarInfo.events) { event in
-                                CalendarEventRow(event: event, isEmbedded: false)
+                            VStack(alignment: .leading, spacing: CalendarLayout.eventRowSpacing) {
+                                ForEach(day.events) { event in
+                                    CalendarEventRow(event: event, isEmbedded: false, range: calendarInfo.range)
+                                }
                             }
                         }
                     } else {
-                        CalendarEmptyState(isEmbedded: false)
+                        CalendarEmptyState(isEmbedded: false, range: calendarInfo.range)
                     }
                 }
-                .frame(minHeight: 175, alignment: calendarInfo.events.isEmpty ? .center : .topLeading)
+                .frame(minHeight: 175, alignment: calendarInfo.days.isEmpty ? .center : .topLeading)
             }
         }
+        .frame(width: calendarInfo.range == .upcoming ? CalendarLayout.upcomingWidth : nil)
+        .frame(maxHeight: calendarInfo.range == .upcoming ? CalendarLayout.upcomingMaxHeight : nil)
         .fadeOnEdges(axis: .vertical, fadeLength: 6)
         .globalPadding(20)
     }

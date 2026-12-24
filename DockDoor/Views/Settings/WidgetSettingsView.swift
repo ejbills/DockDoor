@@ -18,6 +18,7 @@ struct WidgetSettingsView: View {
     @Default(.enableMediaWidget) var enableMediaWidget
     @Default(.mediaDetectionMode) var mediaDetectionMode
     @Default(.enableCalendarWidget) var enableCalendarWidget
+    @Default(.calendarEventRange) var calendarEventRange
     @Default(.useEmbeddedMediaControls) var useEmbeddedMediaControls
     @Default(.showBigControlsWhenNoValidWindows) var showBigControlsWhenNoValidWindows
     @Default(.enablePinning) var enablePinning
@@ -129,7 +130,17 @@ struct WidgetSettingsView: View {
                         Text("Calendar widget")
                     }
                     .settingsSearchTarget("widgets.calendar")
-                    .settingsAnnotation("Show today's events when hovering the Calendar Dock icon.")
+                    .settingsAnnotation("Show your events when hovering the Calendar Dock icon.")
+
+                    if enableCalendarWidget {
+                        Picker("Events to show:", selection: $calendarEventRange) {
+                            ForEach(CalendarEventRange.allCases, id: \.self) { range in
+                                Text(range.localizedName).tag(range)
+                            }
+                        }
+                        .settingsSearchTarget("widgets.calendarRange")
+                        .settingsAnnotation("Upcoming shows the next 10 events within two weeks.")
+                    }
                 }
             }
 

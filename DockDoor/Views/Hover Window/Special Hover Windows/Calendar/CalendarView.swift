@@ -11,6 +11,8 @@ enum CalendarLayout {
     static let skeletonOpacity: Double = 0.25
     static let embeddedEventRowSpacing: CGFloat = 6
     static let embeddedEventHeight: CGFloat = 40
+    static let upcomingWidth: CGFloat = 300
+    static let upcomingMaxHeight: CGFloat = 480
 }
 
 struct CalendarView: View {

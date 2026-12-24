@@ -197,6 +197,7 @@ struct MainSettingsView: View {
                 Defaults[.lockedDockScreenIdentifier] = Defaults.Keys.lockedDockScreenIdentifier.defaultValue
                 Defaults[.dockLockOverrideModifier] = Defaults.Keys.dockLockOverrideModifier.defaultValue
                 Defaults[.filteredCalendarIdentifiers] = Defaults.Keys.filteredCalendarIdentifiers.defaultValue
+                Defaults[.calendarEventRange] = Defaults.Keys.calendarEventRange.defaultValue
                 Defaults[.groupAppInstancesInDock] = Defaults.Keys.groupAppInstancesInDock.defaultValue
 
                 Defaults[.disableImagePreview] = Defaults.Keys.disableImagePreview.defaultValue

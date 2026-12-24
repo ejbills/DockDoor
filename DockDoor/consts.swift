@@ -295,6 +295,7 @@ extension Defaults.Keys {
     static let groupedAppsInSwitcher = Key<[String]>("groupedAppsInSwitcher", default: [])
     static let customAppDirectories = Key<[String]>("customAppDirectories", default: [])
     static let filteredCalendarIdentifiers = Key<[String]>("filteredCalendarIdentifiers", default: [])
+    static let calendarEventRange = Key<CalendarEventRange>("calendarEventRange", default: .today)
     static let hasSeenCmdTabFocusHint = Key<Bool>("hasSeenCmdTabFocusHint", default: false)
     static let disableImagePreview = Key<Bool>("disableImagePreview", default: false)
     static let lastKnownScreenRecordingPermission = Key<Bool>("lastKnownScreenRecordingPermission", default: false)
@@ -904,6 +905,20 @@ enum MediaDetectionMode: String, CaseIterable, Defaults.Serializable {
             String(localized: "Shows controls for whichever app is currently playing — browsers, third-party players, etc. Only one source is active at a time.", comment: "Media detection mode description")
         case .appleScriptOnly:
             String(localized: "Only shows controls for Spotify and Apple Music. Each app gets its own controls that work independently, even when other apps are playing audio.", comment: "Media detection mode description")
+        }
+    }
+}
+
+enum CalendarEventRange: String, CaseIterable, Defaults.Serializable {
+    case today
+    case upcoming
+
+    var localizedName: String {
+        switch self {
+        case .today:
+            String(localized: "Today", comment: "Calendar event range option")
+        case .upcoming:
+            String(localized: "Upcoming", comment: "Calendar event range option")
         }
     }
 }

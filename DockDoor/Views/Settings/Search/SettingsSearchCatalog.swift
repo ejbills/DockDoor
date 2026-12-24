@@ -1720,11 +1720,20 @@ enum SettingsSearchCatalog {
         SettingsSearchItem(
             id: "widgets.calendar",
             title: String(localized: "Calendar widget"),
-            description: String(localized: "Show today's events when hovering the Calendar Dock icon."),
+            description: String(localized: "Show your events when hovering the Calendar Dock icon."),
             keywords: ["calendar", "events", "today", "schedule"],
             tab: "Widgets",
             section: String(localized: "Widget Controls"),
             icon: "calendar"
+        ),
+        SettingsSearchItem(
+            id: "widgets.calendarRange",
+            title: String(localized: "Events to show:"),
+            description: String(localized: "Upcoming shows the next 10 events within two weeks."),
+            keywords: ["calendar", "events", "today", "upcoming", "next", "tomorrow", "appointments"],
+            tab: "Widgets",
+            section: String(localized: "Widget Controls"),
+            icon: "calendar.badge.clock"
         ),
         SettingsSearchItem(
             id: "widgets.embedded",
