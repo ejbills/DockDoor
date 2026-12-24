@@ -1,4 +1,5 @@
 import AppKit
+import Carbon.HIToolbox
 import Defaults
 @testable import DockDoor
 import Testing
@@ -88,5 +89,28 @@ struct BackwardModifierTests {
         #expect(!ShortcutModifier.control.turns(option, into: otherKey))
         #expect(!ShortcutModifier.command.turns(option, into: controlOption))
         #expect(!ShortcutModifier.control.turns(unset, into: UserKeyBind(keyCode: 0, modifierFlags: controlOption.modifierFlags)))
+    }
+}
+
+struct SwitcherFallbackActionTests {
+    private func action(_ keyCode: Int, assigned: [Int] = [kVK_ANSI_W, kVK_ANSI_M, kVK_ANSI_Q], vim: Bool = false) -> WindowAction? {
+        KeybindHelper.switcherFallbackAction(
+            forKeyCode: Int64(keyCode),
+            assignedKeyCodes: assigned.map { UInt16($0) },
+            vimMotionsUseH: vim
+        )
+    }
+
+    @Test func unassignedKeysActOnSelection() {
+        #expect(action(kVK_ANSI_H) == .hide)
+        #expect(action(kVK_ANSI_G) == nil)
+    }
+
+    @Test func keysAssignedInSettingsHaveNoFallback() {
+        #expect(action(kVK_ANSI_H, assigned: [kVK_ANSI_H]) == nil)
+    }
+
+    @Test func vimMotionsKeepHideKeyForNavigation() {
+        #expect(action(kVK_ANSI_H, vim: true) == nil)
     }
 }

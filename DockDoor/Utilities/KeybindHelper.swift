@@ -1265,7 +1265,12 @@ class KeybindHelper {
             if isPreviewShortcutModifierHeld(flags), previewCoordinator.windowSwitcherCoordinator.currIndex >= 0,
                !DockObserver.isCmdTabSearchSession
             {
-                if let action = getActionForCmdShortcut(keyCode: keyCode) {
+                if let action = getActionForCmdShortcut(keyCode: keyCode)
+                    ?? switcherFallbackAction(keyCode: keyCode, flags: flags, isSearchFocused: snapshot.isSearchFocused)
+                {
+                    if action == .hide, event.getIntegerValueField(.keyboardEventAutorepeat) != 0 {
+                        return (true, nil)
+                    }
                     preventSwitcherHideOnRelease = true
                     return (true, { @MainActor in
                         let keepsSwitcherOpen = self.previewCoordinator.performActionOnCurrentWindow(action: action)
@@ -1685,6 +1690,32 @@ class KeybindHelper {
             return action != .none ? action : nil
         default:
             return nil
+        }
+    }
+
+    private func switcherFallbackAction(keyCode: Int64, flags: CGEventFlags, isSearchFocused: Bool) -> WindowAction? {
+        guard isWindowSwitcherOpen, !isSearchFocused || flags.contains(.maskCommand) else { return nil }
+        let assignedKeyCodes = [
+            Defaults[.cmdShortcut1Key],
+            Defaults[.cmdShortcut2Key],
+            Defaults[.cmdShortcut3Key],
+            Defaults[.windowSwitcherSelectionKeyCode],
+            Defaults[.searchTriggerKey],
+            Defaults[.switcherBackwardKeyCode],
+            Defaults[.UserKeybind].keyCode,
+        ] + alternateKeybinds().map(\.keybind.keyCode)
+        return Self.switcherFallbackAction(
+            forKeyCode: keyCode,
+            assignedKeyCodes: assignedKeyCodes,
+            vimMotionsUseH: Defaults[.enableVimMotions] && allowsVimMotionNavigation(flags: flags, keyBoardShortcutSaved: sessionKeybind())
+        )
+    }
+
+    static func switcherFallbackAction(forKeyCode keyCode: Int64, assignedKeyCodes: [UInt16], vimMotionsUseH: Bool) -> WindowAction? {
+        guard !assignedKeyCodes.contains(where: { Int64($0) == keyCode }) else { return nil }
+        switch keyCode {
+        case Int64(kVK_ANSI_H): return vimMotionsUseH ? nil : .hide
+        default: return nil
         }
     }
 }
