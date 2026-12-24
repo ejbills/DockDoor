@@ -15,6 +15,7 @@ struct WindowSwitcherBehaviorSettingsView: View {
     @Default(.useClassicWindowOrdering) var useClassicWindowOrdering
     @Default(.startOnLastWindowWhenOpeningBackward) var startOnLastWindowWhenOpeningBackward
     @Default(.limitSwitcherToFrontmostApp) var limitSwitcherToFrontmostApp
+    @Default(.excludeFrontmostAppFromSwitcher) var excludeFrontmostAppFromSwitcher
     @Default(.showWindowsFromCurrentSpaceOnlyInSwitcher) var showWindowsFromCurrentSpaceOnlyInSwitcher
     @Default(.showWindowsFromCurrentMonitorOnlyInSwitcher) var showWindowsFromCurrentMonitorOnlyInSwitcher
     @Default(.windowSwitcherSortOrder) var windowSwitcherSortOrder
@@ -148,6 +149,16 @@ struct WindowSwitcherBehaviorSettingsView: View {
             Toggle(isOn: $limitSwitcherToFrontmostApp) { Text("Limit to active app only") }
                 .settingsSearchTarget("windowSwitcher.limitToFrontmost")
                 .settingsAnnotation("Only show windows from the currently active/frontmost application.")
+                .onChange(of: limitSwitcherToFrontmostApp) { isOn in
+                    if isOn { excludeFrontmostAppFromSwitcher = false }
+                }
+
+            Toggle(isOn: $excludeFrontmostAppFromSwitcher) { Text("Exclude active app") }
+                .settingsSearchTarget("windowSwitcher.excludeFrontmost")
+                .settingsAnnotation("Only show windows from other applications, starting on the first one.")
+                .onChange(of: excludeFrontmostAppFromSwitcher) { isOn in
+                    if isOn { limitSwitcherToFrontmostApp = false }
+                }
         }
     }
 

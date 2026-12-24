@@ -772,7 +772,7 @@ extension WindowUtil {
         Task { @MainActor in WindowManipulationObservers.didEvictTerminatedApps(dead) }
     }
 
-    static func getAllWindowsOfAllApps() -> [WindowInfo] {
+    static func getAllWindowsOfAllApps(limitedToFrontmostApp: Bool = Defaults[.limitSwitcherToFrontmostApp]) -> [WindowInfo] {
         evictTerminatedApps()
         let windows = desktopSpaceWindowCacheManager.getAllWindows()
         var filteredWindows = !Defaults[.includeHiddenWindowsInSwitcher]
@@ -780,7 +780,7 @@ extension WindowUtil {
             : windows
 
         // Filter by frontmost app if enabled
-        if Defaults[.limitSwitcherToFrontmostApp] {
+        if limitedToFrontmostApp {
             filteredWindows = getWindowsForFrontmostApp(from: filteredWindows)
         }
 
@@ -800,6 +800,15 @@ extension WindowUtil {
         return windows.filter { windowInfo in
             windowInfo.app.processIdentifier == frontmostApp.processIdentifier
         }
+    }
+
+    static func getWindowsExcludingFrontmostApp(from windows: [WindowInfo]) -> [WindowInfo] {
+        guard let frontmostApp = NSWorkspace.shared.frontmostApplication else {
+            return windows
+        }
+
+        let displayPID = WindowOwnerResolver.displayApp(forOwner: frontmostApp).processIdentifier
+        return windows.filter { $0.app.processIdentifier != displayPID }
     }
 
     static func getWindowlessRunningApps(existingWindows: [WindowInfo]) -> [WindowInfo] {

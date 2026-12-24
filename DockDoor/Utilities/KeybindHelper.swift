@@ -216,7 +216,7 @@ private class WindowSwitchingCoordinator {
             dockPosition: dockPosition,
             bestGuessMonitor: targetScreen,
             startsOnLastWindow: opensBackward,
-            includesActiveWindow: mode != .minimizedOrHiddenOnly
+            includesActiveWindow: mode != .minimizedOrHiddenOnly && !mode.excludesActiveApp()
         )
         coordinator.activateKeybindSession()
 
@@ -264,7 +264,8 @@ private class WindowSwitchingCoordinator {
             return WindowUtil.groupWindowsByApp(WindowUtil.collapseNativeTabsIfNeeded(windows))
         }
 
-        var windows = WindowUtil.getAllWindowsOfAllApps()
+        let excludesActiveApp = mode.excludesActiveApp()
+        var windows = WindowUtil.getAllWindowsOfAllApps(limitedToFrontmostApp: Defaults[.limitSwitcherToFrontmostApp] && !excludesActiveApp)
         let windowsForWindowlessDetection = windows
 
         let filterBySpace = (mode == .currentSpaceOnly || mode == .activeAppCurrentSpace)
@@ -280,6 +281,8 @@ private class WindowSwitchingCoordinator {
         let filterByApp = isActiveAppMode(mode)
         if filterByApp {
             windows = WindowUtil.getWindowsForFrontmostApp(from: windows)
+        } else if excludesActiveApp {
+            windows = WindowUtil.getWindowsExcludingFrontmostApp(from: windows)
         }
 
         if !Defaults[.includeHiddenWindowsInSwitcher] {
@@ -293,7 +296,8 @@ private class WindowSwitchingCoordinator {
         }
 
         if !filterByApp, Defaults[.showWindowlessAppsInSwitcher] {
-            windows.append(contentsOf: WindowUtil.getWindowlessRunningApps(existingWindows: windowsForWindowlessDetection))
+            let windowlessApps = WindowUtil.getWindowlessRunningApps(existingWindows: windowsForWindowlessDetection)
+            windows.append(contentsOf: excludesActiveApp ? WindowUtil.getWindowsExcludingFrontmostApp(from: windowlessApps) : windowlessApps)
         }
 
         return windows
@@ -1553,7 +1557,12 @@ class KeybindHelper {
 
         coordinator.onSelectedIndexChanged = nil
         coordinator.setShowing(.windowSwitcher, toState: true)
-        coordinator.initializeForWindowSwitcher(with: windows, dockPosition: .cmdTab, bestGuessMonitor: screen)
+        coordinator.initializeForWindowSwitcher(
+            with: windows,
+            dockPosition: .cmdTab,
+            bestGuessMonitor: screen,
+            includesActiveWindow: !SwitcherInvocationMode.allWindows.excludesActiveApp()
+        )
         coordinator.onSelectedIndexChanged = { [weak self] _ in
             Task { @MainActor in
                 self?.syncNativeCmdTabSelection()

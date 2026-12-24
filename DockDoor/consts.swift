@@ -277,6 +277,7 @@ extension Defaults.Keys {
     // MARK: - Window Switcher Filters
 
     static let limitSwitcherToFrontmostApp = Key<Bool>("limitSwitcherToFrontmostApp", default: false)
+    static let excludeFrontmostAppFromSwitcher = Key<Bool>("excludeFrontmostAppFromSwitcher", default: false)
     static let fullscreenAppBlacklist = Key<[String]>("fullscreenAppBlacklist", default: [])
     static let blacklistAppliesOutsideFullscreen = Key<Bool>("blacklistAppliesOutsideFullscreen", default: false)
 
@@ -1078,11 +1079,19 @@ enum WindowPreviewSortOrder: String, CaseIterable, Defaults.Serializable, Identi
 enum SwitcherInvocationMode: String, CaseIterable, Codable, Defaults.Serializable, Defaults.PreferRawRepresentable, Identifiable {
     case allWindows
     case activeAppOnly
+    case otherAppsOnly
     case currentSpaceOnly
     case activeAppCurrentSpace
     case minimizedOrHiddenOnly
 
     var id: String { rawValue }
+
+    func excludesActiveApp(
+        limitSetting: Bool = Defaults[.limitSwitcherToFrontmostApp],
+        excludeSetting: Bool = Defaults[.excludeFrontmostAppFromSwitcher]
+    ) -> Bool {
+        self == .otherAppsOnly || (self == .allWindows && excludeSetting && !limitSetting)
+    }
 
     var localizedName: String {
         switch self {
@@ -1090,6 +1099,8 @@ enum SwitcherInvocationMode: String, CaseIterable, Codable, Defaults.Serializabl
             String(localized: "All Windows", comment: "Switcher invocation mode")
         case .activeAppOnly:
             String(localized: "Active App Only", comment: "Switcher invocation mode")
+        case .otherAppsOnly:
+            String(localized: "Other Apps Only", comment: "Switcher invocation mode")
         case .currentSpaceOnly:
             String(localized: "Current Space Only", comment: "Switcher invocation mode")
         case .activeAppCurrentSpace:
@@ -1105,6 +1116,8 @@ enum SwitcherInvocationMode: String, CaseIterable, Codable, Defaults.Serializabl
             String(localized: "Uses your default window switcher settings", comment: "Switcher invocation mode description")
         case .activeAppOnly:
             String(localized: "Shows only windows from the frontmost application", comment: "Switcher invocation mode description")
+        case .otherAppsOnly:
+            String(localized: "Shows only windows from apps other than the frontmost application", comment: "Switcher invocation mode description")
         case .currentSpaceOnly:
             String(localized: "Shows only windows from the current Space", comment: "Switcher invocation mode description")
         case .activeAppCurrentSpace:

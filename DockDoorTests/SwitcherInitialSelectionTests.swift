@@ -54,3 +54,19 @@ struct SwitcherInitialSelectionTests {
         #expect(initialIndex(windowCount: 1, backward: true) == 0)
     }
 }
+
+struct SwitcherInvocationModeTests {
+    @Test func excludeSettingAppliesOnlyToTheMainShortcut() {
+        let excluding = SwitcherInvocationMode.allCases.filter { $0.excludesActiveApp(limitSetting: false, excludeSetting: true) }
+        #expect(excluding == [.allWindows, .otherAppsOnly])
+    }
+
+    @Test func otherAppsModeIgnoresTheMainShortcutSettings() {
+        let excluding = SwitcherInvocationMode.allCases.filter { $0.excludesActiveApp(limitSetting: true, excludeSetting: false) }
+        #expect(excluding == [.otherAppsOnly])
+    }
+
+    @Test func limitSettingWinsWhenBothAreOn() {
+        #expect(!SwitcherInvocationMode.allWindows.excludesActiveApp(limitSetting: true, excludeSetting: true))
+    }
+}

@@ -436,6 +436,15 @@ enum SettingsSearchCatalog {
             icon: "app.dashed"
         ),
         SettingsSearchItem(
+            id: "windowSwitcher.excludeFrontmost",
+            title: String(localized: "Exclude active app"),
+            description: String(localized: "Only show windows from other applications, starting on the first one."),
+            keywords: ["frontmost", "other", "exclude", "skip"],
+            tab: "WindowSwitcher",
+            section: String(localized: "Window Display"),
+            icon: "rectangle.stack.badge.minus"
+        ),
+        SettingsSearchItem(
             id: "windowSwitcher.includeHidden",
             title: String(localized: "Include hidden/minimized windows"),
             keywords: ["hidden", "minimized", "include"],

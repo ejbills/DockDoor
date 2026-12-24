@@ -145,6 +145,7 @@ struct MainSettingsView: View {
                 Defaults[.useClassicWindowOrdering] = Defaults.Keys.useClassicWindowOrdering.defaultValue
                 Defaults[.startOnLastWindowWhenOpeningBackward] = Defaults.Keys.startOnLastWindowWhenOpeningBackward.defaultValue
                 Defaults[.limitSwitcherToFrontmostApp] = Defaults.Keys.limitSwitcherToFrontmostApp.defaultValue
+                Defaults[.excludeFrontmostAppFromSwitcher] = Defaults.Keys.excludeFrontmostAppFromSwitcher.defaultValue
                 Defaults[.fullscreenAppBlacklist] = Defaults.Keys.fullscreenAppBlacklist.defaultValue
                 Defaults[.blacklistAppliesOutsideFullscreen] = Defaults.Keys.blacklistAppliesOutsideFullscreen.defaultValue
 
