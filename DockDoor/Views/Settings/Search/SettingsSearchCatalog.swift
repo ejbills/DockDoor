@@ -374,13 +374,13 @@ enum SettingsSearchCatalog {
             icon: "uiwindow.split.2x1"
         ),
         SettingsSearchItem(
-            id: "windowSwitcher.instant",
-            title: String(localized: "Show Window Switcher instantly"),
-            description: String(localized: "May feel snappier but can cause flickering if you quickly release the key."),
-            keywords: ["instant", "fast", "speed", "flicker"],
+            id: "windowSwitcher.openDelay",
+            title: String(localized: "Window Switcher Open Delay"),
+            description: String(localized: "Lower values feel snappier but can cause flickering if you quickly release the key. Pressing the shortcut again shows the Switcher right away."),
+            keywords: ["delay", "wait", "instant", "fast", "speed", "flicker"],
             tab: "WindowSwitcher",
             section: String(localized: "Behavior"),
-            icon: "bolt"
+            icon: "timer"
         ),
         SettingsSearchItem(
             id: "windowSwitcher.releaseToSelect",

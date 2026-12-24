@@ -47,6 +47,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         applyAppearanceMode(Defaults[.appAppearanceMode])
 
         reconcileImagePreviewWithPermission()
+        migrateInstantWindowSwitcher()
 
         // Set global AX timeout to prevent hangs from unresponsive apps
         AXUIElementSetMessagingTimeout(AXUIElementCreateSystemWide(), 1.0)
@@ -148,6 +149,12 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         if hasPermission, !hadPermission, Defaults[.disableImagePreview] {
             Defaults[.disableImagePreview] = false
         }
+    }
+
+    private func migrateInstantWindowSwitcher() {
+        guard Defaults[.instantWindowSwitcher] else { return }
+        Defaults[.windowSwitcherOpenDelay] = 0
+        Defaults.reset(.instantWindowSwitcher)
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {

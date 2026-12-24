@@ -4,7 +4,7 @@ import SwiftUI
 
 struct WindowSwitcherBehaviorSettingsView: View {
     @Default(.enableWindowSwitcher) var enableWindowSwitcher
-    @Default(.instantWindowSwitcher) var instantWindowSwitcher
+    @Default(.windowSwitcherOpenDelay) var windowSwitcherOpenDelay
     @Default(.enableWindowSwitcherSearch) var enableWindowSwitcherSearch
     @Default(.focusSearchOnWindowSwitcherOpen) var focusSearchOnWindowSwitcherOpen
     @Default(.searchFuzziness) var searchFuzziness
@@ -91,9 +91,17 @@ struct WindowSwitcherBehaviorSettingsView: View {
 
     private var behaviorSection: some View {
         SettingsSection("Behavior") {
-            Toggle(isOn: $instantWindowSwitcher) { Text("Show Window Switcher instantly") }
-                .settingsSearchTarget("windowSwitcher.instant")
-                .settingsAnnotation("May feel snappier but can cause flickering if you quickly release the key.")
+            SettingsSliderRow(
+                title: "Window Switcher Open Delay",
+                value: $windowSwitcherOpenDelay,
+                range: 0 ... 1,
+                defaultValue: Defaults.Keys.windowSwitcherOpenDelay.defaultValue,
+                unit: " s",
+                step: 0.05,
+                decimals: 2
+            )
+            .settingsSearchTarget("windowSwitcher.openDelay")
+            .settingsAnnotation("Lower values feel snappier but can cause flickering if you quickly release the key. Pressing the shortcut again shows the Switcher right away.")
 
             Toggle(isOn: Binding(
                 get: { !preventSwitcherHide },

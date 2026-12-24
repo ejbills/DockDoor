@@ -148,6 +148,10 @@ private class WindowSwitchingCoordinator {
             } else {
                 coordinator.cycleForward()
             }
+
+            if isModifierPressed {
+                skipOpenDelay()
+            }
         } else if isModifierPressed {
             await initializeWindowSwitching(
                 previewCoordinator: previewCoordinator,
@@ -194,6 +198,9 @@ private class WindowSwitchingCoordinator {
         guard !windows.isEmpty else { return }
 
         let coordinator = previewCoordinator.windowSwitcherCoordinator
+        if Defaults[.windowSwitcherOpenDelay] > 0, previewCoordinator.isVisible, !coordinator.windowSwitcherActive {
+            previewCoordinator.hideWindow()
+        }
         coordinator.initializeForWindowSwitcher(with: windows, dockPosition: dockPosition, bestGuessMonitor: targetScreen, startsOnLastWindow: opensBackward)
         coordinator.activateKeybindSession()
 
@@ -214,8 +221,9 @@ private class WindowSwitchingCoordinator {
 
         uiRenderingTask?.cancel()
         uiRenderingTask = Task { @MainActor in
-            if !Defaults[.instantWindowSwitcher] {
-                try? await Task.sleep(nanoseconds: 100_000_000)
+            let delay = Defaults[.windowSwitcherOpenDelay]
+            if delay > 0 {
+                try? await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000))
             }
             await renderWindowSwitcherUI(
                 previewCoordinator: previewCoordinator,
@@ -226,6 +234,11 @@ private class WindowSwitchingCoordinator {
                 sessionId: sessionId
             )
         }
+    }
+
+    @MainActor
+    private func skipOpenDelay() {
+        uiRenderingTask?.cancel()
     }
 
     @MainActor
