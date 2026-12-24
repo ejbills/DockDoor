@@ -6,6 +6,7 @@ struct WindowPreviewCompact: View, Equatable {
     let index: Int
     let dockPosition: DockPosition
     let bestGuessMonitor: NSScreen
+    let width: CGFloat
     let handleWindowAction: (WindowAction) -> Void
     let isSelected: Bool
     let windowSwitcherActive: Bool
@@ -26,6 +27,7 @@ struct WindowPreviewCompact: View, Equatable {
 
     static func == (l: Self, r: Self) -> Bool {
         l.index == r.index && l.isSelected == r.isSelected
+            && l.width == r.width
             && l.windowSwitcherActive == r.windowSwitcherActive
             && l.appearance == r.appearance
             && l.windowInfo.viewSnapshot == r.windowInfo.viewSnapshot
@@ -160,7 +162,7 @@ struct WindowPreviewCompact: View, Equatable {
         }
         .padding(.vertical, 8)
         .padding(.leading, appearance.compactModeHideAppIcons ? 10 : 0)
-        .frame(width: appearance.previewWidth, height: appearance.compactModeItemSize.rowHeight, alignment: .leading)
+        .frame(width: width, height: appearance.compactModeItemSize.rowHeight, alignment: .leading)
         .clipped()
         .background {
             let cornerRadius = appearance.radii.card

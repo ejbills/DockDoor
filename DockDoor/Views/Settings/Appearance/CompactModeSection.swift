@@ -5,6 +5,7 @@ struct CompactModeSection: View {
     @Default(.disableImagePreview) var disableImagePreview
     @Default(.compactModeTitleFormat) var compactModeTitleFormat
     @Default(.compactModeItemSize) var compactModeItemSize
+    @Default(.compactModeWidth) var compactModeWidth
     @Default(.compactModeRowSpacing) var compactModeRowSpacing
     @Default(.compactModeHideAppIcons) var compactModeHideAppIcons
     @Default(.compactModeHideTrafficLights) var compactModeHideTrafficLights
@@ -16,6 +17,13 @@ struct CompactModeSection: View {
 
     private var isCompactModeForced: Bool {
         disableImagePreview || !hasScreenRecordingPermission
+    }
+
+    private var matchesPreviewWidthBinding: Binding<Bool> {
+        Binding(
+            get: { compactModeWidth == 0 },
+            set: { compactModeWidth = $0 ? 0 : Defaults[.previewWidth] }
+        )
     }
 
     var body: some View {
@@ -66,6 +74,19 @@ struct CompactModeSection: View {
                 }
             }
             .settingsSearchTarget("appearance.compactItemSize")
+
+            Toggle("Same width as previews", isOn: matchesPreviewWidthBinding)
+                .settingsSearchTarget("appearance.compactWidth")
+
+            if compactModeWidth > 0 {
+                SettingsSliderRow(
+                    title: "List Width",
+                    value: $compactModeWidth,
+                    range: 100 ... 800,
+                    unit: " px",
+                    step: 10
+                )
+            }
 
             SettingsSliderRow(
                 title: "Row Spacing",

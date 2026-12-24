@@ -100,7 +100,6 @@ struct WindowPreviewHoverContainer: View {
     // Force list view settings
     @Default(.showMassActionButtons) var showMassActionButtons
     @Default(.disableImagePreview) var disableImagePreview
-    @Default(.previewWidth) var previewWidth
 
     @State private var draggedWindowIndex: Int? = nil
     @State private var isDragging = false
@@ -148,12 +147,16 @@ struct WindowPreviewHoverContainer: View {
         self.hasScreenRecordingPermission = hasScreenRecordingPermission
     }
 
-    private var minimumEmbeddedWidth: CGFloat {
+    private func rowWidth(appearance: PreviewAppearanceSettings) -> CGFloat {
+        shouldUseCompactMode ? appearance.compactModeWidth : appearance.previewWidth
+    }
+
+    private func minimumEmbeddedWidth(appearance: PreviewAppearanceSettings) -> CGFloat {
         let calculatedDimensionsMap = previewStateCoordinator.dimensionState.windowDimensionsMap
 
         guard !calculatedDimensionsMap.isEmpty else {
             let fallback = MediaControlsLayout.embeddedArtworkSize + MediaControlsLayout.artworkTextSpacing + 165
-            return shouldUseCompactMode ? previewWidth : fallback
+            return shouldUseCompactMode ? appearance.compactModeWidth : fallback
         }
 
         var minWidth = 0.0
@@ -166,7 +169,7 @@ struct WindowPreviewHoverContainer: View {
         }
 
         if shouldUseCompactMode {
-            return previewWidth
+            return appearance.compactModeWidth
         }
 
         return minWidth
@@ -666,7 +669,7 @@ struct WindowPreviewHoverContainer: View {
     }
 
     @ViewBuilder
-    private func embeddedContentView() -> some View {
+    private func embeddedContentView(appearance: PreviewAppearanceSettings) -> some View {
         switch embeddedContentType {
         case let .media(bundleIdentifier):
             MediaControlsView(
@@ -676,7 +679,7 @@ struct WindowPreviewHoverContainer: View {
                 bestGuessMonitor: bestGuessMonitor,
                 dockItemElement: dockItemElement,
                 isEmbeddedMode: true,
-                idealWidth: minimumEmbeddedWidth
+                idealWidth: minimumEmbeddedWidth(appearance: appearance)
             )
             .pinnable(appName: appName, bundleIdentifier: bundleIdentifier, type: .media)
         case let .calendar(bundleIdentifier):
@@ -687,7 +690,7 @@ struct WindowPreviewHoverContainer: View {
                 bestGuessMonitor: bestGuessMonitor,
                 dockItemElement: dockItemElement,
                 isEmbeddedMode: true,
-                idealWidth: minimumEmbeddedWidth
+                idealWidth: minimumEmbeddedWidth(appearance: appearance)
             )
             .pinnable(appName: appName, bundleIdentifier: bundleIdentifier, type: .calendar)
         case .none:
@@ -708,7 +711,7 @@ struct WindowPreviewHoverContainer: View {
             dockPosition: dockPosition
         )
         if shouldShowNoResultsView() {
-            noResultsView()
+            noResultsView(width: rowWidth(appearance: appearance))
                 .globalPadding(20)
                 .padding(2)
         } else {
@@ -1076,10 +1079,10 @@ struct WindowPreviewHoverContainer: View {
         switch item {
         case .embedded:
             let dims = currentDimensionsMapForPreviews[filteredIndices.first ?? 0]
-            embeddedContentView()
+            embeddedContentView(appearance: appearance)
                 .frame(
                     minWidth: shouldUseCompactMode ? nil : (isHorizontal ? nil : dims?.size.width),
-                    maxWidth: shouldUseCompactMode ? appearance.previewWidth + 2 * CardRadius.innerPadding : nil,
+                    maxWidth: shouldUseCompactMode ? appearance.compactModeWidth + 2 * CardRadius.innerPadding : nil,
                     minHeight: isHorizontal ? (shouldUseCompactMode ? nil : dims?.size.height) : nil
                 )
                 .fixedSize(horizontal: false, vertical: shouldUseCompactMode)
@@ -1166,6 +1169,7 @@ struct WindowPreviewHoverContainer: View {
                     index: index,
                     dockPosition: dockPosition,
                     bestGuessMonitor: bestGuessMonitor,
+                    width: rowWidth(appearance: appearance),
                     handleWindowAction: { action in
                         handleWindowAction(action, at: index)
                     },
@@ -1261,7 +1265,7 @@ struct WindowPreviewHoverContainer: View {
             embeddedContentType == .none
     }
 
-    private func noResultsView() -> some View {
+    private func noResultsView(width: CGFloat) -> some View {
         VStack(spacing: 16) {
             Image(systemName: "magnifyingglass")
                 .font(.system(size: 48, weight: .light))
@@ -1277,6 +1281,6 @@ struct WindowPreviewHoverContainer: View {
                     .foregroundColor(.secondary)
             }
         }
-        .frame(minWidth: previewWidth, maxWidth: previewWidth, minHeight: 120)
+        .frame(minWidth: width, maxWidth: width, minHeight: 120)
     }
 }
