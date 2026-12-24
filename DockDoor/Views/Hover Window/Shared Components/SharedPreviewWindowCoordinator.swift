@@ -987,7 +987,7 @@ final class SharedPreviewWindowCoordinator: NSPanel {
         guard !coordinator.windows.isEmpty else { return }
 
         coordinator.hasMovedSinceOpen = false
-        coordinator.initialHoverLocation = nil
+        coordinator.initialHoverLocation = NSEvent.mouseLocation
 
         let threshold = Defaults[.windowSwitcherCompactThreshold]
         let forcedCompact = Defaults[.disableImagePreview] || !hasScreenRecordingPermission

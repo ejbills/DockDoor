@@ -224,27 +224,20 @@ struct WindowPreviewHoverContainer: View {
         return effectiveShowAppName
     }
 
+    private static let hoverSelectionDistance: CGFloat = 12
+
     private func handleHoverIndexChange(_ hoveredIndex: Int?, _ location: CGPoint?) {
         guard enableMouseHoverInSwitcher else { return }
         guard let hoveredIndex else { return }
         guard hoveredIndex != previewStateCoordinator.currIndex else { return }
 
         if !previewStateCoordinator.hasMovedSinceOpen {
-            let screenLocation = NSEvent.mouseLocation
-
-            if previewStateCoordinator.initialHoverLocation == nil {
-                previewStateCoordinator.initialHoverLocation = screenLocation
-                return
-            }
-
             if let initial = previewStateCoordinator.initialHoverLocation {
+                let screenLocation = NSEvent.mouseLocation
                 let distance = hypot(screenLocation.x - initial.x, screenLocation.y - initial.y)
-                if distance > 1 {
-                    previewStateCoordinator.hasMovedSinceOpen = true
-                } else {
-                    return
-                }
+                guard distance > Self.hoverSelectionDistance else { return }
             }
+            previewStateCoordinator.hasMovedSinceOpen = true
         }
 
         previewStateCoordinator.setIndex(to: hoveredIndex, shouldScroll: false)
@@ -254,15 +247,6 @@ struct WindowPreviewHoverContainer: View {
         guard enableMouseHoverInSwitcher else { return }
         guard let hoveredIndex else { return }
         guard hoveredIndex != previewStateCoordinator.currIndex else { return }
-
-        if !previewStateCoordinator.hasMovedSinceOpen,
-           let initial = previewStateCoordinator.initialHoverLocation
-        {
-            let screenLocation = NSEvent.mouseLocation
-            let distance = hypot(screenLocation.x - initial.x, screenLocation.y - initial.y)
-            guard distance > 1 else { return }
-            previewStateCoordinator.hasMovedSinceOpen = true
-        }
 
         previewStateCoordinator.setIndex(to: hoveredIndex, shouldScroll: false)
     }

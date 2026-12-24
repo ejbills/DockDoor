@@ -141,7 +141,7 @@ private class WindowSwitchingCoordinator {
 
         if coordinator.isKeybindSessionActive {
             coordinator.hasMovedSinceOpen = false
-            coordinator.initialHoverLocation = nil
+            coordinator.initialHoverLocation = NSEvent.mouseLocation
 
             if isShiftPressed {
                 coordinator.cycleBackward()
