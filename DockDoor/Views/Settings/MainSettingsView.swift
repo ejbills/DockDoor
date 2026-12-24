@@ -146,6 +146,7 @@ struct MainSettingsView: View {
                 Defaults[.startOnLastWindowWhenOpeningBackward] = Defaults.Keys.startOnLastWindowWhenOpeningBackward.defaultValue
                 Defaults[.limitSwitcherToFrontmostApp] = Defaults.Keys.limitSwitcherToFrontmostApp.defaultValue
                 Defaults[.fullscreenAppBlacklist] = Defaults.Keys.fullscreenAppBlacklist.defaultValue
+                Defaults[.blacklistAppliesOutsideFullscreen] = Defaults.Keys.blacklistAppliesOutsideFullscreen.defaultValue
 
                 Defaults[.UserKeybind] = Defaults.Keys.UserKeybind.defaultValue
                 Defaults[.requireShiftTabToGoBack] = Defaults.Keys.requireShiftTabToGoBack.defaultValue

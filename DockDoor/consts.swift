@@ -278,6 +278,7 @@ extension Defaults.Keys {
 
     static let limitSwitcherToFrontmostApp = Key<Bool>("limitSwitcherToFrontmostApp", default: false)
     static let fullscreenAppBlacklist = Key<[String]>("fullscreenAppBlacklist", default: [])
+    static let blacklistAppliesOutsideFullscreen = Key<Bool>("blacklistAppliesOutsideFullscreen", default: false)
 
     // MARK: - Filters
 

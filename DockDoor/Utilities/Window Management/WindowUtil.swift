@@ -1794,7 +1794,7 @@ extension WindowUtil {
         }
     }
 
-    /// Checks if the frontmost application is fullscreen and in the blacklist.
+    /// Checks if the frontmost application is in the blacklist and, unless the blacklist also applies outside fullscreen, fullscreen.
     /// Runs on every switcher keypress inside the event tap, so the expensive AX
     /// fullscreen probe only happens when the frontmost app actually matches the blacklist.
     static func shouldIgnoreKeybindForFrontmostApp() -> Bool {
@@ -1814,7 +1814,7 @@ extension WindowUtil {
         }
         guard isInBlacklist else { return false }
 
-        return isAppInFullscreen(frontmostApp)
+        return Defaults[.blacklistAppliesOutsideFullscreen] || isAppInFullscreen(frontmostApp)
     }
 
     /// Checks if the given application is currently in fullscreen mode

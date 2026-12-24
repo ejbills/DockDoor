@@ -1584,6 +1584,15 @@ enum SettingsSearchCatalog {
             section: String(localized: "Window Switcher Shortcuts"),
             icon: "app.badge.checkmark"
         ),
+        SettingsSearchItem(
+            id: "gestures.blacklistOutsideFullscreen",
+            title: String(localized: "Apply blacklist even when apps are not in fullscreen"),
+            description: String(localized: "Useful for virtual machines and remote desktops, so they receive the shortcuts instead."),
+            keywords: ["fullscreen", "blacklist", "windowed", "exclude", "app", "vm", "virtual", "remote"],
+            tab: "Keybinds",
+            section: String(localized: "Fullscreen App Blacklist"),
+            icon: "macwindow"
+        ),
     ]
 
     // MARK: - Filters

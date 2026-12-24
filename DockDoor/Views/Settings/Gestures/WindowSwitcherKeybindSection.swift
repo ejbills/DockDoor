@@ -6,6 +6,7 @@ struct WindowSwitcherKeybindSection: View {
     @Default(.enableWindowSwitcherSearch) var enableWindowSwitcherSearch
     @Default(.searchTriggerKey) var searchTriggerKey
     @Default(.fullscreenAppBlacklist) var fullscreenAppBlacklist
+    @Default(.blacklistAppliesOutsideFullscreen) var blacklistAppliesOutsideFullscreen
     @Default(.alternateKeybindKey) var alternateKeybindKey
     @Default(.alternateKeybindMode) var alternateKeybindMode
     @Default(.alternateKeybindModifierFlags) var alternateKeybindModifierFlags
@@ -121,7 +122,9 @@ struct WindowSwitcherKeybindSection: View {
 
         SettingsListSection(
             title: "Fullscreen App Blacklist",
-            footer: "Apps in this list will not respond to window switcher shortcuts when in fullscreen mode.",
+            footer: blacklistAppliesOutsideFullscreen
+                ? "Apps in this list will not respond to window switcher shortcuts."
+                : "Apps in this list will not respond to window switcher shortcuts when in fullscreen mode.",
             items: fullscreenAppBlacklist,
             itemIcon: "app",
             emptyText: "No apps in blacklist",
@@ -141,6 +144,14 @@ struct WindowSwitcherKeybindSection: View {
                     }
                 }
             )
+        }
+
+        Section {
+            Toggle(isOn: $blacklistAppliesOutsideFullscreen) {
+                Text("Apply blacklist even when apps are not in fullscreen")
+            }
+            .settingsSearchTarget("gestures.blacklistOutsideFullscreen")
+            .settingsAnnotation("Useful for virtual machines and remote desktops, so they receive the shortcuts instead.")
         }
     }
 
