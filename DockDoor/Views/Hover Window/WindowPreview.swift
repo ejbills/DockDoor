@@ -231,6 +231,12 @@ final class PreviewHoverActionController {
     }
 }
 
+private extension View {
+    func embeddedTitleShadow() -> some View {
+        shadow(stacked: 2, radius: 2, color: Color(nsColor: .windowBackgroundColor))
+    }
+}
+
 struct WindowPreview: View, Equatable {
     let windowInfo: WindowInfo
     let onTap: (() -> Void)?
@@ -336,7 +342,7 @@ struct WindowPreview: View, Equatable {
             Text(stateBadgeText)
                 .font(appearance.windowTitleFontSize.font)
                 .italic()
-                .foregroundStyle(.secondary)
+                .foregroundStyle(showsEmbeddedTitleShadow ? .primary : .secondary)
                 .lineLimit(1)
                 .fixedSize()
                 .frame(height: 17 * buttonScale)
@@ -344,7 +350,14 @@ struct WindowPreview: View, Equatable {
                 .if(!appearance.disableDockStyleTitles) { view in
                     view.materialPill(backgroundAppearance: backgroundAppearance)
                 }
+                .if(showsEmbeddedTitleShadow) { view in
+                    view.embeddedTitleShadow()
+                }
         }
+    }
+
+    private var showsEmbeddedTitleShadow: Bool {
+        appearance.useEmbeddedElements && appearance.disableDockStyleTitles
     }
 
     private func switcherAppIconSize(hasSecondaryLabel: Bool) -> CGFloat {
@@ -495,6 +508,9 @@ struct WindowPreview: View, Equatable {
                     .padding(4)
                     .if(!appearance.disableDockStyleTitles) { view in
                         view.materialPill(backgroundAppearance: backgroundAppearance)
+                    }
+                    .if(showsEmbeddedTitleShadow) { view in
+                        view.embeddedTitleShadow()
                     }
                     .opacity(titlePresentation.isVisible ? 1 : 0)
             }
@@ -731,10 +747,9 @@ struct WindowPreview: View, Equatable {
             if let windowTitle, header.showsWindowTitle {
                 titleLabel(windowTitle)
                     .font(appearance.windowTitleFontSize.font)
-                    .foregroundStyle(appearance.showAppName ? .secondary : .primary)
+                    .foregroundStyle(appearance.showAppName && !showsEmbeddedTitleShadow ? .secondary : .primary)
             }
         }
-        .padding(.trailing, 8)
 
         let appIconContent = Group {
             if let appIcon = windowInfo.app.icon {
@@ -742,6 +757,26 @@ struct WindowPreview: View, Equatable {
                     .resizable()
                     .scaledToFit()
                     .frame(width: appIconSize, height: appIconSize)
+            }
+        }
+
+        let showsTitlePill = appearance.useEmbeddedElements && !appearance.disableDockStyleTitles &&
+            (header.showsAppName || header.showsWindowTitle)
+
+        let appHeaderContent = Group {
+            if showsTitlePill {
+                HStack(spacing: 4) {
+                    appIconContent
+                    titleAndSubtitleContent
+                }
+                .materialPill(backgroundAppearance: backgroundAppearance)
+            } else {
+                appIconContent
+                titleAndSubtitleContent
+                    .padding(.trailing, 8)
+                    .if(showsEmbeddedTitleShadow) { view in
+                        view.embeddedTitleShadow()
+                    }
             }
         }
 
@@ -755,24 +790,15 @@ struct WindowPreview: View, Equatable {
                 HStack(spacing: 4) {
                     if appearance.controlPosition.isCentered {
                         Spacer(minLength: 0)
-                        if shouldShowAppHeader {
-                            appIconContent
-                            titleAndSubtitleContent
-                        }
+                        if shouldShowAppHeader { appHeaderContent }
                         if shouldShowControls { controlsContent }
                         Spacer(minLength: 0)
                     } else if isLeadingControls {
                         if shouldShowControls { controlsContent }
                         Spacer(minLength: 8)
-                        if shouldShowAppHeader {
-                            appIconContent
-                            titleAndSubtitleContent
-                        }
+                        if shouldShowAppHeader { appHeaderContent }
                     } else {
-                        if shouldShowAppHeader {
-                            appIconContent
-                            titleAndSubtitleContent
-                        }
+                        if shouldShowAppHeader { appHeaderContent }
                         Spacer(minLength: 8)
                         if shouldShowControls { controlsContent }
                     }
