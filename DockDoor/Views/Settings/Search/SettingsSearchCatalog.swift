@@ -263,7 +263,7 @@ enum SettingsSearchCatalog {
             id: "dockPreviews.activationTrigger",
             title: String(localized: "Dock Preview Trigger"),
             description: String(localized: "Show previews automatically on hover, or require a click trigger on the Dock icon."),
-            keywords: ["trigger", "hover", "middle", "click", "modifier", "dock"],
+            keywords: ["trigger", "hover", "middle", "click", "modifier", "dock", "taskbar"],
             tab: "DockPreviews",
             section: String(localized: "Dock Interaction"),
             icon: "cursorarrow.click"
@@ -275,6 +275,23 @@ enum SettingsSearchCatalog {
             tab: "DockPreviews",
             section: String(localized: "Dock Interaction"),
             icon: "keyboard"
+        ),
+        SettingsSearchItem(
+            id: "dockPreviews.hideOnClick",
+            title: String(localized: "Dock Click Action"),
+            description: String(localized: "What clicking the icon of an app that is already in front does to its windows."),
+            keywords: ["hide", "click", "minimize", "preview", "taskbar"],
+            tab: "DockPreviews",
+            section: String(localized: "Dock Interaction"),
+            icon: "cursorarrow.click.2"
+        ),
+        SettingsSearchItem(
+            id: "dockPreviews.restoreAllMinimizedOnClick",
+            title: String(localized: "Restore all minimized windows on dock icon click"),
+            keywords: ["restore", "click", "minimize", "open"],
+            tab: "DockPreviews",
+            section: String(localized: "Dock Interaction"),
+            icon: "rectangle.stack"
         ),
         SettingsSearchItem(
             id: "dockPreviews.hoverAction",
@@ -318,23 +335,6 @@ enum SettingsSearchCatalog {
             tab: "DockPreviews",
             section: String(localized: "Dock Interaction"),
             icon: "computermouse"
-        ),
-        SettingsSearchItem(
-            id: "dockPreviews.hideOnClick",
-            title: String(localized: "Dock Click Action"),
-            description: String(localized: "What clicking the icon of an app that is already in front does to its windows."),
-            keywords: ["hide", "click", "minimize"],
-            tab: "DockPreviews",
-            section: String(localized: "Dock Interaction"),
-            icon: "cursorarrow.click.2"
-        ),
-        SettingsSearchItem(
-            id: "dockPreviews.restoreAllMinimizedOnClick",
-            title: String(localized: "Restore all minimized windows on dock icon click"),
-            keywords: ["restore", "click", "minimize", "open"],
-            tab: "DockPreviews",
-            section: String(localized: "Dock Interaction"),
-            icon: "rectangle.stack"
         ),
         SettingsSearchItem(
             id: "dockPreviews.cmdRightClickQuit",

@@ -811,6 +811,7 @@ enum AeroShakeAction: String, CaseIterable, Defaults.Serializable {
 enum DockClickAction: String, CaseIterable, Defaults.Serializable {
     case minimize
     case hide
+    case showPreviews
 
     var localizedName: String {
         switch self {
@@ -818,6 +819,8 @@ enum DockClickAction: String, CaseIterable, Defaults.Serializable {
             String(localized: "Minimize windows", comment: "Dock click action option")
         case .hide:
             String(localized: "Hide application", comment: "Dock click action option")
+        case .showPreviews:
+            String(localized: "Show window previews", comment: "Dock click action option")
         }
     }
 }
@@ -838,6 +841,7 @@ enum QuitOnWindowCloseScope: String, CaseIterable, Defaults.Serializable {
 
 enum DockPreviewActivationMode: String, CaseIterable, Defaults.Serializable {
     case hover
+    case click
     case middleClick
     case modifierClick
 
@@ -845,6 +849,8 @@ enum DockPreviewActivationMode: String, CaseIterable, Defaults.Serializable {
         switch self {
         case .hover:
             String(localized: "Hover", comment: "Dock preview activation mode option")
+        case .click:
+            String(localized: "Click", comment: "Dock preview activation mode option")
         case .middleClick:
             String(localized: "Middle Click", comment: "Dock preview activation mode option")
         case .modifierClick:

@@ -73,6 +73,12 @@ struct DockPreviewsSettingsView: View {
                 if enableDockPreviews {
                     previewTriggerRows
                 }
+                if !clickOpensPreviews {
+                    dockClickRows
+                }
+                if enableDockPreviews {
+                    previewBehaviorRows
+                }
                 dockIconRows
                 if enableDockPreviews {
                     previewPanelRows
@@ -154,10 +160,22 @@ struct DockPreviewsSettingsView: View {
 
     // MARK: - Dock Interaction
 
+    private var clickOpensPreviews: Bool {
+        enableDockPreviews && dockPreviewActivationMode == .click
+    }
+
+    private var canPreviewOnDockClick: Bool {
+        enableDockPreviews && dockPreviewActivationMode == .hover
+    }
+
     private var dockIconClickChoice: Binding<DockIconClickChoice> {
         Binding {
             guard shouldHideOnDockItemClick else { return .nothing }
-            return dockClickAction == .hide ? .hide : .minimize
+            switch dockClickAction {
+            case .minimize: return .minimize
+            case .hide: return .hide
+            case .showPreviews: return canPreviewOnDockClick ? .showPreviews : .nothing
+            }
         } set: { choice in
             switch choice {
             case .nothing:
@@ -168,6 +186,9 @@ struct DockPreviewsSettingsView: View {
             case .hide:
                 shouldHideOnDockItemClick = true
                 dockClickAction = .hide
+            case .showPreviews:
+                shouldHideOnDockItemClick = true
+                dockClickAction = .showPreviews
             }
         }
     }
@@ -180,7 +201,9 @@ struct DockPreviewsSettingsView: View {
             }
         }
         .settingsSearchTarget("dockPreviews.activationTrigger")
-        .settingsAnnotation("Show previews automatically on hover, or require a click trigger on the Dock icon.")
+        .settingsAnnotation(dockPreviewActivationMode == .click
+            ? "Click a Dock icon to see its windows. Apps with no open windows open as usual."
+            : "Show previews automatically on hover, or require a click trigger on the Dock icon.")
 
         if dockPreviewActivationMode == .modifierClick {
             Picker("Dock Preview Modifier", selection: $dockPreviewActivationModifier) {
@@ -190,7 +213,10 @@ struct DockPreviewsSettingsView: View {
             }
             .settingsSearchTarget("dockPreviews.activationModifier")
         }
+    }
 
+    @ViewBuilder
+    private var previewBehaviorRows: some View {
         Picker("Dock Preview Hover Action", selection: $previewHoverAction) {
             ForEach(PreviewHoverAction.allCases, id: \.self) { Text($0.localizedName).tag($0) }
         }
@@ -231,20 +257,25 @@ struct DockPreviewsSettingsView: View {
     }
 
     @ViewBuilder
-    private var dockIconRows: some View {
+    private var dockClickRows: some View {
         Picker("Dock Click Action", selection: dockIconClickChoice) {
-            ForEach(DockIconClickChoice.allCases) { choice in
+            ForEach(DockIconClickChoice.allCases.filter { canPreviewOnDockClick || $0 != .showPreviews }) { choice in
                 Text(choice.localizedName).tag(choice)
             }
         }
         .settingsSearchTarget("dockPreviews.hideOnClick")
-        .settingsAnnotation("What clicking the icon of an app that is already in front does to its windows.")
+        .settingsAnnotation(dockIconClickChoice.wrappedValue == .showPreviews
+            ? "Clicking an app's Dock icon opens its window previews instead of bringing every window forward. Apps with no open windows open as usual."
+            : "What clicking the icon of an app that is already in front does to its windows.")
 
         if shouldHideOnDockItemClick, dockClickAction == .minimize {
             Toggle(isOn: $restoreAllMinimizedWindowsOnDockClick) { Text("Restore all minimized windows on dock icon click") }
                 .settingsSearchTarget("dockPreviews.restoreAllMinimizedOnClick")
         }
+    }
 
+    @ViewBuilder
+    private var dockIconRows: some View {
         Toggle(isOn: $enableCmdRightClickQuit) { Text("CMD + Right Click on dock icon to quit app") }
             .settingsSearchTarget("dockPreviews.cmdRightClickQuit")
 
@@ -416,6 +447,7 @@ private enum DockIconClickChoice: CaseIterable, Identifiable {
     case nothing
     case minimize
     case hide
+    case showPreviews
 
     var id: Self {
         self
@@ -426,6 +458,7 @@ private enum DockIconClickChoice: CaseIterable, Identifiable {
         case .nothing: String(localized: "Do nothing", comment: "Dock icon click option")
         case .minimize: DockClickAction.minimize.localizedName
         case .hide: DockClickAction.hide.localizedName
+        case .showPreviews: DockClickAction.showPreviews.localizedName
         }
     }
 }

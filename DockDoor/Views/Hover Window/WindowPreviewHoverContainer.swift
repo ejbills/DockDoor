@@ -889,6 +889,8 @@ struct WindowPreviewHoverContainer: View {
                 case .minimize:
                     WindowUtil.minimizeWindowsAsync(originalWindows)
                     previewStateCoordinator.setWindows([], dockPosition: dockPosition, bestGuessMonitor: bestGuessMonitor, isMockPreviewActive: mockPreviewActive)
+                case .showPreviews:
+                    break
                 }
             } else {
                 if let app = originalWindows.first?.app {

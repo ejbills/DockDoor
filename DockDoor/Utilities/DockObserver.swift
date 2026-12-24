@@ -112,6 +112,8 @@ final class DockObserver {
 
     private var eventTap: CFMachPort?
     private var eventTapRunLoopSource: CFRunLoopSource?
+    private var eventTapSettingsObserver: Defaults.Observation?
+    private var heldDockMouseDown: CGEvent?
 
     // Dock click behavior state
     var currentClickedAppPID: pid_t?
@@ -171,6 +173,16 @@ final class DockObserver {
         setupSelectedDockItemObserver()
         startHealthCheckTimer()
         enableDockClickDetection()
+        eventTapSettingsObserver = Defaults.observe(
+            keys: .dockPreviewActivationMode, .shouldHideOnDockItemClick, .dockClickAction,
+            .enableDockScrollGesture, .enableTitleBarScrollGesture,
+            options: []
+        ) { [weak self] in
+            DispatchQueue.main.async {
+                self?.removeEventTap()
+                self?.setupEventTap()
+            }
+        }
     }
 
     deinit {
@@ -181,6 +193,7 @@ final class DockObserver {
             NSEvent.removeMonitor(postingCanaryMonitor)
         }
         healthCheckTimer?.invalidate()
+        eventTapSettingsObserver?.invalidate()
         teardownObserver()
         teardownCmdTabObserver()
 
@@ -403,6 +416,32 @@ final class DockObserver {
         )
     }
 
+    private static func previewInstances(of app: NSRunningApplication) -> [NSRunningApplication] {
+        Defaults[.groupAppInstancesInDock] ? LauncherShortcutResolver.siblingInstances(of: app) : [app]
+    }
+
+    private static func previewableWindows(from cachedWindows: [WindowInfo], mouseLocation: CGPoint) -> [WindowInfo] {
+        var windows = WindowUtil.collapseNativeTabsIfNeeded(cachedWindows)
+
+        if Defaults[.ignoreAppsWithSingleWindow], windows.count <= 1 {
+            windows = []
+        }
+
+        if Defaults[.showWindowsFromCurrentSpaceOnly], !windows.isEmpty {
+            windows = WindowUtil.filterWindowsByCurrentSpace(windows)
+        }
+
+        if Defaults[.showWindowsFromCurrentMonitorOnly], !windows.isEmpty {
+            windows = WindowUtil.filterWindowsByCurrentMonitor(windows, mouseLocation: mouseLocation)
+        }
+
+        if !Defaults[.includeHiddenWindowsInDockPreview] {
+            windows = windows.filter { !$0.isHidden && !$0.isMinimized }
+        }
+
+        return windows
+    }
+
     @MainActor
     private func showPreviewForHoveredDockApp(mouseLocation currentMouseLocation: CGPoint, overrideDelay: Bool, refreshLogContext: String) {
         let appUnderMouseElement = DebugLogger.measureSlow("getDockItemAppStatusUnderMouse", thresholdMs: 100) {
@@ -453,10 +492,7 @@ final class DockObserver {
             localizedName: currentApp.localizedName
         )
 
-        // Build list of apps to fetch windows from
-        let appsToFetchWindowsFrom: [NSRunningApplication] = Defaults[.groupAppInstancesInDock]
-            ? LauncherShortcutResolver.siblingInstances(of: currentApp)
-            : [currentApp]
+        let appsToFetchWindowsFrom = Self.previewInstances(of: currentApp)
 
         guard !appsToFetchWindowsFrom.isEmpty else { return }
 
@@ -470,24 +506,7 @@ final class DockObserver {
         lastHoveredAppNeedsRestore = currentApp.isHidden || cachedWindows.contains(where: \.isMinimized)
         lastHoveredAppHadWindows = !cachedWindows.isEmpty
 
-        cachedWindows = WindowUtil.collapseNativeTabsIfNeeded(cachedWindows)
-
-        if Defaults[.ignoreAppsWithSingleWindow], cachedWindows.count <= 1 {
-            cachedWindows = []
-        }
-
-        // Filter cached windows by current space before showing preview
-        if Defaults[.showWindowsFromCurrentSpaceOnly], !cachedWindows.isEmpty {
-            cachedWindows = WindowUtil.filterWindowsByCurrentSpace(cachedWindows)
-        }
-
-        if Defaults[.showWindowsFromCurrentMonitorOnly], !cachedWindows.isEmpty {
-            cachedWindows = WindowUtil.filterWindowsByCurrentMonitor(cachedWindows, mouseLocation: currentMouseLocation)
-        }
-
-        if !Defaults[.includeHiddenWindowsInDockPreview] {
-            cachedWindows = cachedWindows.filter { !$0.isHidden && !$0.isMinimized }
-        }
+        cachedWindows = Self.previewableWindows(from: cachedWindows, mouseLocation: currentMouseLocation)
 
         let mouseScreen = NSScreen.screenFromQuartzPoint(currentMouseLocation)
         let convertedMouseLocation = DockObserver.nsPointFromCGPoint(currentMouseLocation, forScreen: mouseScreen)
@@ -876,6 +895,7 @@ final class DockObserver {
 
     static let dockProximityBand: CGFloat = 220
     private static let dockItemHoverSlop: CGFloat = 8
+    private static let dockItemDragThreshold: CGFloat = 4
 
     func isPointNearDock(_ point: CGPoint, band: CGFloat = DockObserver.dockProximityBand) -> Bool {
         let position = DockUtils.getDockPosition()
@@ -919,6 +939,10 @@ final class DockObserver {
             eventMask |= (1 << CGEventType.scrollWheel.rawValue)
         }
 
+        if Self.dockClickShowsPreviews {
+            eventMask |= (1 << CGEventType.leftMouseUp.rawValue) | (1 << CGEventType.leftMouseDragged.rawValue)
+        }
+
         guard let eventTap = CGEvent.tapCreate(
             tap: .cghidEventTap,
             place: .tailAppendEventTap,
@@ -947,7 +971,12 @@ final class DockObserver {
             return passthrough
         }
 
+        if type == .leftMouseUp || type == .leftMouseDragged {
+            return continueHeldDockClick(proxy: proxy, type: type, event: event)
+        }
+
         if type == .leftMouseDown || type == .rightMouseDown || type == .otherMouseDown {
+            heldDockMouseDown = nil
             instanceOrdering.cancelPendingClick()
         }
 
@@ -981,6 +1010,11 @@ final class DockObserver {
         let appUnderMouse = dockItemAppStatus(at: event.location)
 
         if handleDockPreviewActivation(type: type, event: event, appUnderMouse: appUnderMouse) {
+            return nil
+        }
+
+        if type == .leftMouseDown, clickShouldShowPreviews(event: event, appUnderMouse: appUnderMouse), let mouseDown = event.copy() {
+            heldDockMouseDown = mouseDown
             return nil
         }
 
@@ -1037,7 +1071,7 @@ final class DockObserver {
         }
 
         let shouldActivate = switch Defaults[.dockPreviewActivationMode] {
-        case .hover:
+        case .hover, .click:
             false
         case .middleClick:
             type == .otherMouseDown &&
@@ -1088,6 +1122,67 @@ final class DockObserver {
         return true
     }
 
+    private static var dockClickShowsPreviews: Bool {
+        switch Defaults[.dockPreviewActivationMode] {
+        case .hover: Defaults[.shouldHideOnDockItemClick] && Defaults[.dockClickAction] == .showPreviews
+        case .click: true
+        case .middleClick, .modifierClick: false
+        }
+    }
+
+    private func clickShouldShowPreviews(event: CGEvent, appUnderMouse: ApplicationReturnType) -> Bool {
+        guard Defaults[.enableDockPreviews],
+              Self.dockClickShowsPreviews,
+              !previewCoordinator.windowSwitcherCoordinator.windowSwitcherActive,
+              modifierFlagsExactlyMatch(event.flags, [])
+        else { return false }
+
+        if Defaults[.dockPreviewActivationMode] == .click, Defaults[.enableFolderWidget],
+           let folderItem = getHoveredFolderDockItem(), isPointOverDockItem(event.location, item: folderItem.dockItemElement)
+        {
+            return FolderWidgetAuthorization.accessibleURL(for: folderItem.url) != nil
+        }
+
+        guard let app = Defaults[.groupAppInstancesInDock]
+            ? appUnderMouse.status.previewOrGestureApplication
+            : appUnderMouse.status.resolvedApplication,
+            app.bundleIdentifier != Bundle.main.bundleIdentifier,
+            !WindowUtil.isAppFiltered(app)
+        else { return false }
+
+        let cachedWindows = Self.previewInstances(of: app).flatMap { WindowUtil.readCachedWindows(for: $0.processIdentifier) }
+        return !Self.previewableWindows(from: cachedWindows, mouseLocation: event.location).isEmpty
+    }
+
+    private func continueHeldDockClick(proxy: CGEventTapProxy, type: CGEventType, event: CGEvent) -> Unmanaged<CGEvent>? {
+        guard let mouseDown = heldDockMouseDown else { return Unmanaged.passUnretained(event) }
+
+        if type == .leftMouseUp {
+            heldDockMouseDown = nil
+            let mouseLocation = event.location
+            Task { @MainActor [weak self] in
+                guard let self, !showHoveredFolderDockItemPreviewIfPossible(mouseLocation: mouseLocation) else { return }
+                showPreviewForHoveredDockApp(
+                    mouseLocation: mouseLocation,
+                    overrideDelay: true,
+                    refreshLogContext: "dock click"
+                )
+            }
+            return nil
+        }
+
+        let distance = hypot(event.location.x - mouseDown.location.x, event.location.y - mouseDown.location.y)
+        if distance > Self.dockItemDragThreshold {
+            heldDockMouseDown = nil
+            mouseDown.tapPostEvent(proxy)
+            DispatchQueue.main.async { [weak self] in
+                self?.previewCoordinator.cancelPendingShow()
+                self?.previewCoordinator.releaseDockReveal()
+            }
+        }
+        return Unmanaged.passUnretained(event)
+    }
+
     private func canShowSpecialPreview(forNotRunningBundleIdentifier bundleIdentifier: String) -> Bool {
         guard Defaults[.showSpecialAppControls] else { return false }
 
@@ -1121,7 +1216,9 @@ final class DockObserver {
         let hasValidHoverState = lastHoveredPID == pid
         let wasFrontmostOnHover = hasValidHoverState ? lastHoveredAppWasFrontmost : isFrontmost
 
-        guard Defaults[.shouldHideOnDockItemClick] else { return false }
+        guard Defaults[.shouldHideOnDockItemClick], Defaults[.dockClickAction] != .showPreviews,
+              !(Defaults[.enableDockPreviews] && Defaults[.dockPreviewActivationMode] == .click)
+        else { return false }
 
         // Defer to native behavior for simple activation
         if hasValidHoverState, !lastHoveredAppWasFrontmost, !lastHoveredAppNeedsRestore {

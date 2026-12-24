@@ -43400,6 +43400,9 @@
         }
       }
     },
+    "Click" : {
+      "comment" : "Dock preview activation mode option"
+    },
     "Click \"Set Trigger Key\"" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -43590,6 +43593,9 @@
           }
         }
       }
+    },
+    "Click a Dock icon to see its windows. Apps with no open windows open as usual." : {
+
     },
     "Click Add." : {
       "comment" : "Permission guide instruction",
@@ -45689,6 +45695,9 @@
           }
         }
       }
+    },
+    "Clicking an app's Dock icon opens its window previews instead of bringing every window forward. Apps with no open windows open as usual." : {
+
     },
     "Close" : {
       "comment" : "Permission guide panel close button",
@@ -198895,6 +198904,9 @@
           }
         }
       }
+    },
+    "Show window previews" : {
+      "comment" : "Dock click action option"
     },
     "Show window previews for Dock icons." : {
       "localizations" : {
