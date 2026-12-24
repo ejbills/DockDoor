@@ -1018,7 +1018,7 @@ final class DockObserver {
                 return nil
             }
 
-            if type == .leftMouseDown, !previewCoordinator.mouseIsWithinPreviewWindow {
+            if type == .leftMouseDown, !event.flags.contains(.maskControl), !previewCoordinator.mouseIsWithinPreviewWindow {
                 let shouldIntercept = handleDockClick(app: app)
                 if shouldIntercept {
                     return nil
