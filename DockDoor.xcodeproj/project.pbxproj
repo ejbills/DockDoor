@@ -70,6 +70,7 @@
 		735F5666B8174CBEBB1ACC3CB75DB860 /* OnboardingWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A3B36A5DB70441F97C0FB7AB9CADE92 /* OnboardingWindow.swift */; };
 		7B0C516C06C44C8B87621ABD /* ScreenReservationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22AC6332C434450F9FF53CF3 /* ScreenReservationTests.swift */; };
 		139CEBB719F240858EDD5DBA /* CalendarUpcomingDaysTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 287662970C4A4F88A121F8F3 /* CalendarUpcomingDaysTests.swift */; };
+		B30AE255895949F0BB8276D1 /* FolderWidgetSizeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 32B1B279779F4CF59ABA701B /* FolderWidgetSizeTests.swift */; };
 		800055342EFC0DDF005CAB72 /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = 800055332EFC0DDF005CAB72 /* AppIcon.icon */; };
 		80D3866B628F4782B1CA25ED /* SettingsBackupManagerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EEE5A44714CC42C180F33053 /* SettingsBackupManagerTests.swift */; };
 		563719CC9ECF41EA88D6E2305C106A7C /* SwitcherInitialSelectionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 78ECFF3DEBC543D3BB0C66987A3B2ED4 /* SwitcherInitialSelectionTests.swift */; };
@@ -291,6 +292,7 @@
 		22877BDC0B154607B25B3A8B /* WindowActionsMenuController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WindowActionsMenuController.swift; sourceTree = "<group>"; };
 		22AC6332C434450F9FF53CF3 /* ScreenReservationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenReservationTests.swift; sourceTree = "<group>"; };
 		287662970C4A4F88A121F8F3 /* CalendarUpcomingDaysTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarUpcomingDaysTests.swift; sourceTree = "<group>"; };
+		32B1B279779F4CF59ABA701B /* FolderWidgetSizeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FolderWidgetSizeTests.swift; sourceTree = "<group>"; };
 		22D3504B979C44D68BB7875D /* TrackpadSwipeDetectorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackpadSwipeDetectorTests.swift; sourceTree = "<group>"; };
 		2361530A12344D0090E22EC428DC77D0 /* WindowSwitcherBehaviorSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WindowSwitcherBehaviorSettingsView.swift; sourceTree = "<group>"; };
 		527BEFA12C4148D68FFCD7C83A2D4177 /* KeybindsSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeybindsSettingsView.swift; sourceTree = "<group>"; };
@@ -702,6 +704,7 @@
 				57D1951BF6F040FF89F832F8 /* WindowPositionRectTests.swift */,
 				22AC6332C434450F9FF53CF3 /* ScreenReservationTests.swift */,
 				287662970C4A4F88A121F8F3 /* CalendarUpcomingDaysTests.swift */,
+				32B1B279779F4CF59ABA701B /* FolderWidgetSizeTests.swift */,
 			);
 			path = DockDoorTests;
 			sourceTree = "<group>";
@@ -1226,6 +1229,7 @@
 				C91D81FAF6744A248A3130AC /* WindowPositionRectTests.swift in Sources */,
 				7B0C516C06C44C8B87621ABD /* ScreenReservationTests.swift in Sources */,
 				139CEBB719F240858EDD5DBA /* CalendarUpcomingDaysTests.swift in Sources */,
+				B30AE255895949F0BB8276D1 /* FolderWidgetSizeTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

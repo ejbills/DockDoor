@@ -76,6 +76,63 @@ enum FolderWidgetLoader {
             }
         }.value
     }
+
+    static func totalSize(of url: URL) async -> Int64? {
+        guard let accessibleURL = FolderWidgetAuthorization.accessibleURL(for: url) else { return nil }
+        let didStartAccessing = accessibleURL.startAccessingSecurityScopedResource()
+        defer {
+            if didStartAccessing {
+                accessibleURL.stopAccessingSecurityScopedResource()
+            }
+        }
+
+        let root = accessibleURL.resolvingSymlinksInPath()
+        let home = FileManager.default.homeDirectoryForCurrentUser.resolvingSymlinksInPath()
+        guard !sizingWouldPromptForAccess(path: root.path, home: home.path) else { return nil }
+
+        let previousPolicy = getiopolicy_np(IOPOL_TYPE_VFS_MATERIALIZE_DATALESS_FILES, IOPOL_SCOPE_THREAD)
+        setiopolicy_np(IOPOL_TYPE_VFS_MATERIALIZE_DATALESS_FILES, IOPOL_SCOPE_THREAD, IOPOL_MATERIALIZE_DATALESS_FILES_OFF)
+        defer { setiopolicy_np(IOPOL_TYPE_VFS_MATERIALIZE_DATALESS_FILES, IOPOL_SCOPE_THREAD, previousPolicy) }
+
+        let keys: Set<URLResourceKey> = [.isVolumeKey, .fileSizeKey, .totalFileAllocatedSizeKey]
+        guard let enumerator = FileManager.default.enumerator(
+            at: root,
+            includingPropertiesForKeys: Array(keys),
+            errorHandler: { _, _ in true }
+        ) else { return nil }
+
+        let deadline = ContinuousClock.now + .seconds(10)
+        var total: Int64 = 0
+        var isFinished = false
+
+        while !isFinished {
+            guard !Task.isCancelled, ContinuousClock.now < deadline else { return nil }
+
+            let canContinue = autoreleasepool {
+                guard let itemURL = enumerator.nextObject() as? URL else {
+                    isFinished = true
+                    return true
+                }
+                let values = try? itemURL.resourceValues(forKeys: keys)
+                total += Int64(values?.totalFileAllocatedSize ?? values?.fileSize ?? 0)
+                return values?.isVolume != true && !protectedLibraryExtensions.contains(itemURL.pathExtension)
+            }
+            guard canContinue else { return nil }
+        }
+
+        return total
+    }
+
+    private static let protectedLibraryExtensions: Set<String> = ["photoslibrary", "musiclibrary", "tvlibrary"]
+
+    static func sizingWouldPromptForAccess(path: String, home: String) -> Bool {
+        let library = home + "/Library"
+        if path == library || path.hasPrefix(library + "/") { return true }
+
+        let prefix = path.hasSuffix("/") ? path : path + "/"
+        return ["Library", "Desktop", "Documents", "Downloads", "Music/Music", "Music/iTunes", "Movies/TV"]
+            .contains { "\(home)/\($0)".hasPrefix(prefix) }
+    }
 }
 
 enum FolderWidgetAuthorization {

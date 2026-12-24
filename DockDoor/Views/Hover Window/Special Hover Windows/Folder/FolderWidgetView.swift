@@ -109,7 +109,7 @@ struct FolderWidgetPanelView: View {
                         .lineLimit(1)
                         .truncationMode(.middle)
 
-                    Text(String(localized: "Folder"))
+                    FolderWidgetSummaryText(url: currentURL)
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                 }
@@ -235,6 +235,26 @@ struct FolderWidgetPanelView: View {
         withAnimation(showAnimations ? .smooth(duration: 0.25) : nil) {
             _ = navigationStack.popLast()
         }
+    }
+}
+
+private struct FolderWidgetSummaryText: View {
+    let url: URL
+
+    @State private var size: Int64?
+
+    var body: some View {
+        Text(summary)
+            .lineLimit(1)
+            .task(priority: .utility) {
+                size = await FolderWidgetLoader.totalSize(of: url)
+            }
+    }
+
+    private var summary: String {
+        let kind = String(localized: "Folder")
+        guard let size else { return kind }
+        return "\(kind) - \(ByteCountFormatter.string(fromByteCount: size, countStyle: .file))"
     }
 }
 
