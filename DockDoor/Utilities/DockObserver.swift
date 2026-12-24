@@ -470,11 +470,11 @@ final class DockObserver {
         lastHoveredAppNeedsRestore = currentApp.isHidden || cachedWindows.contains(where: \.isMinimized)
         lastHoveredAppHadWindows = !cachedWindows.isEmpty
 
+        cachedWindows = WindowUtil.collapseNativeTabsIfNeeded(cachedWindows)
+
         if Defaults[.ignoreAppsWithSingleWindow], cachedWindows.count <= 1 {
             cachedWindows = []
         }
-
-        cachedWindows = WindowUtil.collapseNativeTabsIfNeeded(cachedWindows)
 
         // Filter cached windows by current space before showing preview
         if Defaults[.showWindowsFromCurrentSpaceOnly], !cachedWindows.isEmpty {

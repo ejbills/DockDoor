@@ -162,7 +162,7 @@ extension DockObserver {
 
         var cachedWindows: [WindowInfo] = []
         if let app = resolvedApp {
-            cachedWindows = WindowUtil.readCachedWindows(for: app.processIdentifier, sortedBy: .cmdTab)
+            cachedWindows = WindowUtil.collapseNativeTabsIfNeeded(WindowUtil.readCachedWindows(for: app.processIdentifier, sortedBy: .cmdTab))
         }
 
         let shouldIgnoreSingleWindowApp = Defaults[.ignoreAppsWithSingleWindowInCmdTab] && cachedWindows.count == 1

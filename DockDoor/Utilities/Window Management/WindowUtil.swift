@@ -1004,8 +1004,9 @@ extension WindowUtil {
                 Defaults[.ignoreAppsWithSingleWindowInCmdTab]
             }
 
-            guard ignoreSingleWindowFilter || !shouldIgnoreSingleWindowApp || finalWindows.count > 1 else { return [] }
-            return sortWindows(collapseNativeTabsIfNeeded(Array(finalWindows)), for: context)
+            let windows = collapseNativeTabsIfNeeded(Array(finalWindows))
+            guard ignoreSingleWindowFilter || !shouldIgnoreSingleWindowApp || windows.count > 1 else { return [] }
+            return sortWindows(windows, for: context)
         }
 
         return []
