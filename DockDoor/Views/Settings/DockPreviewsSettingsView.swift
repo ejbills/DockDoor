@@ -17,6 +17,7 @@ struct DockPreviewsSettingsView: View {
     @Default(.keepPreviewOnHoverActivation) var keepPreviewOnHoverActivation
     @Default(.tapEquivalentInterval) var tapEquivalentInterval
     @Default(.enableDockPreviewDragging) var enableDockPreviewDragging
+    @Default(.dockPreviewMouseFollowsFocusMode) var dockPreviewMouseFollowsFocusMode
     @Default(.shouldHideOnDockItemClick) var shouldHideOnDockItemClick
     @Default(.dockClickAction) var dockClickAction
     @Default(.restoreAllMinimizedWindowsOnDockClick) var restoreAllMinimizedWindowsOnDockClick
@@ -219,6 +220,14 @@ struct DockPreviewsSettingsView: View {
         Toggle(isOn: $enableDockPreviewDragging) { Text("Drag previews to move windows") }
             .settingsSearchTarget("dockPreviews.dragging")
             .settingsAnnotation("Drop a preview anywhere on screen to move its window there. Also applies to Cmd+Tab previews.")
+
+        Picker(String(localized: "Mouse follows focus", comment: "Mouse follows focus setting label"), selection: $dockPreviewMouseFollowsFocusMode) {
+            ForEach(MouseFollowsFocusMode.allCases, id: \.self) {
+                Text($0.localizedName).tag($0)
+            }
+        }
+        .settingsSearchTarget("dockPreviews.mouseFollowsFocus")
+        .settingsAnnotation("Move the cursor to the center of a window when you click its preview.")
     }
 
     @ViewBuilder

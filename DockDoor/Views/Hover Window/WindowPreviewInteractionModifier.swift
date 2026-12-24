@@ -131,12 +131,20 @@ struct WindowPreviewInteractionModifier: ViewModifier {
             onTap?()
         } else if windowInfo.isMinimized {
             handleWindowAction(.minimize)
+            warpMouseIfNeeded()
         } else if windowInfo.isHidden {
             handleWindowAction(.hide)
+            warpMouseIfNeeded()
         } else {
             windowInfo.bringToFront()
+            warpMouseIfNeeded()
             onTap?()
         }
+    }
+
+    private func warpMouseIfNeeded() {
+        guard !windowSwitcherActive, dockPosition != .cmdTab else { return }
+        windowInfo.warpMouseToCenterIfNeeded(mode: Defaults[.dockPreviewMouseFollowsFocusMode])
     }
 }
 

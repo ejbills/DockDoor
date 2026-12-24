@@ -501,8 +501,7 @@ extension WindowInfo {
         }
     }
 
-    func warpMouseToCenterIfNeeded() {
-        let mode = Defaults[.mouseFollowsFocusMode]
+    func warpMouseToCenterIfNeeded(mode: MouseFollowsFocusMode = Defaults[.mouseFollowsFocusMode]) {
         guard mode != .never else { return }
 
         guard let position = try? axElement.position(), let size = try? axElement.size(),

@@ -311,6 +311,15 @@ enum SettingsSearchCatalog {
             icon: "hand.draw"
         ),
         SettingsSearchItem(
+            id: "dockPreviews.mouseFollowsFocus",
+            title: String(localized: "Mouse follows focus", comment: "Mouse follows focus setting label"),
+            description: String(localized: "Move the cursor to the center of a window when you click its preview."),
+            keywords: ["mouse", "cursor", "warp", "teleport", "focus"],
+            tab: "DockPreviews",
+            section: String(localized: "Dock Interaction"),
+            icon: "computermouse"
+        ),
+        SettingsSearchItem(
             id: "dockPreviews.hideOnClick",
             title: String(localized: "Dock Click Action"),
             description: String(localized: "What clicking the icon of an app that is already in front does to its windows."),

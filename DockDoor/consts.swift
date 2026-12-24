@@ -278,6 +278,7 @@ extension Defaults.Keys {
     // MARK: - Mouse Follows Focus
 
     static let mouseFollowsFocusMode = Key<MouseFollowsFocusMode>("mouseFollowsFocusMode", default: .never)
+    static let dockPreviewMouseFollowsFocusMode = Key<MouseFollowsFocusMode>("dockPreviewMouseFollowsFocusMode", default: .never)
 
     // MARK: - Window Switcher Filters
 
