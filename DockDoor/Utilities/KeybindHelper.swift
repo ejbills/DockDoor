@@ -752,6 +752,14 @@ class KeybindHelper {
                 return nil
             }
 
+            if !shouldRouteCmdTabToWindowSwitcher, isSystemCmdTabOverDockPreview(keyCode: keyCode, flags: flags) {
+                DispatchQueue.main.async {
+                    self.previewCoordinator.hideWindow()
+                    DockObserver.activeInstance?.startCmdTabPolling()
+                }
+                return Unmanaged.passUnretained(event)
+            }
+
             // Detect Cmd+Tab press to start on-demand polling for the switcher
             if Defaults[.enableCmdTabEnhancements],
                keyCode == Int64(kVK_Tab),
@@ -1006,6 +1014,20 @@ class KeybindHelper {
     private func isCmdTabWindowSwitcherKeybind(keyCode: Int64, flags: CGEventFlags) -> Bool {
         guard keyCode == Int64(kVK_Tab), flags.contains(.maskCommand) else { return false }
         return tabKeybinds().contains { modifierFlagsMatch($0.modifierFlags, flags: flags) }
+    }
+
+    private func isSystemCmdTabOverDockPreview(keyCode: Int64, flags: CGEventFlags) -> Bool {
+        keyCode == Int64(kVK_Tab)
+            && modifierFlagsMatch(Int(CGEventFlags.maskCommand.rawValue), flags: flags)
+            && previewCoordinator.tapSnapshot.isVisible
+            && !isWindowSwitcherOpen
+            && !DockObserver.isCmdTabSwitcherActive
+            && !DockObserver.isCmdTabSearchSession
+    }
+
+    private var isWindowSwitcherOpen: Bool {
+        previewCoordinator.windowSwitcherCoordinator.windowSwitcherActive
+            || windowSwitchingCoordinator.isActive(previewCoordinator: previewCoordinator)
     }
 
     private func usesCmdTabWindowSwitcherKeybind() -> Bool {
