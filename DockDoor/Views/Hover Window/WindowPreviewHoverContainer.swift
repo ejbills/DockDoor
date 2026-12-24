@@ -373,7 +373,7 @@ struct WindowPreviewHoverContainer: View {
 
             switch phase {
             case let .active(location):
-                handleEdgeScrollHover(at: location, isHorizontal: orientationIsHorizontal)
+                handleEdgeScrollHover(at: location, isHorizontal: scrollAxis == .horizontal)
             case .ended:
                 stopEdgeScroll()
             }
