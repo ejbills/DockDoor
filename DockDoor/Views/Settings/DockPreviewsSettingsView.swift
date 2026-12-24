@@ -65,9 +65,15 @@ struct DockPreviewsSettingsView: View {
                 SettingsSection("Window Display") {
                     windowDisplayRows
                 }
+            }
 
-                SettingsSection("Dock Interaction") {
-                    dockInteractionRows
+            SettingsSection("Dock Interaction") {
+                if enableDockPreviews {
+                    previewTriggerRows
+                }
+                dockIconRows
+                if enableDockPreviews {
+                    previewPanelRows
                 }
             }
         } pinnedHeader: {
@@ -165,7 +171,7 @@ struct DockPreviewsSettingsView: View {
     }
 
     @ViewBuilder
-    private var dockInteractionRows: some View {
+    private var previewTriggerRows: some View {
         Picker("Dock Preview Trigger", selection: $dockPreviewActivationMode) {
             ForEach(DockPreviewActivationMode.allCases, id: \.self) {
                 Text($0.localizedName).tag($0)
@@ -208,7 +214,10 @@ struct DockPreviewsSettingsView: View {
             )
             .settingsSearchTarget("dockPreviews.hoverDelay")
         }
+    }
 
+    @ViewBuilder
+    private var dockIconRows: some View {
         Picker("Dock Click Action", selection: dockIconClickChoice) {
             ForEach(DockIconClickChoice.allCases) { choice in
                 Text(choice.localizedName).tag(choice)
@@ -253,7 +262,10 @@ struct DockPreviewsSettingsView: View {
             }
             .settingsSearchTarget("dockPreviews.quitOnCloseExclusions")
         }
+    }
 
+    @ViewBuilder
+    private var previewPanelRows: some View {
         SettingsSliderRow(
             title: "Window Buffer from Dock (pixels)",
             value: $bufferFromDock,
