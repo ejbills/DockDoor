@@ -216,7 +216,7 @@ enum WindowAction: String, Hashable, CaseIterable, Defaults.Serializable {
             return .dismissed
 
         case .openNewWindow:
-            WindowUtil.openNewWindow(app: window.app)
+            WindowUtil.activateAndOpenNewWindow(app: window.app)
             return .dismissed
 
         case .maximize:

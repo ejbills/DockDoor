@@ -1715,6 +1715,7 @@ class KeybindHelper {
         guard !assignedKeyCodes.contains(where: { Int64($0) == keyCode }) else { return nil }
         switch keyCode {
         case Int64(kVK_ANSI_H): return vimMotionsUseH ? nil : .hide
+        case Int64(kVK_ANSI_N): return .openNewWindow
         default: return nil
         }
     }

@@ -103,11 +103,13 @@ struct SwitcherFallbackActionTests {
 
     @Test func unassignedKeysActOnSelection() {
         #expect(action(kVK_ANSI_H) == .hide)
+        #expect(action(kVK_ANSI_N) == .openNewWindow)
         #expect(action(kVK_ANSI_G) == nil)
     }
 
     @Test func keysAssignedInSettingsHaveNoFallback() {
         #expect(action(kVK_ANSI_H, assigned: [kVK_ANSI_H]) == nil)
+        #expect(action(kVK_ANSI_N, assigned: [kVK_ANSI_N]) == nil)
     }
 
     @Test func vimMotionsKeepHideKeyForNavigation() {
