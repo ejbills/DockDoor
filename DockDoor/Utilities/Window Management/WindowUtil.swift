@@ -1227,7 +1227,10 @@ extension WindowUtil {
         guard window.windowLayer == 0 else {
             return
         }
-        guard Defaults[.disableMinWindowSizeFilter] || (window.frame.size.width >= AXMinWindowSize.width && window.frame.size.height >= AXMinWindowSize.height) else {
+        guard Defaults[.disableMinWindowSizeFilter]
+            || meetsAXMinWindowSize(window.frame.size)
+            || meetsAXMinWindowSize(SLSGetWindowBounds(windowID)?.size)
+        else {
             return
         }
 

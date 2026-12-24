@@ -123,6 +123,12 @@ typealias SLSWindowIsOrderedInType = @convention(c) (
     UnsafeMutablePointer<Bool>
 ) -> CGError
 
+typealias SLSGetWindowBoundsType = @convention(c) (
+    CGSConnectionID,
+    CGWindowID,
+    UnsafeMutablePointer<CGRect>
+) -> CGError
+
 typealias SLSProcessAssignToSpaceType = @convention(c) (
     CGSConnectionID,
     pid_t,
@@ -133,6 +139,7 @@ private var skyLightHandle: UnsafeMutableRawPointer?
 private var setFrontProcessPtr: SLPSSetFrontProcessWithOptionsType?
 private var postEventRecordPtr: SLPSPostEventRecordToType?
 private var windowIsOrderedInPtr: SLSWindowIsOrderedInType?
+private var getWindowBoundsPtr: SLSGetWindowBoundsType?
 private var processAssignToSpacePtr: SLSProcessAssignToSpaceType?
 
 private func loadSkyLightFunctions() {
@@ -158,6 +165,10 @@ private func loadSkyLightFunctions() {
         windowIsOrderedInPtr = unsafeBitCast(symbol, to: SLSWindowIsOrderedInType.self)
     }
 
+    if let symbol = dlsym(handle, "SLSGetWindowBounds") {
+        getWindowBoundsPtr = unsafeBitCast(symbol, to: SLSGetWindowBoundsType.self)
+    }
+
     if let symbol = dlsym(handle, "SLSProcessAssignToSpace") {
         processAssignToSpacePtr = unsafeBitCast(symbol, to: SLSProcessAssignToSpaceType.self)
     }
@@ -181,6 +192,15 @@ func SLSWindowIsOrderedIn(_ wid: CGWindowID) -> Bool? {
     var isOrderedIn = false
     guard fn(CGSMainConnectionID(), wid, &isOrderedIn) == .success else { return nil }
     return isOrderedIn
+}
+
+/// The window's real frame; CGWindowList and ScreenCaptureKit report the shrunken thumbnail for windows in the Stage Manager strip.
+func SLSGetWindowBounds(_ wid: CGWindowID) -> CGRect? {
+    loadSkyLightFunctions()
+    guard let fn = getWindowBoundsPtr else { return nil }
+    var bounds = CGRect.zero
+    guard fn(CGSMainConnectionID(), wid, &bounds) == .success else { return nil }
+    return bounds
 }
 
 func SLSProcessAssignToSpace(_ pid: pid_t, _ spaceID: CGSSpaceID) -> Bool {
