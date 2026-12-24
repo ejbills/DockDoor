@@ -5,6 +5,7 @@ struct CompactModeSection: View {
     @Default(.disableImagePreview) var disableImagePreview
     @Default(.compactModeTitleFormat) var compactModeTitleFormat
     @Default(.compactModeItemSize) var compactModeItemSize
+    @Default(.compactModeHideAppIcons) var compactModeHideAppIcons
     @Default(.compactModeHideTrafficLights) var compactModeHideTrafficLights
     @Default(.windowSwitcherCompactThreshold) var windowSwitcherCompactThreshold
     @Default(.dockPreviewCompactThreshold) var dockPreviewCompactThreshold
@@ -71,6 +72,10 @@ struct CompactModeSection: View {
                 }
             }
             .settingsSearchTarget("appearance.compactTitleFormat")
+
+            Toggle("Hide App Icons", isOn: $compactModeHideAppIcons)
+                .settingsSearchTarget("appearance.compactHideAppIcons")
+                .settingsAnnotation("Only affects Dock previews and the Cmd+Tab overlay, where every row belongs to the same app.")
 
             Toggle("Hide Traffic Lights", isOn: $compactModeHideTrafficLights)
                 .settingsSearchTarget("appearance.hideTrafficLights")

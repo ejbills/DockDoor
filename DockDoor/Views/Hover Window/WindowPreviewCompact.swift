@@ -47,7 +47,7 @@ struct WindowPreviewCompact: View, Equatable {
 
     private var windowTitle: String? {
         let title = windowInfo.windowName ?? ""
-        if title.isEmpty || title == appName {
+        if title.allSatisfy(\.isWhitespace) || title == appName {
             return nil
         }
         return title
@@ -88,17 +88,19 @@ struct WindowPreviewCompact: View, Equatable {
     var body: some View {
         HStack(spacing: 10) {
             // App icon
-            if let appIcon = windowInfo.app.icon {
-                Image(nsImage: appIcon)
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: appearance.compactModeItemSize.iconSize, height: appearance.compactModeItemSize.iconSize)
-            } else {
-                Image(systemName: "app.fill")
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: appearance.compactModeItemSize.iconSize, height: appearance.compactModeItemSize.iconSize)
-                    .foregroundStyle(.secondary)
+            if !appearance.compactModeHideAppIcons {
+                if let appIcon = windowInfo.app.icon {
+                    Image(nsImage: appIcon)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: appearance.compactModeItemSize.iconSize, height: appearance.compactModeItemSize.iconSize)
+                } else {
+                    Image(systemName: "app.fill")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: appearance.compactModeItemSize.iconSize, height: appearance.compactModeItemSize.iconSize)
+                        .foregroundStyle(.secondary)
+                }
             }
 
             if appearance.showAppHeader {
@@ -157,6 +159,7 @@ struct WindowPreviewCompact: View, Equatable {
             }
         }
         .padding(.vertical, 8)
+        .padding(.leading, appearance.compactModeHideAppIcons ? 10 : 0)
         .frame(width: appearance.previewWidth, height: appearance.compactModeItemSize.rowHeight, alignment: .leading)
         .clipped()
         .background {

@@ -1118,6 +1118,15 @@ enum SettingsSearchCatalog {
             section: String(localized: "Compact Mode (Titles Only)"),
             icon: "textformat"
         ),
+        SettingsSearchItem(
+            id: "appearance.compactHideAppIcons",
+            title: String(localized: "Hide App Icons"),
+            description: String(localized: "Only affects Dock previews and the Cmd+Tab overlay, where every row belongs to the same app."),
+            keywords: ["compact", "app", "icon", "hide", "row"],
+            tab: "Appearance",
+            section: String(localized: "Compact Mode (Titles Only)"),
+            icon: "app.dashed"
+        ),
         // Background - additional
         SettingsSearchItem(
             id: "appearance.material",
