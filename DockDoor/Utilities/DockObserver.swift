@@ -240,9 +240,6 @@ final class DockObserver {
             if result == .invalidUIElement || result == .cannotComplete {
                 resetAfterDockRebuild()
             }
-        } else if axObserver != nil {
-            // We have an observer but no subscribed element reference - reset to fix state
-            resetAfterDockRebuild()
         }
 
         if let subscribedElement = subscribedDockList,
@@ -350,8 +347,6 @@ final class DockObserver {
             return
         }
 
-        currentDockPID = dockAppPID
-
         guard let children = try? dockAppElement.children(),
               let axList = children.first(where: { element in
                   (try? element.role()) == kAXListRole
@@ -371,6 +366,8 @@ final class DockObserver {
                 CFRunLoopAddSource(CFRunLoopGetCurrent(), AXObserverGetRunLoopSource(axObserver), .commonModes)
             }
             subscribedDockList = axList
+            // Set last: the health check retries setup while this is nil.
+            currentDockPID = dockAppPID
         } catch {
             return
         }
