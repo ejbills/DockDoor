@@ -559,7 +559,27 @@ extension WindowUtil {
             }
         }
 
-        var cgImage: CGImage
+        return try await withCheckedThrowingContinuation { continuation in
+            captureQueue.addOperation {
+                continuation.resume(with: Result {
+                    try autoreleasepool {
+                        try captureWindowBitmap(windowID: windowID, pid: pid, windowTitle: windowTitle)
+                    }
+                })
+            }
+        }
+    }
+
+    // CGSHWCaptureWindowList blocks its thread until the capture arrives. If captures occupy every thread of
+    // Swift's cooperative pool, macOS cannot deliver any of them, gives up after 30 seconds and leaks the images.
+    private static let captureQueue: OperationQueue = {
+        let queue = OperationQueue()
+        queue.maxConcurrentOperationCount = 4
+        queue.qualityOfService = .userInitiated
+        return queue
+    }()
+
+    private static func captureWindowBitmap(windowID: CGWindowID, pid: pid_t, windowTitle: String?) throws -> CGImage {
         let connectionID = CGSMainConnectionID()
         var windowIDUInt32 = UInt32(windowID)
         let qualityOption: CGSWindowCaptureOptions = (Defaults[.windowImageCaptureQuality] == .best) ? .bestResolution : .nominalResolution
@@ -578,34 +598,35 @@ extension WindowUtil {
         guard let capturedImage, !transparent, !clipped else {
             throw captureError
         }
-        cgImage = capturedImage
 
-        // Only scale down if previewScale is greater than 1
-        let previewScale = Int(Defaults[.windowPreviewImageScale])
-        if previewScale > 1 {
-            let newWidth = Int(cgImage.width) / previewScale
-            let newHeight = Int(cgImage.height) / previewScale
-            let colorSpace = cgImage.colorSpace ?? CGColorSpaceCreateDeviceRGB()
-            let bitmapInfo = cgImage.bitmapInfo
-            guard let context = CGContext(
-                data: nil,
-                width: newWidth,
-                height: newHeight,
-                bitsPerComponent: cgImage.bitsPerComponent,
-                bytesPerRow: 0,
-                space: colorSpace,
-                bitmapInfo: bitmapInfo.rawValue
-            ) else {
-                throw captureError
-            }
-            context.interpolationQuality = .high
-            context.draw(cgImage, in: CGRect(x: 0, y: 0, width: newWidth, height: newHeight))
-            if let resizedImage = context.makeImage() {
-                cgImage = resizedImage
-            }
+        // Even at 1:1, caching the original image keeps WindowServer's IOSurface alive.
+        let scale = max(1, Int(Defaults[.windowPreviewImageScale]))
+        let width = max(1, capturedImage.width / scale)
+        let height = max(1, capturedImage.height / scale)
+        guard let context = CGContext(
+            data: nil,
+            width: width,
+            height: height,
+            bitsPerComponent: capturedImage.bitsPerComponent,
+            bytesPerRow: 0,
+            space: capturedImage.colorSpace ?? CGColorSpaceCreateDeviceRGB(),
+            bitmapInfo: capturedImage.bitmapInfo.rawValue
+        ) ?? CGContext(
+            data: nil,
+            width: width,
+            height: height,
+            bitsPerComponent: 8,
+            bytesPerRow: 0,
+            space: CGColorSpaceCreateDeviceRGB(),
+            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+        ) else {
+            throw captureError
         }
-
-        return cgImage
+        context.setBlendMode(.copy)
+        context.interpolationQuality = .high
+        context.draw(capturedImage, in: CGRect(x: 0, y: 0, width: width, height: height))
+        guard let image = context.makeImage() else { throw captureError }
+        return image
     }
 
     private static func isClippedBySpaceTransition(_ image: CGImage, bounds: CGRect?, windowID: CGWindowID) -> Bool {
@@ -948,6 +969,33 @@ extension WindowUtil {
             return []
         }
 
+        // Dock clicks set this flag and choose between hide and restore, so they need the state after the click.
+        if ignoreSingleWindowFilter {
+            return try await refreshActiveWindows(of: app, context: context, ignoreSingleWindowFilter: true)
+        }
+
+        let key = RefreshKey(pid: app.processIdentifier, context: context)
+        let refresh = refreshesInFlightLock.withLock { () -> Task<[WindowInfo], Error> in
+            if let running = refreshesInFlight[key] { return running }
+            let task = Task {
+                defer { refreshesInFlightLock.withLock { refreshesInFlight[key] = nil } }
+                return try await refreshActiveWindows(of: app, context: context, ignoreSingleWindowFilter: false)
+            }
+            refreshesInFlight[key] = task
+            return task
+        }
+        return try await refresh.value
+    }
+
+    private struct RefreshKey: Hashable {
+        let pid: pid_t
+        let context: WindowFetchContext
+    }
+
+    private static let refreshesInFlightLock = NSLock()
+    private static var refreshesInFlight: [RefreshKey: Task<[WindowInfo], Error>] = [:]
+
+    private static func refreshActiveWindows(of app: NSRunningApplication, context: WindowFetchContext, ignoreSingleWindowFilter: Bool) async throws -> [WindowInfo] {
         let contextName = switch context {
         case .dockPreview: "dockPreview"
         case .cmdTab: "cmdTab"
@@ -1194,6 +1242,7 @@ extension WindowUtil {
             let image = try await captureWindowImage(windowID: window.id, pid: pid, windowTitle: window.windowName, forceRefresh: true)
             var updated = window
             updated.image = image
+            updated.imageCapturedTime = Date()
             updated.spaceID = window.id.cgsSpaces().first.map { Int($0) }
             updateDesktopSpaceWindowCache(with: updated)
         }
