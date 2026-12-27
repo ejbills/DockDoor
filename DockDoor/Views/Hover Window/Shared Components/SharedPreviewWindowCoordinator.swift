@@ -52,6 +52,7 @@ final class SharedPreviewWindowCoordinator: NSPanel {
     private var onWindowTap: (() -> Void)?
     private var fullPreviewWindow: NSPanel?
     private var activeFullPreviewHoverID: UUID?
+    private static let minimumDockRevealDelay: CGFloat = 0.35
     private var pendingShowWorkItem: DispatchWorkItem?
     private var pendingShow: (id: UUID, pid: pid_t?, freshWindows: [WindowInfo]?)?
 
@@ -221,15 +222,13 @@ final class SharedPreviewWindowCoordinator: NSPanel {
         pendingShow = nil
     }
 
-    /// A visible preview means the Dock is already fully shown, so only the first show can race the reveal slide.
-    private var dockMayStillBeRevealing: Bool {
-        !isVisible && CoreDockGetAutoHideEnabled()
-    }
+    private func hoverOpenDelay(for dockItemElement: AXUIElement?) -> CGFloat {
+        if isVisible, Defaults[.useDelayOnlyForInitialOpen] { return 0 }
 
-    private func isCursorOverHoveredDockItem(_ dockItem: AXUIElement) -> Bool {
-        guard let dockObserver = DockObserver.activeInstance else { return false }
-        return dockObserver.getHoveredDockItemElement() == dockItem
-            && dockObserver.isPointOverDockItem(DockObserver.getMousePosition(), item: dockItem)
+        let delay = Defaults[.hoverWindowOpenDelay]
+        // Dock items report mid-animation frames while an auto-hidden Dock slides in.
+        guard dockItemElement != nil, !isVisible, CoreDockGetAutoHideEnabled() else { return delay }
+        return max(delay, Self.minimumDockRevealDelay)
     }
 
     private func keepDockRevealed() {
@@ -1083,25 +1082,23 @@ final class SharedPreviewWindowCoordinator: NSPanel {
         mouseScreen: NSScreen? = nil,
         dockItemElement: AXUIElement?
     ) {
-        let shouldSkipDelay = Defaults[.useDelayOnlyForInitialOpen] && isVisible
-        let delay = shouldSkipDelay ? 0 : Defaults[.hoverWindowOpenDelay]
+        let delay = hoverOpenDelay(for: dockItemElement)
 
         pendingShowWorkItem?.cancel()
-        let pendingShowID = UUID()
-        pendingShow = (pendingShowID, nil, nil)
+        pendingShow = nil
         let workItem = DispatchWorkItem { [weak self] in
             guard let self else { return }
 
-            if let dockItemElement, !isCursorOverHoveredDockItem(dockItemElement) { return }
+            if let dockItemElement {
+                guard let dockObserver = DockObserver.activeInstance,
+                      let currentDockItem = dockObserver.getHoveredDockItemElement(),
+                      currentDockItem == dockItemElement,
+                      dockObserver.isPointOverDockItem(DockObserver.getMousePosition(), item: dockItemElement)
+                else { return }
+            }
 
             Task { @MainActor [weak self] in
                 guard let self else { return }
-
-                if let dockItemElement, dockMayStillBeRevealing {
-                    await DockUtils.waitForDockRevealToSettle(dockItem: dockItemElement)
-                    guard pendingShow?.id == pendingShowID, isCursorOverHoveredDockItem(dockItemElement) else { return }
-                }
-                if pendingShow?.id == pendingShowID { pendingShow = nil }
 
                 if let dockItemElement, anchoredDockItem?.element == dockItemElement, isVisible {
                     return
@@ -1170,8 +1167,7 @@ final class SharedPreviewWindowCoordinator: NSPanel {
             return
         }
 
-        let shouldSkipDelay = overrideDelay || (Defaults[.useDelayOnlyForInitialOpen] && isVisible)
-        let delay = shouldSkipDelay ? 0 : Defaults[.hoverWindowOpenDelay]
+        let delay = overrideDelay ? 0 : hoverOpenDelay(for: dockItemElement)
 
         pendingShowWorkItem?.cancel()
         let pendingShowID = UUID()
@@ -1217,12 +1213,6 @@ final class SharedPreviewWindowCoordinator: NSPanel {
                 guard let self else { return }
                 if centeredHoverWindowState == .fullWindowPreview, !isFullPreviewHoverActive(fullPreviewHoverID) {
                     return
-                }
-                if let dockItemElement, centeredHoverWindowState == nil, dockPositionOverride == nil, dockItemFrameOverride == nil,
-                   dockMayStillBeRevealing
-                {
-                    await DockUtils.waitForDockRevealToSettle(dockItem: dockItemElement)
-                    guard pendingShow?.id == pendingShowID else { return }
                 }
                 var windowsToShow = windows
                 if pendingShow?.id == pendingShowID {
