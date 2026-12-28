@@ -338,12 +338,19 @@ enum WindowCandidateDiscriminator {
         return app.executableURL?.lastPathComponent.range(of: "qemu-system[^/]*$", options: .regularExpression) != nil
     }
 
-    private static func crossoverWindow(_ app: NSRunningApplication, _ role: String?, _ subrole: String?, _ level: Int32) -> Bool {
+    static func isWineProcess(_ app: NSRunningApplication) -> Bool {
         app.bundleIdentifier == nil &&
-            role == kAXWindowRole &&
-            subrole == unknownSubrole &&
-            level == normalLevel &&
-            (app.executableURL?.lastPathComponent == "wine64-preloader" || (app.executableURL?.absoluteString.contains("/winetemp-") ?? false))
+            (["wine", "wine64-preloader"].contains(app.executableURL?.lastPathComponent) || (app.executableURL?.absoluteString.contains("/winetemp-") ?? false))
+    }
+
+    // Wine raises full-screen games above the status level and keeps topmost popups below it
+    static func isRaisedWineWindow(_ app: NSRunningApplication, _ level: Int32) -> Bool {
+        level > CGWindowLevelForKey(.statusWindow) && isWineProcess(app)
+    }
+
+    private static func crossoverWindow(_ app: NSRunningApplication, _ role: String?, _ subrole: String?, _ level: Int32) -> Bool {
+        role == kAXWindowRole &&
+            ((subrole == unknownSubrole && level == normalLevel && isWineProcess(app)) || isRaisedWineWindow(app, level))
     }
 
     private static func alwaysOnTopScrcpy(_ app: NSRunningApplication, _ level: Int32, _ role: String?, _ subrole: String?) -> Bool {
