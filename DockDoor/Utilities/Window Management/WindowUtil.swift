@@ -527,6 +527,53 @@ extension WindowUtil {
 // MARK: - Window Capture
 
 extension WindowUtil {
+    private static let windowManagerDefaults = UserDefaults(suiteName: "com.apple.WindowManager")
+
+    static var isStageManagerEnabled: Bool {
+        windowManagerDefaults?.bool(forKey: "GloballyEnabled") == true
+    }
+
+    static func refreshStageManagerPreviews(for app: NSRunningApplication) async {
+        let pid = app.processIdentifier
+        var pending = desktopSpaceWindowCacheManager.readCache(pid: pid).filter {
+            (cgWindowEntry($0.id)?[kCGWindowIsOnscreen as String] as? NSNumber)?.boolValue == true
+        }
+
+        for _ in 0 ..< 15 where !pending.isEmpty {
+            let settled = pending.filter { !isTransformedByStageManager($0.id, cgEntry: cgWindowEntry($0.id)) }
+            // Captures stay shifted for a few frames after a window reaches its real frame.
+            guard await (try? Task.sleep(nanoseconds: 100_000_000)) != nil, app.isActive else { return }
+
+            for window in settled {
+                guard let image = try? await captureWindowImage(windowID: window.id, pid: pid, forceRefresh: true) else { continue }
+                pending.remove(window)
+                updateWindowCache(for: app) { windows in
+                    guard var cached = windows.first(where: { $0 == window }) else { return }
+                    cached.image = image
+                    cached.imageCapturedTime = Date()
+                    windows.update(with: cached)
+                }
+            }
+        }
+    }
+
+    private static func cgWindowEntry(_ windowID: CGWindowID) -> [String: AnyObject]? {
+        (CGWindowListCopyWindowInfo(.optionIncludingWindow, windowID) as? [[String: AnyObject]])?.first
+    }
+
+    private static func isTransformedByStageManager(_ windowID: CGWindowID, cgEntry: [String: AnyObject]?) -> Bool {
+        guard isStageManagerEnabled,
+              let realFrame = SLSGetWindowBounds(windowID),
+              let listedFrame = (cgEntry?[kCGWindowBounds as String] as? NSDictionary).flatMap({ CGRect(dictionaryRepresentation: $0) })
+        else { return false }
+        return isTransformedByStageManager(listedFrame: listedFrame, realFrame: realFrame)
+    }
+
+    /// CGWindowList reports the drawn frame rounded outward to whole points.
+    static func isTransformedByStageManager(listedFrame: CGRect, realFrame: CGRect) -> Bool {
+        listedFrame != realFrame.integral
+    }
+
     static func captureWindowImage(window: SCWindow, forceRefresh: Bool = false) async throws -> CGImage {
         guard let pid = window.owningApplication?.processID else {
             throw captureError
@@ -559,6 +606,10 @@ extension WindowUtil {
             }
         }
 
+        guard !isTransformedByStageManager(windowID, cgEntry: cgWindowEntry(windowID)) else {
+            throw captureError
+        }
+
         var cgImage: CGImage
         let connectionID = CGSMainConnectionID()
         var windowIDUInt32 = UInt32(windowID)
@@ -570,12 +621,12 @@ extension WindowUtil {
             [.ignoreGlobalClipShape, .fullSize, qualityOption]
         ) as? [CGImage]
         let capturedImage = capturedWindows?.first
-        let entry = (CGWindowListCopyWindowInfo(.optionIncludingWindow, windowID) as? [[String: AnyObject]])?.first
+        let entry = cgWindowEntry(windowID)
         let bounds = (entry?[kCGWindowBounds as String] as? NSDictionary).flatMap { CGRect(dictionaryRepresentation: $0) }
         let transparent = capturedImage.map(isFullyTransparent) ?? false
         let clipped = capturedImage.map { isClippedBySpaceTransition($0, bounds: bounds, windowID: windowID) } ?? false
         logCapture(windowID: windowID, pid: pid, title: windowTitle, image: capturedImage, transparent: transparent, clipped: clipped, entry: entry, quality: qualityOption)
-        guard let capturedImage, !transparent, !clipped else {
+        guard let capturedImage, !transparent, !clipped, !isTransformedByStageManager(windowID, cgEntry: entry) else {
             throw captureError
         }
         cgImage = capturedImage

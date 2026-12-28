@@ -147,7 +147,7 @@ final class ScreenReservations: @unchecked Sendable {
             display: ScreenReservation.allDisplays
         )
         reservations.append(manual)
-        if UserDefaults(suiteName: "com.apple.WindowManager")?.bool(forKey: "GloballyEnabled") == true {
+        if WindowUtil.isStageManagerEnabled {
             reservations.append(ScreenReservation(
                 edge: DockUtils.getDockPosition() == .left ? .right : .left,
                 thickness: Self.stageManagerStripWidth,

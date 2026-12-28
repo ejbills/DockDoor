@@ -45,6 +45,7 @@ class WindowManipulationObservers {
     private var debouncedTasks: [String: Task<Void, Never>] = [:]
     var cacheUpdateWorkItem: (workItem: DispatchWorkItem, hasStateAdjustment: Bool, needsValidation: Bool)?
     var updateDateTimeWorkItem: DispatchWorkItem?
+    private var stageManagerRefreshTask: Task<Void, Never>?
     private func debounce(key: String, delay: TimeInterval = windowProcessingDebounceInterval, operation: @escaping () async -> Void) {
         debouncedTasks[key]?.cancel()
         debouncedTasks[key] = Task {
@@ -225,10 +226,19 @@ class WindowManipulationObservers {
         Self.ensureObserver(for: app)
 
         let appAX = AXUIElementCreateApplication(app.processIdentifier)
-        axObserverWorkQueue.asyncAfter(deadline: .now() + 0.3) {
+        axObserverWorkQueue.asyncAfter(deadline: .now() + 0.3) { [weak self] in
             if let focusedWindow = try? appAX.focusedWindow() {
                 WindowUtil.updateWindowDateTime(element: focusedWindow, app: app)
             }
+            self?.refreshStageManagerPreviews(for: app)
+        }
+    }
+
+    private func refreshStageManagerPreviews(for app: NSRunningApplication) {
+        guard WindowUtil.isStageManagerEnabled, app.isActive, WindowUtil.shouldCaptureWindowImages() else { return }
+        stageManagerRefreshTask?.cancel()
+        stageManagerRefreshTask = Task {
+            await WindowUtil.refreshStageManagerPreviews(for: app)
         }
     }
 
@@ -324,6 +334,7 @@ class WindowManipulationObservers {
                 Task.detached(priority: .userInitiated) {
                     await WindowUtil.cacheCreatedWindow(axWindow: focusedWindow, app: app)
                 }
+                refreshStageManagerPreviews(for: app)
             }
             updateTimestampIfAppActive(element: element, app: app)
             handleWindowEvent(element: element, app: app, notification: notificationName, validate: false) {
