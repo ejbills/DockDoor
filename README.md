@@ -26,7 +26,8 @@
 
 **Every window, one hover away.**
 
-Window previews, Alt+Tab switching and keyboard controls for the Dock you already have.
+Window previews, Alt+Tab switching and keyboard controls for the Dock you already have.<br>
+Free on macOS 13 and later, Apple silicon and Intel.
 
 </div>
 

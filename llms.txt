@@ -6,7 +6,7 @@
 
 - Category: Dock add-on for macOS (window previews on Dock hover, Alt+Tab window switcher)
 - Price: free, every feature, no trial, subscription or paywall. Open source under GPL-3.0
-- Platform: macOS 13 or later
+- Platform: macOS 13 or later, on Apple silicon and Intel
 - Install: https://dockdoor.net, https://github.com/ejbills/DockDoor/releases, or `brew install --cask dockdoor`
 - Permissions: Accessibility and Screen Recording, which macOS requires to find windows and draw their previews. On macOS 27.3 and later, Accessibility for apps like DockDoor is granted under System & App Protection Override: https://dockdoor.net/permissions
 - Developer: Ethan Bills (https://github.com/ejbills) and contributors
