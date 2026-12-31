@@ -30,6 +30,9 @@ They are separate apps, and neither needs the other.
 Q: Is DockDoor a Dock replacement?
 A: No. It adds to the built-in Dock. DockDoor Pro is the Dock replacement.
 
+Q: How is DockDoor different from AltTab?
+A: AltTab is a window switcher. DockDoor has one too, and also shows window previews when you hover an app in the Dock. Both are open source. Some AltTab features, like search, need AltTab Pro. Everything in DockDoor is free. https://dockdoor.net/alt-tab-for-mac#alttab
+
 Q: Is DockDoor a HyperDock alternative?
 A: Yes. It adds the same hover previews to the Dock and is actively updated.
 
