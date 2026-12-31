@@ -1,4 +1,4 @@
-import * as T from './three.min.js';
+import * as T from './three.min.js?v=2';
 
 const WINDOW_FRAG = `
 precision highp float;

@@ -1,9 +1,9 @@
-import * as T from './three.min.js';
-import { $, $$ } from '/scripts.js';
-import { clamp, damp, layout, measure, mix, outBack, progress, ramp, root, smooth, smoother } from './util.js';
-import { buildDust, buildWindows } from './drift.js';
-import { buildFace } from './face.js';
-import { buildSky } from './sky.js';
+import * as T from './three.min.js?v=2';
+import { $, $$ } from '/scripts.js?v=2';
+import { clamp, damp, layout, measure, mix, outBack, progress, ramp, root, smooth, smoother } from './util.js?v=2';
+import { buildDust, buildWindows } from './drift.js?v=2';
+import { buildFace } from './face.js?v=2';
+import { buildSky } from './sky.js?v=2';
 
 /* Scroll beats of the opening, as fractions of the journey. */
 const BEAT = {

@@ -1,5 +1,5 @@
-import * as T from './three.min.js';
-import { mix } from './util.js';
+import * as T from './three.min.js?v=2';
+import { mix } from './util.js?v=2';
 
 /* The app icon, modelled from its 1024 px artwork: a frame, and a door with a face. */
 export function buildFace(portalMat) {

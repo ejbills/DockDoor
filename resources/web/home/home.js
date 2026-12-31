@@ -1,5 +1,5 @@
-import { $, $$, reduceMotion } from '/scripts.js';
-import { layout, measure, progress, root } from './util.js';
+import { $, $$, reduceMotion } from '/scripts.js?v=2';
+import { layout, measure, progress, root } from './util.js?v=2';
 
 /* The nav, the browser's own bars and the overscroll area all follow the sky. */
 function initTone() {
@@ -234,7 +234,7 @@ initDownload();
 
 const stageClip = initStageClip();
 if (root.classList.contains('magic')) {
-    import('./opening.js')
+    import('./opening.js?v=2')
         .then(({ open }) => open(stageClip))
         .catch((error) => { console.warn(error); plainStage(stageClip); });
 } else plainStage(stageClip);

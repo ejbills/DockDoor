@@ -1,4 +1,4 @@
-import * as T from './three.min.js';
+import * as T from './three.min.js?v=2';
 
 const SKY_VERT = 'void main(){gl_Position=vec4(position.xy,1.,1.);}';
 const SCREEN_VERT = 'void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';

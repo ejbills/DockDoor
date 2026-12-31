@@ -25,13 +25,14 @@
     <link rel="icon" href="/Assets/Assets.xcassets/AppIcon.appiconset/AppIcon-iOS-Default-128x128@1x.png">
     <link rel="apple-touch-icon" href="/Assets/Assets.xcassets/AppIcon.appiconset/AppIcon-iOS-Default-256x256@1x.png">
     <link rel="preload" href="/resources/web/home/zen-maru-gothic-900.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="/styles.css">
-    <link rel="stylesheet" href="/resources/web/home/home.css">
+    <link rel="stylesheet" href="/styles.css?v=2">
+    <link rel="stylesheet" href="/resources/web/home/home.css?v=2">
     <script>
         if (!matchMedia('(prefers-reduced-motion: reduce)').matches && document.createElement('canvas').getContext('webgl2')) {
             document.documentElement.classList.add('magic');
+            addEventListener('DOMContentLoaded', () => { if (!document.documentElement.dataset.tone) document.documentElement.classList.remove('magic'); });
             for (const name of ['three.min', 'opening', 'face', 'sky', 'drift', 'util']) {
-                document.head.append(Object.assign(document.createElement('link'), { rel: 'modulepreload', href: `/resources/web/home/${name}.js` }));
+                document.head.append(Object.assign(document.createElement('link'), { rel: 'modulepreload', href: `/resources/web/home/${name}.js?v=2` }));
             }
         }
     </script>
@@ -679,8 +680,8 @@
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-    <script src="/scripts.js" type="module"></script>
-    <script src="/resources/web/home/home.js" type="module" onerror="document.documentElement.classList.remove('magic')"></script>
+    <script src="/scripts.js?v=2" type="module"></script>
+    <script src="/resources/web/home/home.js?v=2" type="module"></script>
 </body>
 
 </html>
