@@ -52,6 +52,7 @@ final class SharedPreviewWindowCoordinator: NSPanel {
     private var onWindowTap: (() -> Void)?
     private var fullPreviewWindow: NSPanel?
     private var activeFullPreviewHoverID: UUID?
+    private static let minimumDockRevealDelay: CGFloat = 0.35
     private var pendingShowWorkItem: DispatchWorkItem?
     private var pendingShow: (id: UUID, pid: pid_t?, freshWindows: [WindowInfo]?)?
 
@@ -223,6 +224,15 @@ final class SharedPreviewWindowCoordinator: NSPanel {
         pendingShowWorkItem?.cancel()
         pendingShowWorkItem = nil
         pendingShow = nil
+    }
+
+    private func hoverOpenDelay(for dockItemElement: AXUIElement?) -> CGFloat {
+        if isVisible, Defaults[.useDelayOnlyForInitialOpen] { return 0 }
+
+        let delay = Defaults[.hoverWindowOpenDelay]
+        // Dock items report mid-animation frames while an auto-hidden Dock slides in.
+        guard dockItemElement != nil, !isVisible, CoreDockGetAutoHideEnabled() else { return delay }
+        return max(delay, Self.minimumDockRevealDelay)
     }
 
     private func keepDockRevealed() {
@@ -1077,8 +1087,7 @@ final class SharedPreviewWindowCoordinator: NSPanel {
         mouseScreen: NSScreen? = nil,
         dockItemElement: AXUIElement?
     ) {
-        let shouldSkipDelay = Defaults[.useDelayOnlyForInitialOpen] && isVisible
-        let delay = shouldSkipDelay ? 0 : Defaults[.hoverWindowOpenDelay]
+        let delay = hoverOpenDelay(for: dockItemElement)
 
         pendingShowWorkItem?.cancel()
         pendingShow = nil
@@ -1163,8 +1172,7 @@ final class SharedPreviewWindowCoordinator: NSPanel {
             return
         }
 
-        let shouldSkipDelay = overrideDelay || (Defaults[.useDelayOnlyForInitialOpen] && isVisible)
-        let delay = shouldSkipDelay ? 0 : Defaults[.hoverWindowOpenDelay]
+        let delay = overrideDelay ? 0 : hoverOpenDelay(for: dockItemElement)
 
         pendingShowWorkItem?.cancel()
         let pendingShowID = UUID()
