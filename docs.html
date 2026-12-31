@@ -20,7 +20,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="/styles.css">
     <script type="application/ld+json">
 {
     "@context": "https://schema.org",
@@ -43,13 +43,13 @@
     </script>
 </head>
 
-<body class="page-docs">
+<body class="page">
     <a class="skip" href="#main">Skip to content</a>
 
     <header class="nav-wrap">
-        <nav class="nav glass" aria-label="Main">
-            <a href="/" class="nav-brand" aria-label="DockDoor home">
-                <img src="/resources/web/icon-128.webp" alt="" width="28" height="28">
+        <nav class="nav" aria-label="Main">
+            <a href="/#top" class="nav-brand" aria-label="DockDoor home">
+                <img src="/resources/web/icon-128.webp" alt="" width="30" height="30">
                 <span>DockDoor</span>
             </a>
             <ul class="nav-links" id="nav-links">
@@ -78,8 +78,8 @@
     <!-- Content -->
     <div class="docs-content">
 
-        <nav class="docs-toc">
-            <h3>On this page</h3>
+        <nav class="docs-toc" aria-label="On this page">
+            <h2>On this page</h2>
             <ul>
                 <li><a href="#quickstart">Quick Start</a></li>
                 <li><a href="#commands">Command Reference</a></li>
@@ -123,14 +123,14 @@
             <ul>
                 <li><code>at "x,y"</code> &mdash; position the preview at specific coordinates</li>
                 <li><code>dock frame "x,y,w,h"</code> &mdash; position relative to a dock icon rect</li>
-                <li><code>with delay true</code> &mdash; use the configured hover delay</li>
+                <li><code>with delay true</code> &mdash; use the configured hover delay, which only applies together with <code>dock frame</code></li>
             </ul>
 
 <pre>-- Show Safari preview at a specific position
 tell application "DockDoor" to show preview "Safari" at "500,400"
 
 -- Show by bundle ID with hover delay
-tell application "DockDoor" to show preview "com.apple.Safari" by "bundle" with delay true</pre>
+tell application "DockDoor" to show preview "com.apple.Safari" by "bundle" dock frame "600,1000,64,64" with delay true</pre>
         </section>
 
         <!-- Window Actions -->
@@ -179,7 +179,7 @@ end tell</pre>
                     <tr><th>Command</th><th>Description</th></tr>
                 </thead>
                 <tbody>
-                    <tr><td><code>list apps</code></td><td>All running apps with window counts</td></tr>
+                    <tr><td><code>list apps</code></td><td>Running apps that have windows, with window counts</td></tr>
                     <tr><td><code>list windows</code></td><td>All windows across all apps</td></tr>
                     <tr><td><code>list windows "Safari"</code></td><td>Windows for a specific app</td></tr>
                     <tr><td><code>get active window</code></td><td>Info about the frontmost window</td></tr>
@@ -271,7 +271,7 @@ osascript -e 'tell application "DockDoor" to get help'</pre>
         <div class="wrap footer-grid">
             <div class="footer-brand">
                 <p class="footer-name"><img src="/resources/web/icon-128.webp" alt="" width="32" height="32"> DockDoor</p>
-                <p>Free and open source under GPL-3.0.<br>Made by <a href="https://github.com/ejbills">Ethan Bills</a> and contributors.</p>
+                <p>Free and open source under GPL-3.0.<br>Made by <a href="https://kepler.cafe">kepler.cafe</a> and contributors.</p>
             </div>
             <nav class="footer-cols" aria-label="Footer">
                 <div>
@@ -292,15 +292,17 @@ osascript -e 'tell application "DockDoor" to get help'</pre>
                     <a href="/works-with">Works with DockDoor</a>
                 </div>
                 <div>
-                    <p class="footer-h">Same developer</p>
+                    <p class="footer-h">More from kepler.cafe</p>
                     <a href="https://pro.dockdoor.net">DockDoor Pro</a>
                     <a href="/dock-replacement">Dock replacement for Mac</a>
+                    <a href="https://lookielooapp.org">LookieLoo</a>
+                    <a href="https://kepler.cafe/#contact">Contact us</a>
                 </div>
             </nav>
         </div>
     </footer>
 
-    <script src="scripts.js" defer></script>
+    <script src="/scripts.js" type="module"></script>
 </body>
 
 </html>

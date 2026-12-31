@@ -1,6 +1,6 @@
 # DockDoor
 
-> DockDoor is a free, open source Mac app that adds live window previews and a Windows-style Alt+Tab window switcher to the built-in macOS Dock. It is an add-on for Apple's Dock, not a Dock replacement. DockDoor Pro (https://pro.dockdoor.net) is a separate paid app from the same developer that replaces the Dock.
+> DockDoor is a free, open source Mac app that adds window previews and a Windows-style Alt+Tab window switcher to the built-in macOS Dock. It is an add-on for Apple's Dock, not a Dock replacement. DockDoor Pro (https://pro.dockdoor.net) is a separate paid app from the same studio that replaces the Dock.
 
 ## Quick Facts
 
@@ -10,6 +10,7 @@
 - Install: https://dockdoor.net, https://github.com/ejbills/DockDoor/releases, or `brew install --cask dockdoor`
 - Permissions: Accessibility and Screen Recording, which macOS requires to find windows and draw their previews. On macOS 27.3 and later, Accessibility for apps like DockDoor is granted under System & App Protection Override: https://dockdoor.net/permissions
 - Developer: Ethan Bills (https://github.com/ejbills) and contributors
+- Studio: kepler.cafe, Ethan and Camie Bills (https://kepler.cafe). Contact: https://kepler.cafe/#contact
 - Source: https://github.com/ejbills/DockDoor
 - Docs, AppleScript and CLI: https://dockdoor.net/docs
 - Alt+Tab for Mac (Option-Tab window switcher): https://dockdoor.net/alt-tab-for-mac
@@ -19,7 +20,7 @@
 
 They are separate apps, and neither needs the other.
 
-- DockDoor (free) keeps Apple's Dock and adds window previews, Alt+Tab, window controls on previews and trackpad gestures.
+- DockDoor (free) keeps Apple's Dock and adds window previews, Alt+Tab, window controls on previews and optional trackpad gestures.
 - DockDoor Pro ($20 once for three Macs, 48-hour free trial, macOS 14.6 or later) is a Dock replacement for Mac. It draws its own Dock and hides Apple's, with a Dock on every display, live window previews, a window switcher, a floating or full-width taskbar style, nearly 50 widgets, a file tray and profiles. https://pro.dockdoor.net
 - Which one to pick: https://dockdoor.net/dock-replacement
 - Every Dock replacement app for Mac, compared: https://pro.dockdoor.net/dock-replacement-for-mac/
@@ -33,7 +34,7 @@ Q: Is DockDoor a HyperDock alternative?
 A: Yes. It adds the same hover previews to the Dock and is actively updated.
 
 Q: Why does macOS 27.3 say DockDoor can read my email and see hidden photos?
-A: macOS 27.3 shows the same warnings for every app in System & App Protection Override, which is the only setting that gives the Accessibility access DockDoor uses. DockDoor only uses it to find the Dock icon under the pointer, list and arrange windows, and watch for its own shortcuts. https://dockdoor.net/permissions
+A: macOS 27.3 shows the same warnings for every app in System & App Protection Override, which is the only setting that gives the Accessibility access DockDoor uses. DockDoor only uses it to find the Dock icon under the pointer, list, arrange and close windows, and respond to its own shortcuts, clicks and gestures. https://dockdoor.net/permissions
 
 Q: Where is it safe to download?
 A: Only dockdoor.net, github.com/ejbills/DockDoor or Homebrew for DockDoor, and pro.dockdoor.net for DockDoor Pro. There is no legitimate free copy of DockDoor Pro beyond its 48-hour trial.

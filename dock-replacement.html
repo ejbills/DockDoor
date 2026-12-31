@@ -20,7 +20,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="/styles.css">
     <script type="application/ld+json">
 {
     "@context": "https://schema.org",
@@ -41,63 +41,15 @@
     ]
 }
     </script>
-    <script type="application/ld+json">
-{
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    "mainEntity": [
-        {
-            "@type": "Question",
-            "name": "Is DockDoor a Dock replacement?",
-            "acceptedAnswer": {
-                "@type": "Answer",
-                "text": "No. DockDoor is a free add-on for the Dock Apple gives you: it adds live window previews and an Alt+Tab window switcher and leaves the rest of the Dock alone. DockDoor Pro, a separate app from the same developer, is the Dock replacement."
-            }
-        },
-        {
-            "@type": "Question",
-            "name": "What is the best Dock replacement for Mac?",
-            "acceptedAnswer": {
-                "@type": "Answer",
-                "text": "It depends on what you want changed. DockDoor Pro replaces the Dock with one that has live window previews, a window switcher, a Dock on every display, widgets, a file tray and profiles, for $20 once. uBar is built around a Windows-style taskbar of titled window buttons. If previews are all you're missing, the free DockDoor is enough and nothing needs replacing."
-            }
-        },
-        {
-            "@type": "Question",
-            "name": "Is there a free Dock replacement for Mac?",
-            "acceptedAnswer": {
-                "@type": "Answer",
-                "text": "The free options add to Apple's Dock rather than replace it. DockDoor is free and open source. Full replacements are paid apps; DockDoor Pro has a 48-hour free trial with every feature and no account or card."
-            }
-        },
-        {
-            "@type": "Question",
-            "name": "Do I need both DockDoor and DockDoor Pro?",
-            "acceptedAnswer": {
-                "@type": "Answer",
-                "text": "No. They're separate apps and neither needs the other. If DockDoor Pro is replacing your Dock, it has its own window previews and switcher."
-            }
-        },
-        {
-            "@type": "Question",
-            "name": "Is it safe to replace the macOS Dock?",
-            "acceptedAnswer": {
-                "@type": "Answer",
-                "text": "Yes. A Dock replacement is an ordinary app that draws its own Dock and hides Apple's. It doesn't modify system files or need System Integrity Protection turned off, and quitting it brings Apple's Dock back."
-            }
-        }
-    ]
-}
-    </script>
 </head>
 
-<body class="page-dock-replacement">
+<body class="page">
     <a class="skip" href="#main">Skip to content</a>
 
     <header class="nav-wrap">
-        <nav class="nav glass" aria-label="Main">
-            <a href="/" class="nav-brand" aria-label="DockDoor home">
-                <img src="/resources/web/icon-128.webp" alt="" width="28" height="28">
+        <nav class="nav" aria-label="Main">
+            <a href="/#top" class="nav-brand" aria-label="DockDoor home">
+                <img src="/resources/web/icon-128.webp" alt="" width="30" height="30">
                 <span>DockDoor</span>
             </a>
             <ul class="nav-links" id="nav-links">
@@ -127,18 +79,18 @@
 
         <section class="docs-section" id="short-answer">
             <h2>The short answer</h2>
-            <p>If the only thing you miss is seeing an app's open windows, you don't need to replace the Dock. <a href="/">DockDoor</a> adds live window previews and Alt+Tab to the built-in Dock, and it's free and open source.</p>
-            <p>If you want to change the Dock itself, you want a Dock replacement: an app that draws its own Dock and hides Apple's. That's <a href="https://pro.dockdoor.net">DockDoor Pro</a>, a separate app from the same developer.</p>
+            <p>If the only thing you miss is seeing an app's open windows, you don't need to replace the Dock. <a href="/">DockDoor</a> adds window previews and Alt+Tab to the built-in Dock, and it's free and open source.</p>
+            <p>If you want to change the Dock itself, you want a Dock replacement: an app that draws its own Dock and hides Apple's. That's <a href="https://pro.dockdoor.net">DockDoor Pro</a>, a separate app from the same studio.</p>
         </section>
 
         <section class="docs-section" id="add-on">
             <h2>A Dock add-on: DockDoor</h2>
             <p>DockDoor leaves Apple's Dock where it is and adds what it lacks.</p>
             <ul>
-                <li>Live window previews when you hover an app in the Dock</li>
+                <li>Window previews when you hover an app in the Dock</li>
                 <li>An Alt+Tab switcher that steps through windows, not apps</li>
                 <li>Close, minimize and quit from a preview</li>
-                <li>Trackpad gestures to snap windows</li>
+                <li>Trackpad gestures to snap windows, once you turn them on</li>
                 <li>Free and open source, on macOS 13 or later</li>
             </ul>
             <p><a href="/#download">Download DockDoor</a></p>
@@ -182,18 +134,38 @@
             <p>DockDoor Pro isn't the only one. uBar, Dockish, DockFix, ActiveDock 2 and Sidebar also replace the Dock, each with a different idea of what it should be. We keep a comparison with prices, macOS versions and free trials, taken from each app's own page: <a href="https://pro.dockdoor.net/dock-replacement-for-mac/">every Dock replacement for Mac, compared</a>.</p>
         </section>
 
-        <section class="docs-section" id="questions">
+        <section class="docs-section" id="questions" itemscope itemtype="https://schema.org/FAQPage">
             <h2>Questions</h2>
-            <h3>Is DockDoor a Dock replacement?</h3>
-            <p>No. DockDoor is a free add-on for the Dock Apple gives you: it adds live window previews and an Alt+Tab window switcher and leaves the rest of the Dock alone. DockDoor Pro, a separate app from the same developer, is the Dock replacement.</p>
-            <h3>What is the best Dock replacement for Mac?</h3>
-            <p>It depends on what you want changed. DockDoor Pro replaces the Dock with one that has live window previews, a window switcher, a Dock on every display, widgets, a file tray and profiles, for $20 once. uBar is built around a Windows-style taskbar of titled window buttons. If previews are all you&#x27;re missing, the free DockDoor is enough and nothing needs replacing.</p>
-            <h3>Is there a free Dock replacement for Mac?</h3>
-            <p>The free options add to Apple&#x27;s Dock rather than replace it. DockDoor is free and open source. Full replacements are paid apps; DockDoor Pro has a 48-hour free trial with every feature and no account or card.</p>
-            <h3>Do I need both DockDoor and DockDoor Pro?</h3>
-            <p>No. They&#x27;re separate apps and neither needs the other. If DockDoor Pro is replacing your Dock, it has its own window previews and switcher.</p>
-            <h3>Is it safe to replace the macOS Dock?</h3>
-            <p>Yes. A Dock replacement is an ordinary app that draws its own Dock and hides Apple&#x27;s. It doesn&#x27;t modify system files or need System Integrity Protection turned off, and quitting it brings Apple&#x27;s Dock back.</p>
+            <div itemprop="mainEntity" itemscope itemtype="https://schema.org/Question">
+                <h3 itemprop="name">Is DockDoor a Dock replacement?</h3>
+                <div itemprop="acceptedAnswer" itemscope itemtype="https://schema.org/Answer">
+                    <p itemprop="text">No. DockDoor is a free add-on for the Dock Apple gives you: it adds window previews and an Alt+Tab window switcher and leaves the rest of the Dock alone. DockDoor Pro, a separate app from the same studio, is the Dock replacement.</p>
+                </div>
+            </div>
+            <div itemprop="mainEntity" itemscope itemtype="https://schema.org/Question">
+                <h3 itemprop="name">What is the best Dock replacement for Mac?</h3>
+                <div itemprop="acceptedAnswer" itemscope itemtype="https://schema.org/Answer">
+                    <p itemprop="text">It depends on what you want changed. DockDoor Pro replaces the Dock with one that has live window previews, a window switcher, a Dock on every display, widgets, a file tray and profiles, for $20 once. uBar is built around a Windows-style taskbar of titled window buttons. If previews are all you&#x27;re missing, the free DockDoor is enough and nothing needs replacing.</p>
+                </div>
+            </div>
+            <div itemprop="mainEntity" itemscope itemtype="https://schema.org/Question">
+                <h3 itemprop="name">Is there a free Dock replacement for Mac?</h3>
+                <div itemprop="acceptedAnswer" itemscope itemtype="https://schema.org/Answer">
+                    <p itemprop="text">The free options add to Apple&#x27;s Dock rather than replace it. DockDoor is free and open source. Full replacements are paid apps; DockDoor Pro has a 48-hour free trial with every feature and no account or card.</p>
+                </div>
+            </div>
+            <div itemprop="mainEntity" itemscope itemtype="https://schema.org/Question">
+                <h3 itemprop="name">Do I need both DockDoor and DockDoor Pro?</h3>
+                <div itemprop="acceptedAnswer" itemscope itemtype="https://schema.org/Answer">
+                    <p itemprop="text">No. They&#x27;re separate apps and neither needs the other. If DockDoor Pro is replacing your Dock, it has its own window previews and switcher.</p>
+                </div>
+            </div>
+            <div itemprop="mainEntity" itemscope itemtype="https://schema.org/Question">
+                <h3 itemprop="name">Is it safe to replace the macOS Dock?</h3>
+                <div itemprop="acceptedAnswer" itemscope itemtype="https://schema.org/Answer">
+                    <p itemprop="text">Yes. A Dock replacement is an ordinary app that draws its own Dock and hides Apple&#x27;s. It doesn&#x27;t modify system files or need System Integrity Protection turned off, and quitting it brings Apple&#x27;s Dock back.</p>
+                </div>
+            </div>
         </section>
 
     </div>
@@ -203,7 +175,7 @@
         <div class="wrap footer-grid">
             <div class="footer-brand">
                 <p class="footer-name"><img src="/resources/web/icon-128.webp" alt="" width="32" height="32"> DockDoor</p>
-                <p>Free and open source under GPL-3.0.<br>Made by <a href="https://github.com/ejbills">Ethan Bills</a> and contributors.</p>
+                <p>Free and open source under GPL-3.0.<br>Made by <a href="https://kepler.cafe">kepler.cafe</a> and contributors.</p>
             </div>
             <nav class="footer-cols" aria-label="Footer">
                 <div>
@@ -224,15 +196,17 @@
                     <a href="/works-with">Works with DockDoor</a>
                 </div>
                 <div>
-                    <p class="footer-h">Same developer</p>
+                    <p class="footer-h">More from kepler.cafe</p>
                     <a href="https://pro.dockdoor.net">DockDoor Pro</a>
                     <a href="/dock-replacement">Dock replacement for Mac</a>
+                    <a href="https://lookielooapp.org">LookieLoo</a>
+                    <a href="https://kepler.cafe/#contact">Contact us</a>
                 </div>
             </nav>
         </div>
     </footer>
 
-    <script src="scripts.js" defer></script>
+    <script src="/scripts.js" type="module"></script>
 </body>
 
 </html>

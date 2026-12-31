@@ -20,7 +20,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="/styles.css">
     <script type="application/ld+json">
 {
     "@context": "https://schema.org",
@@ -41,47 +41,15 @@
     ]
 }
     </script>
-    <script type="application/ld+json">
-{
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    "mainEntity": [
-        {
-            "@type": "Question",
-            "name": "Why does macOS say DockDoor can read my email and see my hidden photos?",
-            "acceptedAnswer": {
-                "@type": "Answer",
-                "text": "On macOS 27.3 and later, the only setting that lets DockDoor see and switch your windows is System & App Protection Override, and macOS shows the same warnings for every app added there. DockDoor only uses it to find the Dock icon you point at, list and arrange windows, and watch for its own shortcuts. It doesn't read your email, photos or browsing history, and nothing leaves your Mac."
-            }
-        },
-        {
-            "@type": "Question",
-            "name": "Do I need to do anything after updating to macOS 27.3?",
-            "acceptedAnswer": {
-                "@type": "Answer",
-                "text": "No. Apple says all app permissions granted before the update remain in effect. You only go through the new setup on a fresh install, or if you remove DockDoor from the list."
-            }
-        },
-        {
-            "@type": "Question",
-            "name": "Why can't DockDoor use Choose Apps instead?",
-            "acceptedAnswer": {
-                "@type": "Answer",
-                "text": "Choose Apps limits an app to the apps you pick. DockDoor works with the Dock and every app you hover or switch to, and its shortcuts have to work in whichever app is in front. With Choose Apps, the switcher only responds in the apps on your list."
-            }
-        }
-    ]
-}
-    </script>
 </head>
 
-<body class="page-permissions">
+<body class="page">
     <a class="skip" href="#main">Skip to content</a>
 
     <header class="nav-wrap">
-        <nav class="nav glass" aria-label="Main">
-            <a href="/" class="nav-brand" aria-label="DockDoor home">
-                <img src="/resources/web/icon-128.webp" alt="" width="28" height="28">
+        <nav class="nav" aria-label="Main">
+            <a href="/#top" class="nav-brand" aria-label="DockDoor home">
+                <img src="/resources/web/icon-128.webp" alt="" width="30" height="30">
                 <span>DockDoor</span>
             </a>
             <ul class="nav-links" id="nav-links">
@@ -129,7 +97,7 @@
                 <li>Bring a window to the front, or minimize, close or move it when you ask</li>
                 <li>Watch for its own shortcuts, like Option-Tab, and trackpad swipes. Every other key passes straight through.</li>
             </ul>
-            <p>The warnings macOS shows describe what any app with this access could do, like reading your email and messages, viewing hidden photos, browsing websites as you and seeing everything you type. They're the same for every app. DockDoor does none of it. It has no servers, no analytics and nothing leaves your Mac, and the <a href="https://github.com/ejbills/DockDoor" class="text-link">source code</a> is open for anyone to check.</p>
+            <p>The warnings macOS shows describe what any app with this access could do, like reading your email and messages, viewing hidden photos, browsing websites as you and seeing everything you type. They're the same for every app. DockDoor does none of it. It has no analytics, and pictures of your windows stay on your Mac. It only goes online to check for updates, load the DockDoor Pro icon in Settings, and look up lyrics or album art for its music controls. The <a href="https://github.com/ejbills/DockDoor" class="text-link">source code</a> is open for anyone to check.</p>
             <p>Window previews use a separate permission, Screen &amp; System Audio Recording. Without it, DockDoor shows window titles in a list instead of pictures.</p>
         </section>
 
@@ -161,14 +129,26 @@
             <p><a href="https://www.apple.com/feedback/macos/" class="btn btn-ink">Send feedback to Apple</a></p>
         </section>
 
-        <section class="docs-section" id="questions">
+        <section class="docs-section" id="questions" itemscope itemtype="https://schema.org/FAQPage">
             <h2>Questions</h2>
-            <h3>Why does macOS say DockDoor can read my email and see my hidden photos?</h3>
-            <p>On macOS 27.3 and later, the only setting that lets DockDoor see and switch your windows is System &amp; App Protection Override, and macOS shows the same warnings for every app added there. DockDoor only uses it to find the Dock icon you point at, list and arrange windows, and watch for its own shortcuts. It doesn't read your email, photos or browsing history, and nothing leaves your Mac.</p>
-            <h3>Do I need to do anything after updating to macOS 27.3?</h3>
-            <p>No. Apple says all app permissions granted before the update remain in effect. You only go through the new setup on a fresh install, or if you remove DockDoor from the list.</p>
-            <h3>Why can't DockDoor use Choose Apps instead?</h3>
-            <p>Choose Apps limits an app to the apps you pick. DockDoor works with the Dock and every app you hover or switch to, and its shortcuts have to work in whichever app is in front. With Choose Apps, the switcher only responds in the apps on your list.</p>
+            <div itemprop="mainEntity" itemscope itemtype="https://schema.org/Question">
+                <h3 itemprop="name">Why does macOS say DockDoor can read my email and see my hidden photos?</h3>
+                <div itemprop="acceptedAnswer" itemscope itemtype="https://schema.org/Answer">
+                    <p itemprop="text">On macOS 27.3 and later, the only setting that lets DockDoor see and switch your windows is System &amp; App Protection Override, and macOS shows the same warnings for every app added there. DockDoor only uses it to find the Dock icon you point at, list, arrange and close windows, and respond to its own shortcuts, clicks and gestures. It doesn't read your email, photos or browsing history, and it has no analytics. It only goes online to check for updates, load the DockDoor Pro icon in Settings, and look up lyrics or album art for its music controls.</p>
+                </div>
+            </div>
+            <div itemprop="mainEntity" itemscope itemtype="https://schema.org/Question">
+                <h3 itemprop="name">Do I need to do anything after updating to macOS 27.3?</h3>
+                <div itemprop="acceptedAnswer" itemscope itemtype="https://schema.org/Answer">
+                    <p itemprop="text">No. Apple says all app permissions granted before the update remain in effect. You only go through the new setup on a fresh install, or if you remove DockDoor from the list.</p>
+                </div>
+            </div>
+            <div itemprop="mainEntity" itemscope itemtype="https://schema.org/Question">
+                <h3 itemprop="name">Why can't DockDoor use Choose Apps instead?</h3>
+                <div itemprop="acceptedAnswer" itemscope itemtype="https://schema.org/Answer">
+                    <p itemprop="text">Choose Apps limits an app to the apps you pick. DockDoor works with the Dock and every app you hover or switch to, and its shortcuts have to work in whichever app is in front. With Choose Apps, the switcher only responds in the apps on your list.</p>
+                </div>
+            </div>
         </section>
 
     </div>
@@ -178,7 +158,7 @@
         <div class="wrap footer-grid">
             <div class="footer-brand">
                 <p class="footer-name"><img src="/resources/web/icon-128.webp" alt="" width="32" height="32"> DockDoor</p>
-                <p>Free and open source under GPL-3.0.<br>Made by <a href="https://github.com/ejbills">Ethan Bills</a> and contributors.</p>
+                <p>Free and open source under GPL-3.0.<br>Made by <a href="https://kepler.cafe">kepler.cafe</a> and contributors.</p>
             </div>
             <nav class="footer-cols" aria-label="Footer">
                 <div>
@@ -199,15 +179,17 @@
                     <a href="/works-with">Works with DockDoor</a>
                 </div>
                 <div>
-                    <p class="footer-h">Same developer</p>
+                    <p class="footer-h">More from kepler.cafe</p>
                     <a href="https://pro.dockdoor.net">DockDoor Pro</a>
                     <a href="/dock-replacement">Dock replacement for Mac</a>
+                    <a href="https://lookielooapp.org">LookieLoo</a>
+                    <a href="https://kepler.cafe/#contact">Contact us</a>
                 </div>
             </nav>
         </div>
     </footer>
 
-    <script src="scripts.js" defer></script>
+    <script src="/scripts.js" type="module"></script>
 </body>
 
 </html>

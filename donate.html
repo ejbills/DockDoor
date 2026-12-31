@@ -20,7 +20,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="/styles.css">
     <script type="application/ld+json">
 {
     "@context": "https://schema.org",
@@ -43,7 +43,7 @@
     </script>
 </head>
 
-<body class="page-donate">
+<body class="page">
     <svg class="sprite" aria-hidden="true" focusable="false">
         <symbol id="i-heart" viewBox="0 0 16 16"><path fill="currentColor" d="M8 14.2S1.5 10.3 1.5 5.9A3.4 3.4 0 0 1 8 4.3a3.4 3.4 0 0 1 6.5 1.6c0 4.4-6.5 8.3-6.5 8.3z"/></symbol>
     </svg>
@@ -51,9 +51,9 @@
     <a class="skip" href="#main">Skip to content</a>
 
     <header class="nav-wrap">
-        <nav class="nav glass" aria-label="Main">
-            <a href="/" class="nav-brand" aria-label="DockDoor home">
-                <img src="/resources/web/icon-128.webp" alt="" width="28" height="28">
+        <nav class="nav" aria-label="Main">
+            <a href="/#top" class="nav-brand" aria-label="DockDoor home">
+                <img src="/resources/web/icon-128.webp" alt="" width="30" height="30">
                 <span>DockDoor</span>
             </a>
             <ul class="nav-links" id="nav-links">
@@ -71,16 +71,16 @@
         </nav>
     </header>
 
-    <main id="main" class="donate">
-        <div class="wrap donate-inner">
-            <span class="app-icon"><img class="download-icon" src="/resources/web/icon-320.webp" alt="DockDoor app icon" width="160" height="160"></span>
+    <main id="main">
+        <div class="wrap donate">
+            <img src="/resources/web/icon-320.webp" alt="DockDoor app icon" width="150" height="150">
             <h1>Support DockDoor</h1>
-            <p class="donate-lead">DockDoor is an independent, open-source project with no investors and no ads. Donations pay for the time it takes to keep it free, private and working on every new macOS.</p>
-            <div class="donate-actions">
+            <p class="donate-lead">DockDoor is an independent, open-source project with no investors and no third-party ads. Donations pay for the time it takes to keep it free, private and working on every new macOS.</p>
+            <div class="actions actions-center">
                 <a href="https://github.com/sponsors/ejbills" class="btn btn-ink btn-lg" target="_blank" rel="noopener noreferrer"><svg width="18" height="18" aria-hidden="true"><use href="#i-heart"/></svg> Sponsor on GitHub</a>
-                <a href="https://www.buymeacoffee.com/keplercafe" class="btn btn-quiet btn-lg" target="_blank" rel="noopener noreferrer">Buy me a coffee</a>
+                <a href="https://www.buymeacoffee.com/keplercafe" class="btn btn-soft btn-lg" target="_blank" rel="noopener noreferrer">Buy me a coffee</a>
             </div>
-            <p class="donate-note">Want more than previews? Buying <a href="https://pro.dockdoor.net">DockDoor Pro</a> also funds DockDoor Free.</p>
+            <p class="donate-note">Want more than previews? Buying <a href="https://pro.dockdoor.net" class="text-link">DockDoor Pro</a> also funds DockDoor Free.</p>
         </div>
     </main>
 
@@ -88,7 +88,7 @@
         <div class="wrap footer-grid">
             <div class="footer-brand">
                 <p class="footer-name"><img src="/resources/web/icon-128.webp" alt="" width="32" height="32"> DockDoor</p>
-                <p>Free and open source under GPL-3.0.<br>Made by <a href="https://github.com/ejbills">Ethan Bills</a> and contributors.</p>
+                <p>Free and open source under GPL-3.0.<br>Made by <a href="https://kepler.cafe">kepler.cafe</a> and contributors.</p>
             </div>
             <nav class="footer-cols" aria-label="Footer">
                 <div>
@@ -109,15 +109,17 @@
                     <a href="/works-with">Works with DockDoor</a>
                 </div>
                 <div>
-                    <p class="footer-h">Same developer</p>
+                    <p class="footer-h">More from kepler.cafe</p>
                     <a href="https://pro.dockdoor.net">DockDoor Pro</a>
                     <a href="/dock-replacement">Dock replacement for Mac</a>
+                    <a href="https://lookielooapp.org">LookieLoo</a>
+                    <a href="https://kepler.cafe/#contact">Contact us</a>
                 </div>
             </nav>
         </div>
     </footer>
 
-    <script src="scripts.js" defer></script>
+    <script src="/scripts.js" type="module"></script>
 </body>
 
 </html>

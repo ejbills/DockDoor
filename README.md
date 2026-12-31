@@ -26,11 +26,11 @@
 
 **Every window, one hover away.**
 
-Live window previews, Alt+Tab switching and keyboard controls for the Dock you already have.
+Window previews, Alt+Tab switching and keyboard controls for the Dock you already have.
 
 </div>
 
-![DockDoor showing four Chrome windows as live previews above the Dock](resources/web/previews-poster.webp)
+![DockDoor showing four Chrome windows as previews above the Dock](resources/web/previews-poster.webp)
 
 ## Table of Contents
 
@@ -47,7 +47,7 @@ Live window previews, Alt+Tab switching and keyboard controls for the Dock you a
 
 ## About The Project
 
-**DockDoor** brings window previews to the macOS Dock, the way Windows and Linux have had them for years. Hover an app in the Dock to see all of its open windows as live thumbnails, then click one to switch to it, or close, minimize and quit it right from the preview.
+**DockDoor** brings window previews to the macOS Dock, the way Windows and Linux have had them for years. Hover an app in the Dock to see all of its open windows as thumbnails, then click one to switch to it, or close, minimize and quit it right from the preview.
 
 It doesn't replace the Dock. DockDoor is a small native app that runs from the menu bar and adds to the Dock that ships with macOS, in Liquid Glass on macOS 26 and later.
 
@@ -60,7 +60,7 @@ See it in motion at **[dockdoor.net](https://dockdoor.net)**.
 - **[Download DockDoor.dmg](https://github.com/ejbills/DockDoor/releases/latest/download/DockDoor.dmg)**
 - Or with Homebrew: `brew install --cask dockdoor`
 
-Free for macOS 13 Ventura and later, on Apple silicon and Intel. Notarized by Apple, and it keeps itself up to date.
+Free for macOS 13 Ventura and later, on Apple silicon and Intel. Notarized by Apple, and it can check for updates on its own.
 
 Only download DockDoor from [dockdoor.net](https://dockdoor.net) or this repository's [releases](https://github.com/ejbills/DockDoor/releases).
 
@@ -76,13 +76,13 @@ Hover any app in the Dock to see its windows, including ones on other desktops, 
 
 ### Alt+Tab for every window
 
-Hold <kbd>⌥</kbd> and press <kbd>Tab</kbd> to see every open window, not just every app. Press <kbd>Tab</kbd> to move through them and release to switch. Type to search, or change the shortcut in Settings.
+Hold <kbd>⌥</kbd> and press <kbd>Tab</kbd> to see every open window, not just every app. Press <kbd>Tab</kbd> to move through them and release to switch. You can turn on search and change the shortcut in Settings.
 
 ![The window switcher showing four windows](resources/web/switcher.webp)
 
 ### Command-Tab, with windows
 
-While you hold <kbd>⌘</kbd> and <kbd>Tab</kbd>, DockDoor shows the highlighted app's windows above the built-in app switcher, so you can pick a specific window.
+While you hold <kbd>⌘</kbd> and <kbd>Tab</kbd>, DockDoor shows the highlighted app's windows above the built-in app switcher, so you can pick a specific window. Turn it on in Settings › Cmd+Tab.
 
 ![Command-Tab with window previews above it](resources/web/cmd-tab.webp)
 
@@ -90,8 +90,8 @@ While you hold <kbd>⌘</kbd> and <kbd>Tab</kbd>, DockDoor shows the highlighted
 
 <table>
   <tr>
-    <td width="50%"><img src="resources/web/folder-pop.webp" alt="A Dock folder opened as a sortable list of files"><br><b>Folder Pop</b><br>Hover a folder in the Dock to see, sort and open what's inside.</td>
-    <td width="50%"><img src="resources/web/music-widget-poster.webp" alt="A music player shown when hovering an app that's playing audio"><br><b>Music controls</b><br>Hover an app that's playing audio for a player instead of thumbnails, with synced lyrics for Spotify and Apple Music.</td>
+    <td width="50%"><img src="resources/web/folder-pop.webp" alt="A Dock folder opened as a sortable list of files"><br><b>Folder Pop</b><br>Hover a folder in the Dock to see, sort and open what's inside. Turn it on in Settings › Widgets.</td>
+    <td width="50%"><img src="resources/web/music-widget-poster.webp" alt="A music player shown when hovering an app that's playing audio"><br><b>Music controls</b><br>Hover an app that's playing audio for player controls. On macOS 15 and later, pin the player to your desktop, where it can show lyrics too.</td>
   </tr>
   <tr>
     <td width="50%"><img src="resources/web/compact-list.webp" alt="Four windows shown as a compact list of titles"><br><b>Compact list</b><br>Show an app's windows as a list of titles, all the time or once it has a lot of them.</td>
@@ -101,9 +101,9 @@ While you hold <kbd>⌘</kbd> and <kbd>Tab</kbd>, DockDoor shows the highlighted
 
 Plus:
 
-- **Gestures:** swipe two fingers on a preview to minimize or maximize a window, scroll on a Dock icon to show or hide an app, or shake a preview to minimize everything else.
+- **Gestures:** swipe two fingers on a preview to minimize or maximize a window. You can also turn on scrolling a Dock icon to show or hide its app, and shaking a preview to minimize everything else.
 - **Quick quit:** hold <kbd>⌘</kbd> and right-click a Dock icon to quit the app, or add <kbd>⌥</kbd> to force quit.
-- **Calendar:** hover Calendar to see the rest of today's events.
+- **Calendar:** hover Calendar to see today's events.
 - **AppleScript and CLI:** control previews, the switcher and windows from scripts. See the [docs](https://dockdoor.net/docs).
 
 ### Make it look like yours
@@ -121,7 +121,9 @@ Choose Liquid Glass (macOS 26 and later), frosted or clear, and set the preview 
 
 ## Privacy
 
-Nothing leaves your Mac. DockDoor has no servers to send anything to: no analytics, no usage tracking and no crash reporters. Debug logs are written locally and go nowhere unless you export them yourself.
+DockDoor has no analytics, no usage tracking, no crash reporters and no account. Pictures of your windows stay on your Mac, and so do debug logs unless you share them.
+
+It goes online to check for updates, to load the DockDoor Pro icon in Settings, and to look up lyrics or album art for its music controls. Those lookups send the song's title, artist and album.
 
 <p align="right"><a href="#readme-top">Back to top ⬆️</a></p>
 
@@ -131,7 +133,7 @@ Nothing leaves your Mac. DockDoor has no servers to send anything to: no analyti
 
 **DockDoor Free has no paywall and never will.** Every feature in this repo is free, forever.
 
-**[DockDoor Pro](https://pro.dockdoor.net)** is a separate paid app from the same developer. It replaces the macOS Dock with its own, and buying it is the best way to support DockDoor Free:
+**[DockDoor Pro](https://pro.dockdoor.net)** is a separate paid app from the same studio, [kepler.cafe](https://kepler.cafe). It replaces the macOS Dock with its own, and buying it is the best way to support DockDoor Free:
 
 - Spring magnification at your display's full refresh rate
 - Folders that fan out, a drag-and-drop file tray with AirDrop, and right-click quick actions
