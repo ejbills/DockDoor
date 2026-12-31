@@ -34,7 +34,7 @@ struct GestureDemo {
 }
 
 extension WindowGesture {
-    var demo: GestureDemo {
+    func demo(dockSwipeDownQuitsApp: Bool) -> GestureDemo {
         switch self {
         case .snapHalves: GestureDemo(place: .titleBar, motion: .swipe([.right]), outcome: .snap(.rightHalf))
         case .snapMax: GestureDemo(place: .titleBar, motion: .swipe([.up]), outcome: .snap(.full))
@@ -44,7 +44,8 @@ extension WindowGesture {
         case .tabClose: GestureDemo(place: .tab, motion: .pinch(inward: true), outcome: .closeTab)
         case .windowFullscreen: GestureDemo(place: .titleBar, motion: .pinch(inward: false), outcome: .fullScreen)
         case .snapCenter: GestureDemo(place: .titleBar, motion: .doubleTap, outcome: .center)
-        case .appMinimize: GestureDemo(place: .dockIcon, motion: .swipe([.down]), outcome: .minimize)
+        case .appMinimize:
+            GestureDemo(place: .dockIcon, motion: .swipe([.down]), outcome: dockSwipeDownQuitsApp ? .quit : .minimize)
         case .appUnminimize: GestureDemo(place: .dockIcon, motion: .swipe([.up]), outcome: .restore)
         case .appQuit: GestureDemo(place: .dockIcon, motion: .pinch(inward: true), outcome: .quit)
         case .menubarAppSwitcher: GestureDemo(place: .menuBar, motion: .swipe([.right]), outcome: .switchApp)
@@ -84,6 +85,7 @@ struct GestureDemoView: View {
 
 struct GestureDemoCarousel: View {
     let gestures: [WindowGesture]
+    let dockSwipeDownQuitsApp: Bool
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.controlActiveState) private var controlActiveState
@@ -98,20 +100,21 @@ struct GestureDemoCarousel: View {
             let elapsed = max(timeline.date.timeIntervalSince(startDate), 0)
             let cycle = Int(elapsed / GestureDemoView.cycleDuration)
             let gesture = gestures[cycle % max(gestures.count, 1)]
+            let demo = gesture.demo(dockSwipeDownQuitsApp: dockSwipeDownQuitsApp)
             let time = reduceMotion ? GestureDemoView.posterTime : CGFloat(elapsed.truncatingRemainder(dividingBy: GestureDemoView.cycleDuration) / GestureDemoView.cycleDuration)
 
             VStack(alignment: .leading, spacing: 8) {
                 Canvas { context, size in
-                    GestureDemoRenderer(demo: gesture.demo, time: time).draw(in: context, size: size)
+                    GestureDemoRenderer(demo: demo, time: time).draw(in: context, size: size)
                 }
                 .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
 
                 HStack(spacing: 6) {
-                    GestureRecipeView(demo: gesture.demo)
+                    GestureRecipeView(demo: demo)
                     Image(systemName: "arrow.right")
                         .font(.caption2.weight(.bold))
                         .foregroundStyle(.tertiary)
-                    Text(gesture.title)
+                    Text(gesture.title(dockSwipeDownQuitsApp: dockSwipeDownQuitsApp))
                         .font(.callout.weight(.semibold))
                         .lineLimit(1)
                 }
