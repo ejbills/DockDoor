@@ -1275,7 +1275,7 @@ extension WindowUtil {
         guard window.isOnScreen else {
             return
         }
-        guard window.windowLayer == 0 else {
+        guard window.windowLayer == 0 || WindowCandidateDiscriminator.isRaisedWineWindow(ownerApp, Int32(window.windowLayer)) else {
             return
         }
         guard Defaults[.disableMinWindowSizeFilter]
@@ -1670,7 +1670,9 @@ extension WindowUtil {
             }
 
             var purifiedSet = existingWindowsSet
-            let cgCandidates = getCGWindowCandidates(for: pid)
+            // Helper-hosted windows (e.g. Steam) are listed under their owner's process
+            let ownerPids = Set(existingWindowsSet.map(\.ownerApp.processIdentifier)).union([pid])
+            let cgCandidates = ownerPids.flatMap { getCGWindowCandidates(for: $0) }
             let activeSpaceIDs = currentActiveSpaceIDs()
             let backgroundTabIDs = backgroundNativeTabIDs(in: cgCandidates) { id in
                 existingWindowsSet.first { $0.id == id }?.axElement
