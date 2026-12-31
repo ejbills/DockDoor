@@ -30,7 +30,10 @@ Window previews, Alt+Tab switching and keyboard controls for the Dock you alread
 
 </div>
 
-![DockDoor showing four Chrome windows as previews above the Dock](resources/web/previews-poster.webp)
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="resources/web/previews-poster.webp">
+  <img src="resources/web/previews-loop.webp" alt="Hovering Google Chrome in the Dock shows its four open windows as previews, and the pointer moves across them">
+</picture>
 
 ## Table of Contents
 
